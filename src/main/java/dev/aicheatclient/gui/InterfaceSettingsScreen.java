@@ -46,6 +46,9 @@ public final class InterfaceSettingsScreen extends Screen {
     private final ShaderGuiScreen parent;
     private final Module interfaceModule;
     private String dragging;
+    private ModuleSetting sliderDragging;
+    private int sliderTrackX;
+    private int sliderTrackWidth;
     private int dragOffsetX;
     private int dragOffsetY;
     private int scroll;
@@ -231,10 +234,18 @@ public final class InterfaceSettingsScreen extends Screen {
             int index = scroll + row;
             if (index >= 0 && index < interfaceModule.getSettings().size()) {
                 ModuleSetting setting = interfaceModule.getSettings().get(index);
-                int direction = setting.getType() == ModuleSetting.Type.SLIDER
-                        && mouseX < listX + LIST_WIDTH / 2 ? -1 : 1;
-                setting.adjust(direction);
-                ModuleSettingsConfig.save();
+                if (setting.getType() == ModuleSetting.Type.SLIDER) {
+                    int rowX = listX + 7;
+                    int rowWidth = LIST_WIDTH - 14;
+                    int right = rowX + rowWidth - 8;
+                    sliderTrackWidth = Math.min(78, rowWidth / 3);
+                    sliderTrackX = right - sliderTrackWidth;
+                    sliderDragging = setting;
+                    updateSlider(mouseX);
+                } else {
+                    setting.adjust(1);
+                    ModuleSettingsConfig.save();
+                }
                 return true;
             }
         }
@@ -266,9 +277,22 @@ public final class InterfaceSettingsScreen extends Screen {
         return true;
     }
 
+    private void updateSlider(double mouseX) {
+        if (sliderDragging == null || sliderTrackWidth <= 0) return;
+        double progress = Math.max(0.0, Math.min(1.0,
+                (mouseX - sliderTrackX) / (double) sliderTrackWidth));
+        double value = sliderDragging.getMin()
+                + progress * (sliderDragging.getMax() - sliderDragging.getMin());
+        sliderDragging.setNumber(value);
+    }
+
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double deltaX, double deltaY) {
+        if (sliderDragging != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            updateSlider(mouseX);
+            return true;
+        }
         if (dragging != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && previewScale > 0) {
             int logicalX = (int) Math.round((mouseX - previewOriginX) / previewScale) - dragOffsetX;
             int logicalY = (int) Math.round((mouseY - previewOriginY) / previewScale) - dragOffsetY;
@@ -284,6 +308,11 @@ public final class InterfaceSettingsScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && sliderDragging != null) {
+            ModuleSettingsConfig.save();
+            sliderDragging = null;
+            return true;
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && dragging != null) {
             HudLayout.save();
             dragging = null;
@@ -323,6 +352,7 @@ public final class InterfaceSettingsScreen extends Screen {
 
     @Override
     public void close() {
+        if (sliderDragging != null) ModuleSettingsConfig.save();
         if (dragging != null) HudLayout.save();
         if (client != null) client.setScreen(parent);
     }
