@@ -63,9 +63,9 @@ public final class SnowAmbience {
         if (dx * dx + dz * dz < 0.30 || client.world.getTime() == lastStepTick) return;
 
         double yaw = Math.atan2(dz, dx);
-        BlockPos ground = BlockPos.ofFloored(current.x, current.y - 0.05, current.z);
+        BlockPos ground = new BlockPos((int) Math.floor(current.x), (int) Math.floor(current.y - 0.05), (int) Math.floor(current.z));
         if (client.world.getBlockState(ground).isAir()) {
-            ground = BlockPos.ofFloored(current.x, current.y - 1.0, current.z);
+            ground = new BlockPos((int) Math.floor(current.x), (int) Math.floor(current.y - 1.0), (int) Math.floor(current.z));
         }
         FOOTPRINTS.addLast(new Footprint(current.x, ground.getY() + 0.025, current.z, yaw,
                 client.world.getTime()));
