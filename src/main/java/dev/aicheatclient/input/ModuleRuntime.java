@@ -48,8 +48,11 @@ public final class ModuleRuntime {
 
     private static void runAutoSprint(ClientPlayerEntity player) {
         if (player == null || !enabled("autosprint")) return;
-        boolean movingForward = player.input.movementForward > 0.0F;
-        boolean canSprint = movingForward && !player.isSneaking()
+        Module sprint = ModuleManager.get("autosprint");
+        boolean moving = player.input.movementForward > 0.0F
+                || ("Omni".equalsIgnoreCase(sprint.getMode("direction", "Forward"))
+                && Math.abs(player.input.movementSideways) > 0.01F);
+        boolean canSprint = moving && !player.isSneaking()
                 && !player.isUsingItem() && player.getHungerManager().getFoodLevel() > 6;
         player.setSprinting(canSprint);
     }
@@ -65,6 +68,8 @@ public final class ModuleRuntime {
             previousRain = world.getRainGradient(1.0F);
             previousThunder = world.getThunderGradient(1.0F);
         }
+        Module ambience = ModuleManager.get("ambience");
+        if (ambience != null) ambienceMode = ambience.getMode("mode", ambienceMode);
         float rain = ("rain".equals(ambienceMode) || "storm".equals(ambienceMode)) ? 1.0F : 0.0F;
         float thunder = "storm".equals(ambienceMode) ? 1.0F : 0.0F;
         world.setRainGradient(rain);

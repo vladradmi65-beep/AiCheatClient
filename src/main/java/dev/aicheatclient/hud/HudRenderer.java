@@ -108,10 +108,20 @@ public final class HudRenderer {
         int y = HudLayout.getY("armorhud");
         Render2D.rect(matrices, x, y, 104, 28, PANEL);
         Render2D.rect(matrices, x, y, 2, 28, ACCENT);
+        Module armorModule = ModuleManager.get("armorhud");
+        boolean durability = armorModule == null || armorModule.getBoolean("durability", true);
         for (int slot = 0; slot < client.player.getInventory().armor.size(); slot++) {
             ItemStack stack = client.player.getInventory().armor.get(slot);
             int itemX = x + 7 + slot * 24;
-            if (!stack.isEmpty()) client.getItemRenderer().renderInGui(stack, itemX, y + 5);
+            if (!stack.isEmpty()) {
+                client.getItemRenderer().renderInGui(stack, itemX, y + 3);
+                if (durability && stack.isDamageable()) {
+                    int remaining = Math.max(0, stack.getMaxDamage() - stack.getDamage());
+                    String value = Integer.toString(Math.round(remaining * 100.0F / stack.getMaxDamage()));
+                    Render2D.text(matrices, value, itemX + 2, y + 19,
+                            remaining * 100.0F / stack.getMaxDamage() < 25.0F ? 0xFFFF8B80 : 0xFFB8C6D8);
+                }
+            }
         }
     }
 
@@ -120,8 +130,11 @@ public final class HudRenderer {
         if (effects.isEmpty()) return;
         int x = HudLayout.getX("potionhud");
         int y = HudLayout.getY("potionhud");
-        int visible = Math.min(5, effects.size());
-        Render2D.rect(matrices, x, y, 188, 16 + visible * 13, PANEL);
+        Module potionModule = ModuleManager.get("potionhud");
+        int visible = Math.min((int) potionModule.getNumber("maxeffects", 5), effects.size());
+        boolean showDuration = potionModule.getBoolean("duration", true);
+        int panelWidth = showDuration ? 220 : 188;
+        Render2D.rect(matrices, x, y, panelWidth, 16 + visible * 13, PANEL);
         Render2D.rect(matrices, x, y, 2, 16 + visible * 13, ACCENT);
         Render2D.text(matrices, "EFFECTS", x + 8, y + 5, ACCENT);
         for (int i = 0; i < visible; i++) {
@@ -130,7 +143,17 @@ public final class HudRenderer {
             int amplifier = effect.getAmplifier() + 1;
             String line = name + "  " + amplifier;
             Render2D.text(matrices, line, x + 8, y + 17 + i * 13, TEXT);
+            if (showDuration) {
+                Render2D.text(matrices, formatDuration(effect.getDuration()),
+                        x + 150, y + 17 + i * 13, 0xFF9FB2C9);
+            }
         }
+    }
+
+    private static String formatDuration(int ticks) {
+        if (ticks < 0) return "∞";
+        int seconds = ticks / 20;
+        return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
     private static void drawTotemCounter(MatrixStack matrices, MinecraftClient client) {
@@ -138,8 +161,11 @@ public final class HudRenderer {
         for (ItemStack stack : client.player.getInventory().main) {
             if (stack.isOf(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
         }
-        ItemStack offhand = client.player.getOffHandStack();
-        if (offhand.isOf(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+        Module totemModule = ModuleManager.get("totemcounter");
+        if (totemModule == null || totemModule.getBoolean("offhand", true)) {
+            ItemStack offhand = client.player.getOffHandStack();
+            if (offhand.isOf(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+        }
 
         int x = HudLayout.getX("totemcounter");
         int y = HudLayout.getY("totemcounter");

@@ -1,5 +1,7 @@
 package dev.aicheatclient.module;
 
+import dev.aicheatclient.input.ModuleStateConfig;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,11 +26,7 @@ public final class Module {
         this.enabled = implemented && enabled;
     }
 
-    public Module addSetting(ModuleSetting setting) {
-        settings.add(setting);
-        return this;
-    }
-
+    public Module addSetting(ModuleSetting setting) { settings.add(setting); return this; }
     public String getId() { return id; }
     public String getName() { return name; }
     public String getDescription() { return description; }
@@ -38,14 +36,10 @@ public final class Module {
     public int getKeyCode() { return keyCode; }
     public void setKeyCode(int keyCode) { this.keyCode = keyCode; }
 
-    public List<ModuleSetting> getSettings() {
-        return Collections.unmodifiableList(settings);
-    }
+    public List<ModuleSetting> getSettings() { return Collections.unmodifiableList(settings); }
 
     public ModuleSetting getSetting(String id) {
-        for (ModuleSetting setting : settings) {
-            if (setting.getId().equalsIgnoreCase(id)) return setting;
-        }
+        for (ModuleSetting setting : settings) if (setting.getId().equalsIgnoreCase(id)) return setting;
         return null;
     }
 
@@ -65,10 +59,17 @@ public final class Module {
     }
 
     public void setEnabled(boolean enabled) {
-        if (implemented) this.enabled = enabled;
+        if (implemented && this.enabled != enabled) {
+            this.enabled = enabled;
+            ModuleStateConfig.save();
+        }
+    }
+
+    public void loadEnabled(boolean enabled) {
+        this.enabled = implemented && enabled;
     }
 
     public void toggle() {
-        if (implemented) enabled = !enabled;
+        if (implemented) setEnabled(!enabled);
     }
 }

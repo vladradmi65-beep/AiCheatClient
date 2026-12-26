@@ -1,32 +1,31 @@
 # AiCheatClient
 
-Fabric client project for Minecraft **1.19.2** (Java 17).
+Fabric client for Minecraft **1.19.2** (Java 17).
 
 ## Build and install
+Use the latest successful GitHub Actions workflow artifact. Install the jar in the Fabric `mods` directory together with Fabric API.
 
-The latest successful GitHub Actions build uploads `AiCheatClient-1.19.2` as a workflow artifact. Put the built mod jar in the `mods` folder with Fabric API installed.
+## GUI and controls
+- Right Shift opens the dark-blue ClickGUI.
+- Left-click toggles a module; right-click opens settings; middle-click assigns a keyboard or mouse bind.
+- Module enabled states, settings, keybinds and HUD positions persist in the config directory.
+- Scroll inside the module list to see every category entry.
 
-## Client and visuals
+## Implemented modules
+- **Render:** Watermark (FPS + ping), Coordinates, FPS, client-side Ambience (clear/rain/storm/snow), TargetHUD, CPS, CustomCrosshair, ArmorHUD with durability, PotionHUD with duration, TotemCounter.
+- **Misc:** HolyWorldHelper forwards the known direct commands `/event`, `/ah`, `/warp mine`, `/warp mine1`, `/warp mine2`, `/daily`, `/bp`, `/buyer`, `/mineskills`, and `/ps info`. Enable it in Misc first.
+- **Combat practice:** PracticeTarget selects a visible hostile mob by distance or lowest health for TargetHUD. It does not attack or rotate the camera.
+- **Player:** AutoSprint supports Forward and Omni movement while respecting vanilla sprint conditions; IdleReminder displays inactivity but never simulates input.
+- **PVE:** AutoMine selects a faster hotbar tool while the player manually holds the mining key and can restore the previous slot.
 
-- Right Shift opens the dark-blue GUI.
-- Left-click toggles implemented modules, right-click opens settings, middle-click sets a key or mouse bind.
-- Sliders, toggles and mode options save to `config/aicheatclient-settings.properties`.
-- HUD widgets: Watermark (FPS and ping), Coordinates, FPS, TargetHUD, CPS, CustomCrosshair, ArmorHUD, PotionHUD, TotemCounter and IdleReminder.
-- HUD positions save to `config/aicheatclient-hud.properties`; use `/aichud move <id> <x> <y>` and `/aichud reset <id>`.
-- Ambience supports client-side `clear`, `rain`, `storm` and `snow` modes.
+## HUD positioning
+- `/aichud list`
+- `/aichud move <id> <x> <y>`
+- `/aichud reset <id>`
+- `/aichud toggle <module>`
+- `/aichud ambience clear|rain|storm|snow`
 
-## Gameplay utilities
-
-- AutoSprint uses vanilla sprint conditions.
-- AutoMine chooses the fastest tool in the hotbar while you manually hold the mining key.
-- IdleReminder shows inactivity on screen; it never simulates movement or input.
-- HolyWorldHelper forwards direct server-style commands (no `/hw` prefix): `/event`, `/ah`, `/warp mine`, `/warp mine1`, `/warp mine2`, `/daily`, `/bp`, `/buyer`, `/mineskills` and `/ps info`.
-
-## Combat practice
-
-- PracticeTarget tracks nearby visible hostile mobs for TargetHUD. It never attacks or turns the camera.
-- Killaura, AimAssist and TriggerBot are intentionally disabled; automated attacks or aim against other players are not included.
+HUD IDs: `watermark`, `coordinates`, `fps`, `targethud`, `cps`, `armorhud`, `potionhud`, `totemcounter`, `idle`.
 
 ## Not implemented
-
-CustomHand, ClausHat, FuntimeHelper, ReallyWorldHelper, Fly, AutoFarm and Nuker remain marked unavailable until real implementations are added.
+Killaura, AimAssist and TriggerBot remain disabled rather than automating attacks against players. CustomHand, ClausHat, FuntimeHelper, ReallyWorldHelper, Fly, AutoFarm and Nuker are also marked unavailable until proper, tested implementations are added. This client does not bypass server permissions or anti-cheat rules.

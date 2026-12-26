@@ -17,7 +17,8 @@ public final class ModuleManager {
         register("watermark", "Watermark", "AiCheatClient brand with FPS and ping.", Category.RENDER, true, true);
         register("coordinates", "Coordinates", "Player block coordinates and facing.", Category.RENDER, true, false);
         register("fps", "FPS", "Live frames-per-second counter.", Category.RENDER, true, true);
-        register("ambience", "Ambience", "Client-side clear, rain, storm and snow modes.", Category.RENDER, true, false);
+        register("ambience", "Ambience", "Client-side clear, rain, storm and snow modes.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.mode("mode", "Weather", "Local visual weather style.", "clear", "clear", "rain", "storm", "snow"));
         register("targethud", "TargetHUD", "Target health and distance practice panel.", Category.RENDER, true, false);
         register("cps", "CPS", "Live left-clicks-per-second counter.", Category.RENDER, true, false);
         register("customcrosshair", "CustomCrosshair", "Minimal configurable center crosshair.", Category.RENDER, true, false)
@@ -25,9 +26,13 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.slider("gap", "Gap", "Space around the center.", 3, 0, 8, 1))
                 .addSetting(ModuleSetting.slider("thickness", "Thickness", "Crosshair line thickness.", 1, 1, 3, 1))
                 .addSetting(ModuleSetting.mode("color", "Color", "Crosshair accent color.", "Blue", "Blue", "White", "Green", "Red"));
-        register("armorhud", "ArmorHUD", "Live armor item and durability display.", Category.RENDER, true, false);
-        register("potionhud", "PotionHUD", "Active potion effects and amplifier.", Category.RENDER, true, false);
-        register("totemcounter", "TotemCounter", "Totem count from inventory and offhand.", Category.RENDER, true, false);
+        register("armorhud", "ArmorHUD", "Armor items with optional remaining durability.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.toggle("durability", "Show Durability", "Show remaining durability below each item.", true));
+        register("potionhud", "PotionHUD", "Active effects with amplifier and remaining time.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.toggle("duration", "Show Duration", "Show remaining effect duration.", true))
+                .addSetting(ModuleSetting.slider("maxeffects", "Max Effects", "Maximum visible effect rows.", 5, 1, 10, 1));
+        register("totemcounter", "TotemCounter", "Totem count from inventory and offhand.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.toggle("offhand", "Count Offhand", "Include the offhand slot.", true));
         register("customhand", "CustomHand", "First-person cosmetic animation styles.", Category.RENDER, false, false);
         register("claushat", "ClausHat", "3D Santa hat cosmetic render.", Category.RENDER, false, false);
 
@@ -42,8 +47,10 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.slider("range", "Range", "Practice target scan distance.", 6, 3, 12, 1))
                 .addSetting(ModuleSetting.mode("priority", "Priority", "How practice targets are selected.", "Distance", "Distance", "Lowest Health"));
 
-        register("autosprint", "AutoSprint", "Sprint while moving forward under vanilla conditions.", Category.PLAYER, true, false);
-        register("antiafk", "IdleReminder", "Shows an inactivity reminder; never simulates input.", Category.PLAYER, true, false);
+        register("autosprint", "AutoSprint", "Sprint under vanilla conditions with optional omni movement.", Category.PLAYER, true, false)
+                .addSetting(ModuleSetting.mode("direction", "Direction", "Forward only or any movement direction.", "Forward", "Forward", "Omni"));
+        register("antiafk", "IdleReminder", "Shows an inactivity reminder; never simulates input.", Category.PLAYER, true, false)
+                .addSetting(ModuleSetting.slider("threshold", "Reminder After", "Minutes without movement or view change.", 1, 1, 30, 1));
         register("fly", "Fly", "Creative or server-authorized flight only; no permission spoofing.", Category.PLAYER, false, false);
 
         register("automine", "AutoMine", "Selects the best hotbar tool while you manually mine.", Category.PVE, true, false)
