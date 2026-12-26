@@ -27,12 +27,12 @@ public final class ModuleSettingsScreen extends Screen {
         int x = width / 2 - buttonWidth / 2;
         int y = height / 2 + 150;
         addDrawableChild(new ButtonWidget(x - 78, y, buttonWidth, 20,
-                Text.literal("Preview"), button -> {
+                Text.literal("Предпросмотр"), button -> {
                     parent.showPreview(module);
                     client.setScreen(parent);
                 }));
         addDrawableChild(new ButtonWidget(x + 78, y, buttonWidth, 20,
-                Text.literal("Back"), button -> client.setScreen(parent)));
+                Text.literal("Назад"), button -> client.setScreen(parent)));
     }
 
     @Override
@@ -52,8 +52,8 @@ public final class ModuleSettingsScreen extends Screen {
         Render2D.text(matrices, module.getDescription(), x + 22, y + 58, 0xFFB0BDCF);
 
         String status = module.isImplemented()
-                ? (module.isEnabled() ? "Enabled" : "Disabled") : "Not implemented yet";
-        Render2D.text(matrices, "STATUS  " + status, x + 22, y + 77,
+                ? (module.isEnabled() ? "Включён" : "Выключен") : "Пока не реализовано";
+        Render2D.text(matrices, "СОСТОЯНИЕ  " + status, x + 22, y + 77,
                 module.isImplemented() ? 0xFF73D6A2 : 0xFFECBA80);
 
         int rowY = y + 101;
@@ -78,7 +78,7 @@ public final class ModuleSettingsScreen extends Screen {
             Render2D.text(matrices, "No configurable settings are exposed for this module.",
                     x + 22, y + 112, 0xFF91A0B7);
         }
-        Render2D.text(matrices, "LMB: change / toggle     RMB: reverse setting",
+        Render2D.text(matrices, "ЛКМ: изменить     ПКМ: изменить в обратную сторону",
                 x + 22, y + panelHeight - 33, 0xFF8796AC);
         super.render(matrices, mouseX, mouseY, delta);
     }
