@@ -35,6 +35,9 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.slider("maxeffects", "Max Effects", "Maximum visible effect rows.", 5, 1, 10, 1));
         register("totemcounter", "TotemCounter", "Totem count from inventory and offhand.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.toggle("offhand", "Count Offhand", "Include the offhand slot.", true));
+        register("wintertheme", "WinterTheme", "New Year snowfall, festive lights and winter accents.", Category.RENDER, true, true)
+                .addSetting(ModuleSetting.slider("intensity", "Snow Intensity", "Amount of decorative snowfall.", 2, 1, 3, 1))
+                .addSetting(ModuleSetting.toggle("garland", "Festive Garland", "Draw a subtle red, green and gold garland.", true));
         register("customhand", "CustomHand", "First-person cosmetic animation styles.", Category.RENDER, false, false);
         register("claushat", "ClausHat", "3D Santa hat cosmetic render.", Category.RENDER, false, false);
 

@@ -77,6 +77,7 @@ public final class HudRenderer {
         if (enabled("antiafk")) drawIdleReminder(matrices);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
+        if (enabled("wintertheme")) drawWinterTheme(matrices, client);
     }
 
     private static boolean enabled(String id) {
@@ -258,6 +259,39 @@ public final class HudRenderer {
             int y = Math.floorMod(i * 47 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
             Render2D.rect(matrices, x, y, 2, 2, 0xDDEAF6FF);
         }
+    }
+
+
+    private static void drawWinterTheme(MatrixStack matrices, MinecraftClient client) {
+        Module winter = ModuleManager.get("wintertheme");
+        int intensity = (int) winter.getNumber("intensity", 2);
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+        long tick = client.world == null ? 0L : client.world.getTime();
+
+        // Light, deterministic snow particles; no textures or expensive post-processing.
+        int flakes = 18 + intensity * 14;
+        for (int i = 0; i < flakes; i++) {
+            int x = Math.floorMod(i * 97 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
+            int y = Math.floorMod(i * 53 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
+            int alpha = 0x88 + (i % 4) * 0x18;
+            Render2D.rect(matrices, x, y, 2, 2, (alpha << 24) | 0x00EAF5FF);
+        }
+
+        if (winter.getBoolean("garland", true)) {
+            int[] lights = {0xFFFF6B6B, 0xFF70D99A, 0xFFFFD477};
+            Render2D.rect(matrices, 0, 0, screenWidth, 2, 0xAA1C332B);
+            for (int x = 12, i = 0; x < screenWidth - 8; x += 28, i++) {
+                int color = lights[i % lights.length];
+                Render2D.rect(matrices, x, 2 + (i % 2), 5, 5, color);
+                Render2D.rect(matrices, x + 1, 3 + (i % 2), 2, 2, 0x99FFFFFF);
+            }
+        }
+
+        String greeting = "HAPPY NEW YEAR  •  AiCheatClient";
+        int greetingWidth = client.textRenderer.getWidth(greeting);
+        Render2D.text(matrices, greeting, Math.max(4, (screenWidth - greetingWidth) / 2),
+                10, 0xFFFFD98A);
     }
 
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {

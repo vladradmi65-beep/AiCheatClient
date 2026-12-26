@@ -59,21 +59,26 @@ public final class ShaderGuiScreen extends Screen {
 
     private void drawFrame(MatrixStack matrices, int px, int py) {
         Render2D.rect(matrices, 0, 0, width, height, 0xB9090D16);
-        Render2D.glassPanel(matrices, px, py, PANEL_WIDTH, PANEL_HEIGHT, 0xFF70C7FF);
-        Render2D.rect(matrices, px, py, PANEL_WIDTH, 2, 0xFF6DBBFF);
-        Render2D.rect(matrices, px, py + 2, 142, PANEL_HEIGHT - 2, 0xFF101827);
-        Render2D.rect(matrices, px + 141, py + 2, 1, PANEL_HEIGHT - 2, 0xFF263449);
+        Render2D.glassPanel(matrices, px, py, PANEL_WIDTH, PANEL_HEIGHT, 0xFFFFD27A);
+        Render2D.rect(matrices, px, py, PANEL_WIDTH, 2, 0xFFB82F45);
+        int[] festiveLights = {0xFFFF6868, 0xFF72D69A, 0xFFFFD477};
+        for (int x = px + 170, i = 0; x < px + PANEL_WIDTH - 16; x += 24, i++) {
+            Render2D.rect(matrices, x, py + 3 + (i % 2), 5, 5, festiveLights[i % festiveLights.length]);
+            Render2D.rect(matrices, x + 1, py + 4 + (i % 2), 2, 2, 0x99FFFFFF);
+        }
+        Render2D.rect(matrices, px, py + 2, 142, PANEL_HEIGHT - 2, 0xFF14231F);
+        Render2D.rect(matrices, px + 141, py + 2, 1, PANEL_HEIGHT - 2, 0xFF34483B);
 
-        Render2D.text(matrices, "AI", px + 18, py + 19, 0xFF70C7FF);
-        Render2D.text(matrices, "CHEAT CLIENT", px + 43, py + 19, 0xFFF2F5FB);
-        Render2D.text(matrices, "CUSTOM CLIENT  /  1.19.2", px + 18, py + 39, 0xFF8796AC);
+        Render2D.text(matrices, "AI", px + 18, py + 19, 0xFFFFD27A);
+        Render2D.text(matrices, "CHEAT CLIENT  /  WINTER", px + 43, py + 19, 0xFFF2F5FB);
+        Render2D.text(matrices, "NEW YEAR EDITION  /  1.19.2", px + 18, py + 39, 0xFF8796AC);
 
         int tabY = py + 73;
         for (Category category : Category.values()) {
             boolean active = category == selectedCategory;
             int y = tabY + category.ordinal() * 42;
             if (active) {
-                Render2D.rect(matrices, px + 10, y - 5, 122, 32, 0xFF253B56);
+                Render2D.rect(matrices, px + 10, y - 5, 122, 32, 0xFF294438);
                 Render2D.rect(matrices, px + 10, y - 5, 2, 32, 0xFF70C7FF);
             }
             Render2D.text(matrices, category.getTitle(), px + 23, y + 5,
