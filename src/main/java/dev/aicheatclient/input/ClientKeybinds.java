@@ -1,7 +1,6 @@
 package dev.aicheatclient.input;
 
 import dev.aicheatclient.gui.ShaderGuiScreen;
-import dev.aicheatclient.gui.HudEditorScreen;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,7 +16,6 @@ import java.util.Map;
 public final class ClientKeybinds {
     private static final int MOUSE_BIND_BASE = 1000;
     private static KeyBinding openGui;
-    private static KeyBinding openHudEditor;
     private static final Map<String, Boolean> PREVIOUS_STATE = new HashMap<>();
 
     private ClientKeybinds() {
@@ -31,11 +29,6 @@ public final class ClientKeybinds {
                 "category.aicheatclient"
         ));
 
-        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.aicheatclient.open_hud_editor", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_F6, "category.aicheatclient"
-        ));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGui.wasPressed()) {
                 if (client.currentScreen == null) {
@@ -43,9 +36,6 @@ public final class ClientKeybinds {
                 }
             }
 
-            while (openHudEditor.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new HudEditorScreen());
-            }
             tickModuleBinds(client);
             ModuleRuntime.tick(client);
         });
