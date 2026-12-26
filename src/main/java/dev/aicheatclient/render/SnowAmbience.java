@@ -138,10 +138,10 @@ public final class SnowAmbience {
             }
 
             float alpha = Math.max(0.08F, 0.52F * (1.0F - age / 240.0F));
-            double sideX = Math.cos(mark.yaw) * 0.095;
-            double sideZ = Math.sin(mark.yaw) * 0.095;
-            double forwardX = -Math.sin(mark.yaw) * 0.13;
-            double forwardZ = Math.cos(mark.yaw) * 0.13;
+            double sideX = -Math.sin(mark.yaw) * 0.095;
+            double sideZ = Math.cos(mark.yaw) * 0.095;
+            double forwardX = Math.cos(mark.yaw) * 0.13;
+            double forwardZ = Math.sin(mark.yaw) * 0.13;
             drawFoot(lines, context, mark, sideX, sideZ, forwardX, forwardZ, color, alpha, -0.10);
             drawFoot(lines, context, mark, sideX, sideZ, forwardX, forwardZ, color, alpha, 0.10);
         }
