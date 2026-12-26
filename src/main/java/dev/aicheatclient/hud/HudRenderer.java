@@ -177,7 +177,10 @@ public final class HudRenderer {
 
     private static void drawIdleReminder(MatrixStack matrices) {
         long idleSeconds = IdleReminderRuntime.getIdleSeconds();
-        if (idleSeconds < 60L) return;
+        Module reminder = ModuleManager.get("antiafk");
+        long threshold = reminder == null ? 60L
+                : Math.round(reminder.getNumber("threshold", 1) * 60L);
+        if (idleSeconds < threshold) return;
         int x = HudLayout.getX("idle");
         int y = HudLayout.getY("idle");
         String message = "IDLE  " + (idleSeconds / 60L) + "m";
