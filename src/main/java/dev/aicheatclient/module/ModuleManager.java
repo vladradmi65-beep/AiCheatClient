@@ -22,7 +22,9 @@ public final class ModuleManager {
         register("pinghud", "PingHUD", "Текущая задержка соединения с сервером.", Category.RENDER, true, false);
         register("fps", "FPS", "Счётчик кадров в секунду.", Category.RENDER, true, true);
         register("ambience", "Ambience", "Локальная погода: ясно, дождь, гроза или снег.", Category.RENDER, true, false)
-                .addSetting(ModuleSetting.mode("mode", "Weather", "Выбери внешний вид локальной погоды.", "clear", "clear", "rain", "storm", "snow"));
+                .addSetting(ModuleSetting.mode("mode", "Погода", "Выбери локальную погоду.", "clear", "clear", "rain", "storm", "snow"))
+                .addSetting(ModuleSetting.slider("snowdensity", "Плотность снега", "Количество объёмных снежинок вокруг игрока.", 2, 1, 4, 1))
+                .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
         register("targethud", "TargetHUD", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, false);
         register("targetesp", "TargetESP", "Рисует визуальный 3D-эффект вокруг существа под прицелом.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.mode("style", "Style", "Выбери форму 3D-эффекта.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
