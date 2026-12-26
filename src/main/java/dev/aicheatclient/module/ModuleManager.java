@@ -21,6 +21,8 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.mode("mode", "Weather", "Local visual weather style.", "clear", "clear", "rain", "storm", "snow"));
         register("targethud", "TargetHUD", "Target health and distance practice panel.", Category.RENDER, true, false);
         register("cps", "CPS", "Live left-clicks-per-second counter.", Category.RENDER, true, false);
+        register("keystrokes", "Keystrokes", "Live WASD and jump key visualizer.", Category.RENDER, true, false);
+        register("speedometer", "Speedometer", "Horizontal movement speed in blocks per second.", Category.RENDER, true, false);
         register("customcrosshair", "CustomCrosshair", "Minimal configurable center crosshair.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("size", "Size", "Crosshair arm length.", 5, 2, 12, 1))
                 .addSetting(ModuleSetting.slider("gap", "Gap", "Space around the center.", 3, 0, 8, 1))

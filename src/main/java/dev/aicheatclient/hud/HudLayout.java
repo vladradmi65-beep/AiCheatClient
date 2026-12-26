@@ -28,6 +28,8 @@ public final class HudLayout {
         POSITIONS.put("fps", new Position(8, 52));
         POSITIONS.put("targethud", new Position(8, 76));
         POSITIONS.put("cps", new Position(8, 120));
+        POSITIONS.put("keystrokes", new Position(8, 350));
+        POSITIONS.put("speedometer", new Position(8, 450));
         POSITIONS.put("armorhud", new Position(8, 150));
         POSITIONS.put("potionhud", new Position(8, 198));
         POSITIONS.put("totemcounter", new Position(8, 278));
@@ -81,6 +83,8 @@ public final class HudLayout {
             case "fps" -> POSITIONS.put(id, new Position(8, 52));
             case "targethud" -> POSITIONS.put(id, new Position(8, 76));
             case "cps" -> POSITIONS.put(id, new Position(8, 120));
+            case "keystrokes" -> POSITIONS.put(id, new Position(8, 350));
+            case "speedometer" -> POSITIONS.put(id, new Position(8, 450));
             case "armorhud" -> POSITIONS.put(id, new Position(8, 150));
             case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
             case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));

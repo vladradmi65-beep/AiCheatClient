@@ -23,7 +23,7 @@ public final class HudCommands {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "HUDs: watermark, coordinates, fps, targethud, cps, armorhud, potionhud, totemcounter, idle."));
+                        "HUDs: watermark, coordinates, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, idle."));
                 context.getSource().sendFeedback(Text.literal(
                         "Move with /aichud move <id> <x> <y>; toggle with /aichud toggle <module>."));
                 return 1;

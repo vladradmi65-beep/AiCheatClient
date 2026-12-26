@@ -68,6 +68,8 @@ public final class HudRenderer {
         }
         if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
+        if (enabled("keystrokes")) drawKeystrokes(matrices, client);
+        if (enabled("speedometer")) drawSpeedometer(matrices, client);
         if (enabled("targethud")) drawTargetHud(matrices, client);
         if (enabled("armorhud")) drawArmorHud(matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
@@ -80,6 +82,39 @@ public final class HudRenderer {
     private static boolean enabled(String id) {
         Module module = ModuleManager.get(id);
         return module != null && module.isEnabled();
+    }
+
+    private static void drawSpeedometer(MatrixStack matrices, MinecraftClient client) {
+        double vx = client.player.getVelocity().x;
+        double vz = client.player.getVelocity().z;
+        double speed = Math.sqrt(vx * vx + vz * vz) * 20.0;
+        String label = String.format(java.util.Locale.ROOT, "SPEED  %.2f b/s", speed);
+        drawCard(matrices, "speedometer", label, client);
+    }
+
+    private static void drawKeystrokes(MatrixStack matrices, MinecraftClient client) {
+        int x = HudLayout.getX("keystrokes");
+        int y = HudLayout.getY("keystrokes");
+        int size = 20;
+        int gap = 3;
+        boolean forward = client.options.forwardKey.isPressed();
+        boolean left = client.options.leftKey.isPressed();
+        boolean back = client.options.backKey.isPressed();
+        boolean right = client.options.rightKey.isPressed();
+        boolean jump = client.options.jumpKey.isPressed();
+        drawKey(matrices, x + size + gap, y, size, "W", forward);
+        drawKey(matrices, x, y + size + gap, size, "A", left);
+        drawKey(matrices, x + size + gap, y + size + gap, size, "S", back);
+        drawKey(matrices, x + (size + gap) * 2, y + size + gap, size, "D", right);
+        drawKey(matrices, x, y + (size + gap) * 2, size * 3 + gap * 2, "SPACE", jump);
+    }
+
+    private static void drawKey(MatrixStack matrices, int x, int y, int width, String label, boolean pressed) {
+        int background = pressed ? 0xFF315D80 : PANEL;
+        int foreground = pressed ? 0xFFFFFFFF : 0xFFB8C6D8;
+        Render2D.rect(matrices, x, y, width, 20, background);
+        Render2D.rect(matrices, x, y, width, 1, pressed ? 0xFF82CEFF : 0xFF35465C);
+        Render2D.centeredText(matrices, label, x + width / 2, y + 7, foreground);
     }
 
     private static void drawTargetHud(MatrixStack matrices, MinecraftClient client) {
