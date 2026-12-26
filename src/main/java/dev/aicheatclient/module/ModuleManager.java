@@ -77,7 +77,7 @@ public final class ModuleManager {
     private static Module register(String id, String name, String description, Category category,
                                    boolean implemented, boolean enabled) {
         Module module = new Module(id, name, description, category, implemented, enabled);
-        module.addSetting(ModuleSetting.mode("palette", "Palette", "Shared accent palette for this module.", "Ice", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"));
+        module.addSetting(ModuleSetting.mode("palette", "Цветовая схема", "Общая цветовая палитра модуля.", "Ice", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"));
         MODULES.add(module);
         return module;
     }
