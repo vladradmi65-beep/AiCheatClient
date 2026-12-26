@@ -38,22 +38,23 @@ public final class CombatRuntime {
         float bestHealth = Float.MAX_VALUE;
 
         for (Entity entity : entities) {
-            if (!(entity instanceof HostileEntity hostile)
-                    || !hostile.isAlive() || hostile.isRemoved()
-                    || !client.player.canSee(hostile)) continue;
+            if (!(entity instanceof LivingEntity living)
+                    || !(living instanceof HostileEntity)
+                    || !living.isAlive() || living.isRemoved()
+                    || !client.player.canSee(living)) continue;
 
-            double distance = client.player.getPos().squaredDistanceTo(hostile.getPos());
+            double distance = client.player.getPos().squaredDistanceTo(living.getPos());
             if (distance > range * range) continue;
 
             if ("Lowest Health".equalsIgnoreCase(practice.getMode("priority", "Distance"))) {
-                if (hostile.getHealth() < bestHealth
-                        || (hostile.getHealth() == bestHealth && distance < bestDistance)) {
-                    best = hostile;
-                    bestHealth = hostile.getHealth();
+                if (living.getHealth() < bestHealth
+                        || (living.getHealth() == bestHealth && distance < bestDistance)) {
+                    best = living;
+                    bestHealth = living.getHealth();
                     bestDistance = distance;
                 }
             } else if (distance < bestDistance) {
-                best = hostile;
+                best = living;
                 bestDistance = distance;
             }
         }
