@@ -22,22 +22,22 @@ public final class HudEditorScreen extends Screen {
     private String selected;
 
     public HudEditorScreen() {
-        super(Text.literal("AiCheatClient HUD Editor"));
-        widgets.add(new Widget("watermark", "WATERMARK", 190, 18));
-        widgets.add(new Widget("coordinates", "COORDINATES", 190, 18));
-        widgets.add(new Widget("directionhud", "DIRECTION", 112, 18));
-        widgets.add(new Widget("biomehud", "BIOME", 170, 18));
-        widgets.add(new Widget("worldtimehud", "WORLD TIME", 120, 18));
-        widgets.add(new Widget("pinghud", "PING", 100, 18));
+        super(Text.literal("Редактор HUD"));
+        widgets.add(new Widget("watermark", "ЛОГОТИП", 190, 18));
+        widgets.add(new Widget("coordinates", "КООРДИНАТЫ", 190, 18));
+        widgets.add(new Widget("directionhud", "НАПРАВЛЕНИЕ", 112, 18));
+        widgets.add(new Widget("biomehud", "БИОМ", 170, 18));
+        widgets.add(new Widget("worldtimehud", "ВРЕМЯ МИРА", 120, 18));
+        widgets.add(new Widget("pinghud", "ПИНГ", 100, 18));
         widgets.add(new Widget("fps", "FPS", 85, 18));
-        widgets.add(new Widget("targethud", "TARGET HUD", 180, 42));
+        widgets.add(new Widget("targethud", "ИНФО О ЦЕЛИ", 180, 42));
         widgets.add(new Widget("cps", "CPS", 85, 18));
-        widgets.add(new Widget("keystrokes", "KEYSTROKES", 66, 66));
-        widgets.add(new Widget("speedometer", "SPEEDOMETER", 150, 18));
-        widgets.add(new Widget("armorhud", "ARMOR HUD", 104, 28));
-        widgets.add(new Widget("potionhud", "POTION HUD", 190, 55));
-        widgets.add(new Widget("totemcounter", "TOTEM COUNTER", 84, 24));
-        widgets.add(new Widget("cooldownhud", "COOLDOWN HUD", 202, 52));
+        widgets.add(new Widget("keystrokes", "КЛАВИШИ", 66, 66));
+        widgets.add(new Widget("speedometer", "СКОРОСТЬ", 150, 18));
+        widgets.add(new Widget("armorhud", "БРОНЯ", 104, 28));
+        widgets.add(new Widget("potionhud", "ЭФФЕКТЫ", 190, 55));
+        widgets.add(new Widget("totemcounter", "ТОТЕМЫ", 84, 24));
+        widgets.add(new Widget("cooldownhud", "ПЕРЕЗАРЯДКА", 202, 52));
     }
 
     @Override
@@ -66,10 +66,10 @@ public final class HudEditorScreen extends Screen {
 
         int panelY = height - 54;
         Render2D.glassPanel(matrices, 12, panelY, width - 24, 42, ACCENT);
-        Render2D.text(matrices, "HUD EDITOR", 24, panelY + 7, ACCENT);
-        Render2D.text(matrices, "DRAG  •  LEFT MOUSE     |     R  •  RESET ALL     |     ESC  •  DONE",
+        Render2D.text(matrices, "РЕДАКТОР HUD", 24, panelY + 7, ACCENT);
+        Render2D.text(matrices, "ЗАЖМИ ЛКМ И ПЕРЕТАЩИ     |     R  •  СБРОСИТЬ     |     ESC  •  ВЫЙТИ",
                 24, panelY + 23, 0xFFE0EAF5);
-        Render2D.text(matrices, "Drag any panel to reposition it. Changes save when you release the mouse.",
+        Render2D.text(matrices, "Перетаскивай панели мышью. Позиции сохраняются автоматически.",
                 24, 14, 0xFFE0EAF5);
         super.render(matrices, mouseX, mouseY, delta);
     }
