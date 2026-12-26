@@ -1,0 +1,136 @@
+package dev.aicheatclient.hud;
+
+import dev.aicheatclient.AiCheatClient;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+
+public final class HudLayout {
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir()
+            .resolve("aicheatclient-hud.properties");
+    private static final Map<String, Position> POSITIONS = new LinkedHashMap<>();
+
+    static {
+        restoreDefaults();
+    }
+
+    private HudLayout() {
+    }
+
+    private static void restoreDefaults() {
+        POSITIONS.clear();
+        POSITIONS.put("watermark", new Position(8, 8));
+        POSITIONS.put("coordinates", new Position(8, 30));
+        POSITIONS.put("fps", new Position(8, 52));
+    }
+
+    public static synchronized void load() {
+        restoreDefaults();
+        if (!Files.exists(FILE)) {
+            return;
+        }
+
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(FILE)) {
+            properties.load(input);
+            for (Map.Entry<String, Position> entry : POSITIONS.entrySet()) {
+                String id = entry.getKey();
+                Position defaults = entry.getValue();
+                int x = parse(properties.getProperty(id + ".x"), defaults.x);
+                int y = parse(properties.getProperty(id + ".y"), defaults.y);
+                entry.setValue(new Position(x, y));
+            }
+        } catch (IOException exception) {
+            AiCheatClient.LOGGER.warn("Could not load HUD layout.", exception);
+        }
+    }
+
+    private static int parse(String value, int fallback) {
+        if (value == null) {
+            return fallback;
+        }
+        try {
+            return Math.max(0, Integer.parseInt(value));
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    public static synchronized boolean move(String id, int x, int y) {
+        if (!POSITIONS.containsKey(id.toLowerCase())) {
+            return false;
+        }
+        POSITIONS.put(id.toLowerCase(), new Position(Math.max(0, x), Math.max(0, y)));
+        save();
+        return true;
+    }
+
+    public static synchronized boolean reset(String id) {
+        String key = id.toLowerCase();
+        if (!POSITIONS.containsKey(key)) {
+            return false;
+        }
+        restoreOne(key);
+        save();
+        return true;
+    }
+
+    private static void restoreOne(String id) {
+        switch (id) {
+            case "watermark" -> POSITIONS.put(id, new Position(8, 8));
+            case "coordinates" -> POSITIONS.put(id, new Position(8, 30));
+            case "fps" -> POSITIONS.put(id, new Position(8, 52));
+            default -> {
+            }
+        }
+    }
+
+    public static synchronized int getX(String id) {
+        Position position = POSITIONS.get(id);
+        return position == null ? 8 : position.x;
+    }
+
+    public static synchronized int getY(String id) {
+        Position position = POSITIONS.get(id);
+        return position == null ? 8 : position.y;
+    }
+
+    public static synchronized Set<String> getIds() {
+        return Set.copyOf(POSITIONS.keySet());
+    }
+
+    public static synchronized void save() {
+        Properties properties = new Properties();
+        for (Map.Entry<String, Position> entry : POSITIONS.entrySet()) {
+            properties.setProperty(entry.getKey() + ".x", Integer.toString(entry.getValue().x));
+            properties.setProperty(entry.getKey() + ".y", Integer.toString(entry.getValue().y));
+        }
+
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (OutputStream output = Files.newOutputStream(FILE)) {
+                properties.store(output, "AiCheatClient HUD positions");
+            }
+        } catch (IOException exception) {
+            AiCheatClient.LOGGER.warn("Could not save HUD layout.", exception);
+        }
+    }
+
+    private static final class Position {
+        private final int x;
+        private final int y;
+
+        private Position(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+}

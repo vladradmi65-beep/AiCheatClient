@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "aicheatclient",
+  "version": "${version}",
+  "name": "AiCheatClient",
+  "description": "A custom-rendered Fabric client foundation for Minecraft 1.19.2.",
+  "authors": ["AiCheatClient"],
+  "contact": {
+    "sources": "https://github.com/vladradmi65-beep/AiCheatClient"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["dev.aicheatclient.AiCheatClient"],
+    "client": ["dev.aicheatclient.client.AiCheatClientClient"]
+  },
+  "mixins": ["aicheatclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "fabric-api": "*",
+    "minecraft": "~1.19.2",
+    "java": ">=17"
+  }
+}

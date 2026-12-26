@@ -1,0 +1,19 @@
+package dev.aicheatclient.client;
+
+import dev.aicheatclient.hud.HudCommands;
+import dev.aicheatclient.hud.HudLayout;
+import dev.aicheatclient.hud.HudRenderer;
+import dev.aicheatclient.input.ClientKeybinds;
+import dev.aicheatclient.module.ModuleManager;
+import net.fabricmc.api.ClientModInitializer;
+
+public final class AiCheatClientClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ModuleManager.initialize();
+        HudLayout.load();
+        HudRenderer.register();
+        HudCommands.register();
+        ClientKeybinds.register();
+    }
+}
