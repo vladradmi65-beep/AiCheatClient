@@ -17,34 +17,27 @@ public final class ShaderGuiScreen extends Screen {
     private static final int PANEL_WIDTH = 610;
     private static final int PANEL_HEIGHT = 370;
     private static final int MOUSE_BIND_BASE = 1000;
+    private static final int VISIBLE_MODULES = 6;
 
     private Category selectedCategory = Category.RENDER;
     private Module previewModule;
     private Module bindTarget;
+    private int moduleScroll;
 
-    public ShaderGuiScreen() {
-        super(Text.literal("AiCheatClient"));
-    }
+    public ShaderGuiScreen() { super(Text.literal("AiCheatClient")); }
 
-    private int panelX() {
-        return (width - PANEL_WIDTH) / 2;
-    }
-
-    private int panelY() {
-        return (height - PANEL_HEIGHT) / 2;
-    }
+    private int panelX() { return (width - PANEL_WIDTH) / 2; }
+    private int panelY() { return (height - PANEL_HEIGHT) / 2; }
 
     public void showPreview(Module module) {
-        this.selectedCategory = module.getCategory();
-        this.previewModule = module;
-        this.bindTarget = null;
+        selectedCategory = module.getCategory();
+        previewModule = module;
+        bindTarget = null;
     }
 
     private String bindName(Module module) {
         int code = module.getKeyCode();
-        if (code < 0) {
-            return "NONE";
-        }
+        if (code < 0) return "NONE";
         if (code >= MOUSE_BIND_BASE) {
             return switch (code - MOUSE_BIND_BASE) {
                 case GLFW.GLFW_MOUSE_BUTTON_LEFT -> "M1";
@@ -98,7 +91,6 @@ public final class ShaderGuiScreen extends Screen {
         int px = panelX();
         int py = panelY();
         drawFrame(matrices, px, py);
-
         int contentX = px + 164;
         Render2D.text(matrices, selectedCategory.getTitle().toUpperCase(),
                 contentX, py + 26, 0xFFF4F7FF);
@@ -114,7 +106,7 @@ public final class ShaderGuiScreen extends Screen {
             Render2D.centeredText(matrices, "ESC  -  cancel",
                     contentX + 198, py + 157, 0xFF91A0B7);
         } else if (previewModule != null) {
-            Render2D.text(matrices, "LIVE UI PREVIEW", contentX, py + 44, 0xFF8796AC);
+            Render2D.text(matrices, "MODULE PREVIEW", contentX, py + 44, 0xFF8796AC);
             ModulePreviewRenderer.render(matrices, contentX - 7, py + 70,
                     PANEL_WIDTH - 181, 226, previewModule);
             int backY = py + PANEL_HEIGHT - 62;
@@ -129,29 +121,33 @@ public final class ShaderGuiScreen extends Screen {
             Render2D.text(matrices, "LMB: toggle   RMB: settings   MMB: bind",
                     px + PANEL_WIDTH - 257, py + 44, 0xFF70C7FF);
             List<Module> modules = ModuleManager.getByCategory(selectedCategory);
+            int maxScroll = Math.max(0, modules.size() - VISIBLE_MODULES);
+            moduleScroll = Math.max(0, Math.min(moduleScroll, maxScroll));
             int cardY = py + 76;
             int cardStep = 43;
-            for (int i = 0; i < modules.size(); i++) {
-                Module module = modules.get(i);
-                int y = cardY + i * cardStep;
+            int end = Math.min(modules.size(), moduleScroll + VISIBLE_MODULES);
+            for (int index = moduleScroll; index < end; index++) {
+                Module module = modules.get(index);
+                int y = cardY + (index - moduleScroll) * cardStep;
                 boolean hovered = mouseX >= contentX - 7 && mouseX <= px + PANEL_WIDTH - 18
                         && mouseY >= y && mouseY <= y + 39;
-
                 Render2D.rect(matrices, contentX - 7, y, PANEL_WIDTH - 181, 39,
                         hovered ? 0xFF202D40 : 0xFF192333);
                 Render2D.text(matrices, module.getName(), contentX + 6, y + 5, 0xFFF1F5FC);
                 Render2D.text(matrices, module.getDescription(), contentX + 6, y + 21, 0xFF8D9BB0);
-
                 String state = module.isImplemented()
-                        ? (module.isEnabled() ? "ON" : "OFF")
-                        : "SOON";
+                        ? (module.isEnabled() ? "ON" : "OFF") : "SOON";
                 int stateColor = !module.isImplemented() ? 0xFF7C8799
                         : (module.isEnabled() ? 0xFF73D6A2 : 0xFFEC9A8D);
                 Render2D.text(matrices, bindName(module), px + PANEL_WIDTH - 150, y + 13, 0xFF70C7FF);
                 Render2D.text(matrices, state, px + PANEL_WIDTH - 68, y + 13, stateColor);
             }
+            if (modules.size() > VISIBLE_MODULES) {
+                Render2D.text(matrices, "SCROLL  " + (moduleScroll + 1) + "-"
+                                + end + " / " + modules.size(),
+                        contentX, py + PANEL_HEIGHT - 48, 0xFF8294AC);
+            }
         }
-
         super.render(matrices, mouseX, mouseY, delta);
     }
 
@@ -177,6 +173,7 @@ public final class ShaderGuiScreen extends Screen {
                     if (mouseY >= y && mouseY <= y + 37) {
                         selectedCategory = category;
                         previewModule = null;
+                        moduleScroll = 0;
                         return true;
                     }
                 }
@@ -196,25 +193,35 @@ public final class ShaderGuiScreen extends Screen {
         if (previewModule == null && (button == 0 || button == 1 || button == 2)) {
             List<Module> modules = ModuleManager.getByCategory(selectedCategory);
             int firstCardY = py + 76;
-            for (int i = 0; i < modules.size(); i++) {
-                int y = firstCardY + i * 43;
+            int end = Math.min(modules.size(), moduleScroll + VISIBLE_MODULES);
+            for (int index = moduleScroll; index < end; index++) {
+                int y = firstCardY + (index - moduleScroll) * 43;
                 if (mouseX >= contentX - 7 && mouseX <= px + PANEL_WIDTH - 18
                         && mouseY >= y && mouseY <= y + 39) {
-                    Module module = modules.get(i);
-                    if (button == 2) {
-                        bindTarget = module;
-                    } else if (button == 1) {
-                        if (client != null) {
-                            client.setScreen(new ModuleSettingsScreen(this, module));
-                        }
-                    } else {
-                        module.toggle();
-                    }
+                    Module module = modules.get(index);
+                    if (button == 2) bindTarget = module;
+                    else if (button == 1) {
+                        if (client != null) client.setScreen(new ModuleSettingsScreen(this, module));
+                    } else module.toggle();
                     return true;
                 }
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (previewModule == null && bindTarget == null
+                && mouseX >= panelX() + 150 && mouseX <= panelX() + PANEL_WIDTH
+                && mouseY >= panelY() + 65 && mouseY <= panelY() + PANEL_HEIGHT - 45) {
+            List<Module> modules = ModuleManager.getByCategory(selectedCategory);
+            int maxScroll = Math.max(0, modules.size() - VISIBLE_MODULES);
+            moduleScroll = Math.max(0, Math.min(maxScroll,
+                    moduleScroll + (amount < 0 ? 1 : -1)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     @Override
@@ -231,7 +238,6 @@ public final class ShaderGuiScreen extends Screen {
             finishBind(keyCode);
             return true;
         }
-
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             close();
             return true;
@@ -241,13 +247,9 @@ public final class ShaderGuiScreen extends Screen {
 
     @Override
     public void close() {
-        if (client != null) {
-            client.setScreen(null);
-        }
+        if (client != null) client.setScreen(null);
     }
 
     @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    public boolean shouldPause() { return false; }
 }

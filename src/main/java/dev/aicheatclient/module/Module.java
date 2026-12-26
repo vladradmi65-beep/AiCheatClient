@@ -1,11 +1,16 @@
 package dev.aicheatclient.module;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public final class Module {
     private final String id;
     private final String name;
     private final String description;
     private final Category category;
     private final boolean implemented;
+    private final List<ModuleSetting> settings = new ArrayList<>();
     private boolean enabled;
     private int keyCode = -1;
 
@@ -19,47 +24,51 @@ public final class Module {
         this.enabled = implemented && enabled;
     }
 
-    public String getId() {
-        return id;
+    public Module addSetting(ModuleSetting setting) {
+        settings.add(setting);
+        return this;
     }
 
-    public String getName() {
-        return name;
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public Category getCategory() { return category; }
+    public boolean isImplemented() { return implemented; }
+    public boolean isEnabled() { return enabled; }
+    public int getKeyCode() { return keyCode; }
+    public void setKeyCode(int keyCode) { this.keyCode = keyCode; }
+
+    public List<ModuleSetting> getSettings() {
+        return Collections.unmodifiableList(settings);
     }
 
-    public String getDescription() {
-        return description;
+    public ModuleSetting getSetting(String id) {
+        for (ModuleSetting setting : settings) {
+            if (setting.getId().equalsIgnoreCase(id)) return setting;
+        }
+        return null;
     }
 
-    public Category getCategory() {
-        return category;
+    public double getNumber(String id, double fallback) {
+        ModuleSetting setting = getSetting(id);
+        return setting == null ? fallback : setting.getNumber();
     }
 
-    public boolean isImplemented() {
-        return implemented;
+    public boolean getBoolean(String id, boolean fallback) {
+        ModuleSetting setting = getSetting(id);
+        return setting == null ? fallback : setting.getBoolean();
     }
 
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public int getKeyCode() {
-        return keyCode;
-    }
-
-    public void setKeyCode(int keyCode) {
-        this.keyCode = keyCode;
+    public String getMode(String id, String fallback) {
+        ModuleSetting setting = getSetting(id);
+        return setting == null ? fallback : setting.getMode();
     }
 
     public void setEnabled(boolean enabled) {
-        if (implemented) {
-            this.enabled = enabled;
-        }
+        if (implemented) this.enabled = enabled;
     }
 
     public void toggle() {
-        if (implemented) {
-            enabled = !enabled;
-        }
+        if (implemented) enabled = !enabled;
     }
 }

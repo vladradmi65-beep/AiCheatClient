@@ -1,10 +1,11 @@
 package dev.aicheatclient.gui;
 
+import dev.aicheatclient.input.ModuleSettingsConfig;
 import dev.aicheatclient.module.Module;
+import dev.aicheatclient.module.ModuleSetting;
 import dev.aicheatclient.render.Render2D;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -23,8 +24,7 @@ public final class ModuleSettingsScreen extends Screen {
     protected void init() {
         int buttonWidth = 150;
         int x = width / 2 - buttonWidth / 2;
-        int y = height / 2 + 55;
-
+        int y = height / 2 + 150;
         addDrawableChild(new ButtonWidget(x - 78, y, buttonWidth, 20,
                 Text.literal("Preview"), button -> {
                     parent.showPreview(module);
@@ -36,40 +36,70 @@ public final class ModuleSettingsScreen extends Screen {
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        int panelWidth = 430;
-        int panelHeight = 230;
+        int panelWidth = 470;
+        int panelHeight = 360;
         int x = width / 2 - panelWidth / 2;
         int y = height / 2 - panelHeight / 2;
 
         Render2D.rect(matrices, 0, 0, width, height, 0xC9090D16);
         Render2D.rect(matrices, x, y, panelWidth, panelHeight, 0xF0121826);
         Render2D.rect(matrices, x, y, panelWidth, 2, 0xFF6DBBFF);
-        Render2D.text(matrices, module.getName(), x + 22, y + 24, 0xFFF4F7FF);
+        Render2D.text(matrices, module.getName(), x + 22, y + 17, 0xFFF4F7FF);
         Render2D.text(matrices, module.getCategory().getTitle().toUpperCase(),
-                x + 22, y + 44, 0xFF70C7FF);
-        Render2D.text(matrices, module.getDescription(), x + 22, y + 77, 0xFFB0BDCF);
+                x + 22, y + 37, 0xFF70C7FF);
+        Render2D.text(matrices, module.getDescription(), x + 22, y + 58, 0xFFB0BDCF);
 
         String status = module.isImplemented()
-                ? (module.isEnabled() ? "Enabled" : "Disabled")
-                : "Not implemented yet";
-        Render2D.text(matrices, "Status: " + status, x + 22, y + 111,
+                ? (module.isEnabled() ? "Enabled" : "Disabled") : "Not implemented yet";
+        Render2D.text(matrices, "STATUS  " + status, x + 22, y + 77,
                 module.isImplemented() ? 0xFF73D6A2 : 0xFFECBA80);
 
-        String bind = "None";
-        if (module.getKeyCode() >= 1000) {
-            int mouse = module.getKeyCode() - 1000;
-            bind = mouse == GLFW.GLFW_MOUSE_BUTTON_LEFT ? "M1"
-                    : mouse == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? "M2"
-                    : mouse == GLFW.GLFW_MOUSE_BUTTON_MIDDLE ? "M3" : "M" + (mouse + 1);
-        } else if (module.getKeyCode() >= 0) {
-            bind = InputUtil.fromKeyCode(module.getKeyCode(), 0).getLocalizedText().getString();
+        int rowY = y + 101;
+        int index = 0;
+        for (ModuleSetting setting : module.getSettings()) {
+            int currentY = rowY + index * 32;
+            boolean hovered = mouseX >= x + 16 && mouseX <= x + panelWidth - 16
+                    && mouseY >= currentY && mouseY <= currentY + 27;
+            Render2D.rect(matrices, x + 16, currentY, panelWidth - 32, 27,
+                    hovered ? 0xFF26374C : 0xFF1A2738);
+            Render2D.text(matrices, setting.getLabel(), x + 26, currentY + 4, 0xFFF2F6FC);
+            Render2D.text(matrices, setting.getDescription(), x + 26, currentY + 16, 0xFF8796AC);
+            String value = setting.getDisplayValue();
+            int valueWidth = client.textRenderer.getWidth(value);
+            Render2D.rect(matrices, x + panelWidth - 88, currentY + 5, 58, 17, 0xFF314A66);
+            Render2D.text(matrices, value, x + panelWidth - 59 - valueWidth / 2,
+                    currentY + 9, 0xFF8FD0FF);
+            index++;
         }
-        Render2D.text(matrices, "Bind: " + bind, x + 22, y + 137, 0xFF70C7FF);
-        Render2D.text(matrices, "MMB on the module card to change its bind.",
-                x + 22, y + 157, 0xFF8796AC);
-        Render2D.text(matrices, "Preview shows the module's visual demo in its category.",
-                x + 22, y + 177, 0xFF65758C);
+
+        if (module.getSettings().isEmpty()) {
+            Render2D.text(matrices, "No configurable settings are exposed for this module.",
+                    x + 22, y + 112, 0xFF91A0B7);
+        }
+        Render2D.text(matrices, "LMB: change / toggle     RMB: reverse setting",
+                x + 22, y + panelHeight - 33, 0xFF8796AC);
         super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 || button == 1) {
+            int panelHeight = 360;
+            int y = height / 2 - panelHeight / 2;
+            int rowY = y + 101;
+            int index = 0;
+            for (ModuleSetting setting : module.getSettings()) {
+                int currentY = rowY + index * 32;
+                if (mouseX >= width / 2 - 235 && mouseX <= width / 2 + 235
+                        && mouseY >= currentY && mouseY <= currentY + 27) {
+                    setting.adjust(button == 1 ? -1 : 1);
+                    ModuleSettingsConfig.save();
+                    return true;
+                }
+                index++;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -83,13 +113,9 @@ public final class ModuleSettingsScreen extends Screen {
 
     @Override
     public void close() {
-        if (client != null) {
-            client.setScreen(parent);
-        }
+        if (client != null) client.setScreen(parent);
     }
 
     @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    public boolean shouldPause() { return false; }
 }

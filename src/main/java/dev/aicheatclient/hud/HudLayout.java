@@ -18,26 +18,21 @@ public final class HudLayout {
             .resolve("aicheatclient-hud.properties");
     private static final Map<String, Position> POSITIONS = new LinkedHashMap<>();
 
-    static {
-        restoreDefaults();
-    }
-
-    private HudLayout() {
-    }
+    static { restoreDefaults(); }
+    private HudLayout() { }
 
     private static void restoreDefaults() {
         POSITIONS.clear();
         POSITIONS.put("watermark", new Position(8, 8));
         POSITIONS.put("coordinates", new Position(8, 30));
         POSITIONS.put("fps", new Position(8, 52));
+        POSITIONS.put("targethud", new Position(8, 76));
+        POSITIONS.put("cps", new Position(8, 120));
     }
 
     public static synchronized void load() {
         restoreDefaults();
-        if (!Files.exists(FILE)) {
-            return;
-        }
-
+        if (!Files.exists(FILE)) return;
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
@@ -54,30 +49,22 @@ public final class HudLayout {
     }
 
     private static int parse(String value, int fallback) {
-        if (value == null) {
-            return fallback;
-        }
-        try {
-            return Math.max(0, Integer.parseInt(value));
-        } catch (NumberFormatException ignored) {
-            return fallback;
-        }
+        if (value == null) return fallback;
+        try { return Math.max(0, Integer.parseInt(value)); }
+        catch (NumberFormatException ignored) { return fallback; }
     }
 
     public static synchronized boolean move(String id, int x, int y) {
-        if (!POSITIONS.containsKey(id.toLowerCase())) {
-            return false;
-        }
-        POSITIONS.put(id.toLowerCase(), new Position(Math.max(0, x), Math.max(0, y)));
+        String key = id.toLowerCase();
+        if (!POSITIONS.containsKey(key)) return false;
+        POSITIONS.put(key, new Position(Math.max(0, x), Math.max(0, y)));
         save();
         return true;
     }
 
     public static synchronized boolean reset(String id) {
         String key = id.toLowerCase();
-        if (!POSITIONS.containsKey(key)) {
-            return false;
-        }
+        if (!POSITIONS.containsKey(key)) return false;
         restoreOne(key);
         save();
         return true;
@@ -88,8 +75,9 @@ public final class HudLayout {
             case "watermark" -> POSITIONS.put(id, new Position(8, 8));
             case "coordinates" -> POSITIONS.put(id, new Position(8, 30));
             case "fps" -> POSITIONS.put(id, new Position(8, 52));
-            default -> {
-            }
+            case "targethud" -> POSITIONS.put(id, new Position(8, 76));
+            case "cps" -> POSITIONS.put(id, new Position(8, 120));
+            default -> { }
         }
     }
 
@@ -97,15 +85,11 @@ public final class HudLayout {
         Position position = POSITIONS.get(id);
         return position == null ? 8 : position.x;
     }
-
     public static synchronized int getY(String id) {
         Position position = POSITIONS.get(id);
         return position == null ? 8 : position.y;
     }
-
-    public static synchronized Set<String> getIds() {
-        return Set.copyOf(POSITIONS.keySet());
-    }
+    public static synchronized Set<String> getIds() { return Set.copyOf(POSITIONS.keySet()); }
 
     public static synchronized void save() {
         Properties properties = new Properties();
@@ -113,7 +97,6 @@ public final class HudLayout {
             properties.setProperty(entry.getKey() + ".x", Integer.toString(entry.getValue().x));
             properties.setProperty(entry.getKey() + ".y", Integer.toString(entry.getValue().y));
         }
-
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream output = Files.newOutputStream(FILE)) {
@@ -127,10 +110,6 @@ public final class HudLayout {
     private static final class Position {
         private final int x;
         private final int y;
-
-        private Position(int x, int y) {
-            this.x = x;
-            this.y = y;
-        }
+        private Position(int x, int y) { this.x = x; this.y = y; }
     }
 }

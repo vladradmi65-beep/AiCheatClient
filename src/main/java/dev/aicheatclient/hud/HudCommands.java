@@ -16,16 +16,16 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.arg
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class HudCommands {
-    private HudCommands() {
-    }
+    private HudCommands() { }
 
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
-
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "HUDs: watermark, coordinates, fps. Use /aichud move <id> <x> <y>."));
+                        "HUDs: watermark, coordinates, fps, targethud, cps."));
+                context.getSource().sendFeedback(Text.literal(
+                        "Move with /aichud move <id> <x> <y>; toggle with /aichud toggle <module>."));
                 return 1;
             }));
 
@@ -42,7 +42,7 @@ public final class HudCommands {
                                                             "Moved " + id + " to " + x + ", " + y + "."));
                                                 } else {
                                                     context.getSource().sendFeedback(Text.literal(
-                                                            "Unknown HUD id. Use watermark, coordinates or fps."));
+                                                            "Unknown HUD id. Valid: watermark, coordinates, fps, targethud, cps."));
                                                 }
                                                 return 1;
                                             })))));
@@ -52,8 +52,7 @@ public final class HudCommands {
                         String id = StringArgumentType.getString(context, "id");
                         boolean reset = HudLayout.reset(id);
                         context.getSource().sendFeedback(Text.literal(reset
-                                ? "Reset HUD position: " + id
-                                : "Unknown HUD id."));
+                                ? "Reset HUD position: " + id : "Unknown HUD id."));
                         return 1;
                     })));
 
@@ -86,9 +85,6 @@ public final class HudCommands {
                     })));
 
             dispatcher.register(hud);
-
-            // Register the same command roots that players type on HolyWorld.
-            // The client alias forwards the exact command to the server after checking the helper toggle.
             dispatcher.register(alias("event", "event"));
             dispatcher.register(alias("ah", "ah"));
             dispatcher.register(alias("daily", "daily"));

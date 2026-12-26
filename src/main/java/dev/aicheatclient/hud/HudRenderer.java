@@ -1,5 +1,7 @@
 package dev.aicheatclient.hud;
 
+import dev.aicheatclient.input.ClickStats;
+import dev.aicheatclient.input.CombatRuntime;
 import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
@@ -7,18 +9,18 @@ import dev.aicheatclient.render.Render2D;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.BlockPos;
 
 public final class HudRenderer {
-    private static final int PANEL = 0xB9151B2B;
+    private static final int PANEL = 0xD9151B2B;
     private static final int ACCENT = 0xFF69B7FF;
     private static final int TEXT = 0xFFF4F7FF;
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
     private static int currentFps;
 
-    private HudRenderer() {
-    }
+    private HudRenderer() { }
 
     public static void register() {
         HudRenderCallback.EVENT.register(HudRenderer::render);
@@ -39,30 +41,76 @@ public final class HudRenderer {
     private static void render(MatrixStack matrices, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         int fpsValue = updateFpsCounter();
-        if (client.player == null) {
-            return;
+        if (client.player == null) return;
+
+        if (enabled("watermark")) {
+            int ping = -1;
+            if (client.getNetworkHandler() != null) {
+                var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+                if (entry != null) ping = entry.getLatency();
+            }
+            drawCard(matrices, "watermark",
+                    "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
+                            + (ping < 0 ? "--" : ping + " ms"), client);
         }
 
-        Module watermark = ModuleManager.get("watermark");
-        if (watermark != null && watermark.isEnabled()) {
-            drawCard(matrices, "watermark", "AiCheatClient  |  1.19.2", client);
-        }
-
-        Module coordinates = ModuleManager.get("coordinates");
-        if (coordinates != null && coordinates.isEnabled()) {
+        if (enabled("coordinates")) {
             BlockPos pos = client.player.getBlockPos();
+            String direction = client.player.getHorizontalFacing().asString().toUpperCase();
             drawCard(matrices, "coordinates",
-                    "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ(), client);
+                    "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction, client);
         }
 
-        Module fps = ModuleManager.get("fps");
-        if (fps != null && fps.isEnabled()) {
-            drawCard(matrices, "fps", "FPS  " + fpsValue, client);
-        }
+        if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
+        if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
+        if (enabled("targethud")) drawTargetHud(matrices);
 
-        if (isAmbienceSnowEnabled()) {
-            drawSnow(matrices, client);
-        }
+        if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
+        if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
+    }
+
+    private static boolean enabled(String id) {
+        Module module = ModuleManager.get(id);
+        return module != null && module.isEnabled();
+    }
+
+    private static void drawTargetHud(MatrixStack matrices) {
+        LivingEntity target = CombatRuntime.getHudTarget();
+        if (target == null) return;
+        int x = HudLayout.getX("targethud");
+        int y = HudLayout.getY("targethud");
+        int width = 170;
+        Render2D.rect(matrices, x, y, width, 42, PANEL);
+        Render2D.rect(matrices, x, y, 2, 42, ACCENT);
+        String name = target.getDisplayName().getString();
+        if (name.length() > 22) name = name.substring(0, 22);
+        Render2D.text(matrices, name, x + 9, y + 6, TEXT);
+        float maxHealth = Math.max(1.0F, target.getMaxHealth());
+        float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
+        Render2D.rect(matrices, x + 9, y + 22, 150, 5, 0xFF354154);
+        Render2D.rect(matrices, x + 9, y + 22,
+                Math.round(150.0F * health / maxHealth), 5, 0xFF6BD49A);
+        String healthText = String.format(java.util.Locale.ROOT, "%.1f HP", health);
+        Render2D.text(matrices, healthText, x + 9, y + 30, 0xFFB8C6D8);
+    }
+
+    private static void drawCustomCrosshair(MatrixStack matrices, MinecraftClient client) {
+        Module module = ModuleManager.get("customcrosshair");
+        int size = (int) module.getNumber("size", 5);
+        int gap = (int) module.getNumber("gap", 3);
+        int thickness = (int) module.getNumber("thickness", 1);
+        int color = switch (module.getMode("color", "Blue")) {
+            case "White" -> 0xFFF4F7FF;
+            case "Green" -> 0xFF71E5A5;
+            case "Red" -> 0xFFFF7777;
+            default -> 0xFF70C7FF;
+        };
+        int cx = client.getWindow().getScaledWidth() / 2;
+        int cy = client.getWindow().getScaledHeight() / 2;
+        Render2D.rect(matrices, cx - size - gap, cy - thickness / 2, size, thickness, color);
+        Render2D.rect(matrices, cx + gap + 1, cy - thickness / 2, size, thickness, color);
+        Render2D.rect(matrices, cx - thickness / 2, cy - size - gap, thickness, size, color);
+        Render2D.rect(matrices, cx - thickness / 2, cy + gap + 1, thickness, size, color);
     }
 
     private static boolean isAmbienceSnowEnabled() {

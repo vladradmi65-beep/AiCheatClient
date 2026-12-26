@@ -9,25 +9,25 @@ The distributable jar is written to `build/libs/`.
 
 ## Client foundation
 
-- Custom 2D drawing facade with Watermark, FPS and Coordinates HUD widgets.
-- HUD positions saved in `config/aicheatclient-hud.properties`.
-- HUD chat commands: `/aichud list`, `/aichud move <id> <x> <y>`, `/aichud reset <id>`.
-- Right Shift opens the custom category GUI.
-- Left-click a module card to toggle implemented modules.
-- Right-click a module card to open its settings.
+- Right Shift opens the custom dark-blue GUI.
+- Left-click a module card to enable or disable it.
+- Right-click a module card to open settings. Slider, toggle and mode settings persist in `config/aicheatclient-settings.properties`.
 - Middle-click a module card to bind it. Press a keyboard key or mouse button; Backspace/Delete clears the bind.
 - Keybinds persist in `config/aicheatclient-binds.properties`.
+- HUD widgets: Watermark (with FPS and ping), Coordinates, FPS, TargetHUD, CPS and CustomCrosshair.
+- HUD positions persist in `config/aicheatclient-hud.properties`; use `/aichud move <id> <x> <y>` and `/aichud reset <id>`.
 - Ambience supports client-side `clear`, `rain`, `storm` and `snow` modes. Use `/aichud ambience <mode>`, then enable Ambience.
-- AutoSprint activates while moving forward.
+- AutoSprint follows vanilla sprint conditions.
+- AutoMine selects the best tool in the hotbar while the player manually holds the mining key.
 - HolyWorldHelper uses direct server-style commands (no `/hw` prefix): `/event`, `/ah`, `/warp mine`, `/warp mine1`, `/warp mine2`, `/daily`, `/bp`, `/buyer`, `/mineskills` and `/ps info`. Enable HolyWorldHelper in Misc before using them.
-- The custom main menu is accessible from the vanilla title screen.
 
-## Category catalog
+## Combat modules
 
-Render, Misc, Combat, Player and PVE. Entries marked `SOON` are placeholders and are not represented as finished features.
+- Killaura supports player/mob filters, target priority, range, optional rotation and line-of-sight filtering.
+- AimAssist smoothly adjusts the camera while the attack key is held.
+- TriggerBot reacts to a living entity under the crosshair.
+- All combat attacks use the normal client interaction manager and vanilla attack cooldown. There is no reach spoofing, custom packet injection or anti-cheat bypass; the server remains authoritative and may reject attacks outside its rules.
 
-## Preview and visuals
+## Modules not marked implemented
 
-The settings screen has a Preview button that returns to the module's category and shows a visual mockup. Watermark, Coordinates, FPS, Ambience, CustomHand and ClausHat have illustrative previews.
-
-`ClausHat` is the Santa-hat cosmetic concept, replacing the old ChinaHat idea.
+CustomHand, ClausHat, FuntimeHelper, ReallyWorldHelper, AntiAFK, Fly, AutoFarm and Nuker remain disabled placeholders. They are not advertised as working features yet.

@@ -5,6 +5,7 @@ import dev.aicheatclient.hud.HudLayout;
 import dev.aicheatclient.hud.HudRenderer;
 import dev.aicheatclient.input.ClientKeybinds;
 import dev.aicheatclient.input.ModuleBindConfig;
+import dev.aicheatclient.input.ModuleSettingsConfig;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -13,6 +14,7 @@ public final class AiCheatClientClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModuleManager.initialize();
         ModuleBindConfig.load();
+        ModuleSettingsConfig.load();
         HudLayout.load();
         HudRenderer.register();
         HudCommands.register();
