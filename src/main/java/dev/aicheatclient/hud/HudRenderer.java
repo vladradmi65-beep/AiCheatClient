@@ -49,6 +49,7 @@ public final class HudRenderer {
         int fpsValue = updateFpsCounter();
         if (client.player == null) return;
 
+        if (enabled("ambiencehud")) AmbienceHud.render(matrices, client);
         if (enabled("watermark")) {
             int ping = getPing(client);
             drawCard(matrices, "watermark",
