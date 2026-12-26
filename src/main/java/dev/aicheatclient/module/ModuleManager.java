@@ -23,6 +23,7 @@ public final class ModuleManager {
         register("fps", "FPS", "Счётчик кадров в секунду.", Category.RENDER, true, true);
         register("ambience", "Окружение", "Локальная погода: ясно, дождь, гроза или снег.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.mode("mode", "Погода", "Выбери локальную погоду.", "clear", "clear", "rain", "storm", "snow"))
+                .addSetting(ModuleSetting.mode("time", "Время суток", "Локальное время суток (только визуально).", "server", "server", "day", "sunset", "night", "midnight"))
                 .addSetting(ModuleSetting.slider("snowdensity", "Плотность снега", "Количество объёмных снежинок вокруг игрока.", 2, 1, 4, 1))
                 .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, false);
@@ -53,6 +54,7 @@ public final class ModuleManager {
                 "Единый центр управления HUD: включение элементов и настройка их расположения.",
                 Category.INTERFACE, true, true);
         interfaceModule
+                .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
                 .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
                 .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
                 .addSetting(ModuleSetting.toggle("directionhud", "Компас", "Текущее направление движения.", false))
