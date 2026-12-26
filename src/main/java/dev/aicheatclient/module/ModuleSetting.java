@@ -62,6 +62,12 @@ public final class ModuleSetting {
     public double getMin() { return min; }
     public double getMax() { return max; }
     public double getStep() { return step; }
+    public void setNumber(double value) {
+        if (type != Type.SLIDER || !Double.isFinite(value)) return;
+        double clamped = Math.max(min, Math.min(max, value));
+        numberValue = step <= 0 ? clamped : min + Math.round((clamped - min) / step) * step;
+        numberValue = Math.max(min, Math.min(max, numberValue));
+    }
     public boolean getBoolean() { return toggleValue; }
     public String getMode() {
         return modes.isEmpty() ? "" : modes.get(Math.min(modeIndex, modes.size() - 1));
