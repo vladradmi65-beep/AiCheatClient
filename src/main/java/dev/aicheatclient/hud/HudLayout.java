@@ -68,7 +68,7 @@ public final class HudLayout {
         return true;
     }
 
-    public static synchronized boolean reset(String id) {
+    public static synchronized void movePreview(String id, int x, int y) {\n        String key = id.toLowerCase();\n        if (!POSITIONS.containsKey(key)) return;\n        POSITIONS.put(key, new Position(Math.max(0, x), Math.max(0, y)));\n    }\n\n    public static synchronized void resetAll() {\n        restoreDefaults();\n        save();\n    }\n\n    public static synchronized boolean reset(String id) {
         String key = id.toLowerCase();
         if (!POSITIONS.containsKey(key)) return false;
         restoreOne(key);

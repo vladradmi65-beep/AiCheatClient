@@ -4,7 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.aicheatclient.input.ModuleRuntime;
+import dev.aicheatclient.input.ModuleRuntime;\nimport dev.aicheatclient.gui.HudEditorScreen;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -21,7 +21,7 @@ public final class HudCommands {
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
-            hud.then(literal("list").executes(context -> {
+            hud.then(literal("edit").executes(context -> {\n                MinecraftClient.getInstance().setScreen(new HudEditorScreen());\n                return 1;\n            }));\n\n            hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
                         "HUDs: watermark, coordinates, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, idle."));
                 context.getSource().sendFeedback(Text.literal(
