@@ -20,6 +20,10 @@ public final class ModuleManager {
         register("ambience", "Ambience", "Client-side clear, rain, storm and snow visuals.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.mode("mode", "Weather", "Local visual weather style.", "clear", "clear", "rain", "storm", "snow"));
         register("targethud", "TargetHUD", "Displays the living entity currently under your crosshair.", Category.RENDER, true, false);
+        register("targetesp", "TargetESP", "Highlights only the entity currently under your crosshair.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.mode("style", "Style", "Outline animation style.", "Pulse", "Outline", "Pulse", "Double"))
+                .addSetting(ModuleSetting.mode("color", "Color", "Highlight accent color.", "Blue", "Blue", "Purple", "Green", "Rainbow"))
+                .addSetting(ModuleSetting.toggle("softglow", "Soft Glow", "Adds a subtle outer outline.", true));
         register("cps", "CPS", "Visual left-clicks-per-second counter.", Category.RENDER, true, false);
         register("keystrokes", "Keystrokes", "Live WASD and jump key visualizer.", Category.RENDER, true, false);
         register("speedometer", "Speedometer", "Horizontal movement speed in blocks per second.", Category.RENDER, true, false);

@@ -26,6 +26,7 @@ public final class ModulePreviewRenderer {
             case "customhand" -> drawCustomHand(matrices, x + 12, demoY, width - 24, height - 65);
             case "claushat" -> drawClausHat(matrices, x + 12, demoY, width - 24, height - 65);
             case "targethud" -> drawTargetHud(matrices, x + 18, demoY);
+            case "targetesp" -> drawTargetEsp(matrices, x + 18, demoY);
             case "cps" -> drawCps(matrices, x + 18, demoY);
             case "cooldownhud" -> drawCooldowns(matrices, x + 18, demoY);
             case "customcrosshair" -> drawCrosshair(matrices, x + 12, demoY, width - 24, height - 65);
@@ -61,6 +62,21 @@ public final class ModulePreviewRenderer {
         Render2D.rect(matrices, x + 12, y + 24, 178, 6, 0xFF354154);
         Render2D.rect(matrices, x + 12, y + 24, 136, 6, 0xFF6BD49A);
         Render2D.text(matrices, "16.0 / 20.0 HP", x + 12, y + 35, MUTED);
+    }
+
+
+    private static void drawTargetEsp(MatrixStack matrices, int x, int y) {
+        Render2D.rect(matrices, x, y, 230, 118, 0xFF182535);
+        Render2D.text(matrices, "TARGET LOCKED", x + 12, y + 10, BLUE);
+        int bx = x + 82;
+        int by = y + 30;
+        Render2D.rect(matrices, bx - 2, by - 2, 54, 76, 0x333FCBFF);
+        Render2D.rect(matrices, bx, by, 50, 72, 0xFF70C7FF);
+        Render2D.rect(matrices, bx + 2, by + 2, 46, 68, 0xFF182535);
+        Render2D.rect(matrices, bx + 7, by + 8, 36, 56, 0xFF334B62);
+        Render2D.rect(matrices, bx + 14, by + 14, 22, 22, 0xFFB8C6D8);
+        Render2D.rect(matrices, bx + 11, by + 39, 28, 21, 0xFF557A9A);
+        Render2D.text(matrices, "PULSE  /  OUTLINE  /  DOUBLE", x + 12, y + 96, MUTED);
     }
 
     private static void drawCps(MatrixStack matrices, int x, int y) {
