@@ -13,19 +13,30 @@ public final class Render2D {
     }
 
     /**
-     * Lightweight glass panel: translucent layered fill, subtle outline and top sheen.
-     * Deliberately avoids framebuffer blur so it remains cheap and compatible.
+     * Lightweight glass surface built from translucent layers.
+     * No framebuffer blur: keeps the HUD readable and avoids extra render cost.
      */
     public static void glassPanel(MatrixStack matrices, int x, int y, int width, int height, int accent) {
         if (width <= 0 || height <= 0) return;
-        rect(matrices, x + 1, y + 2, width, height, 0x44000000);
-        rect(matrices, x, y, width, height, 0xC9101826);
-        rect(matrices, x + 1, y + 1, width - 2, 1, 0x40FFFFFF);
-        rect(matrices, x, y, width, 1, 0x887FAED8);
-        rect(matrices, x, y, 1, height, 0x667FCBFF);
-        rect(matrices, x + width - 1, y + 1, 1, height - 1, 0x303D8ABF);
-        rect(matrices, x + 1, y + height - 1, width - 2, 1, 0x553D6385);
-        rect(matrices, x + 1, y + 2, 2, Math.max(0, height - 4), accent);
+
+        // Soft drop shadow and deep tinted glass body.
+        rect(matrices, x + 1, y + 2, width, height, 0x38000000);
+        rect(matrices, x, y, width, height, 0xB90B1422);
+        if (width > 4 && height > 4) {
+            rect(matrices, x + 1, y + 1, width - 2, height - 2, 0x321B3048);
+        }
+
+        // Fine border, cool top reflection and a restrained accent rail.
+        rect(matrices, x, y, width, 1, 0xAAB8DFFF);
+        rect(matrices, x, y + 1, 1, Math.max(0, height - 2), 0x667FCBFF);
+        rect(matrices, x + width - 1, y + 1, 1, Math.max(0, height - 2), 0x454F8FB8);
+        if (height > 1 && width > 2) {
+            rect(matrices, x + 1, y + height - 1, width - 2, 1, 0x554A7396);
+        }
+        if (width > 3 && height > 4) {
+            rect(matrices, x + 2, y + 2, Math.max(1, width / 3), 1, 0x24FFFFFF);
+            rect(matrices, x + 1, y + 2, 2, height - 4, accent);
+        }
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {
