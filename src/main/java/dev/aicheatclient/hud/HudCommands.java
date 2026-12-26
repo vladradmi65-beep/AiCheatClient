@@ -29,9 +29,9 @@ public final class HudCommands {
 
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "HUDs: watermark, coordinates, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, idle."));
+                        "HUDs: watermark, coordinates, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, cooldownhud, idle."));
                 context.getSource().sendFeedback(Text.literal(
-                        "Move with /aichud move <id> <x> <y>; toggle with /aichud toggle <module>."));
+                        "Edit visually with /aichud edit; move with /aichud move <id> <x> <y>; reset all with /aichud reset all."));
                 return 1;
             }));
 
@@ -54,6 +54,11 @@ public final class HudCommands {
                                             })))));
 
             hud.then(literal("reset")
+                    .then(literal("all").executes(context -> {
+                        HudLayout.resetAll();
+                        context.getSource().sendFeedback(Text.literal("Reset all HUD positions."));
+                        return 1;
+                    }))
                     .then(argument("id", StringArgumentType.word()).executes(context -> {
                         String id = StringArgumentType.getString(context, "id");
                         boolean reset = HudLayout.reset(id);
