@@ -25,6 +25,7 @@ public final class InterfaceSettingsScreen extends Screen {
     private static final Map<String, String> LABELS = new LinkedHashMap<>();
 
     static {
+        LABELS.put("ambiencehud", "AMBIENCE  |  Ясно  12:00");
         LABELS.put("watermark", "AiCheatClient  |  144 FPS  |  32 ms");
         LABELS.put("coordinates", "XYZ  128  64  -240  N");
         LABELS.put("directionhud", "↑  СЕВЕР");
