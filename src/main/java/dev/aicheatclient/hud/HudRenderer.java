@@ -13,6 +13,10 @@ public final class HudRenderer {
     private static final int ACCENT = 0xFF69B7FF;
     private static final int TEXT = 0xFFF4F7FF;
 
+    private static long fpsWindowStart = System.nanoTime();
+    private static int framesInWindow;
+    private static int currentFps;
+
     private HudRenderer() {
     }
 
@@ -20,8 +24,21 @@ public final class HudRenderer {
         HudRenderCallback.EVENT.register(HudRenderer::render);
     }
 
+    private static int updateFpsCounter() {
+        framesInWindow++;
+        long now = System.nanoTime();
+        long elapsed = now - fpsWindowStart;
+        if (elapsed >= 1_000_000_000L) {
+            currentFps = Math.round(framesInWindow * 1_000_000_000.0f / elapsed);
+            framesInWindow = 0;
+            fpsWindowStart = now;
+        }
+        return currentFps;
+    }
+
     private static void render(MatrixStack matrices, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
+        int fpsValue = updateFpsCounter();
         if (client.player == null) {
             return;
         }
@@ -40,7 +57,7 @@ public final class HudRenderer {
 
         Module fps = ModuleManager.get("fps");
         if (fps != null && fps.isEnabled()) {
-            drawCard(matrices, "fps", "FPS  " + client.getCurrentFps(), client);
+            drawCard(matrices, "fps", "FPS  " + fpsValue, client);
         }
     }
 
