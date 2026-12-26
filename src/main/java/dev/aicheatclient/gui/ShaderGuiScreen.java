@@ -206,7 +206,13 @@ public final class ShaderGuiScreen extends Screen {
                     Module module = modules.get(index);
                     if (button == 2) bindTarget = module;
                     else if (button == 1) {
-                        if (client != null) client.setScreen(new ModuleSettingsScreen(this, module));
+                        if (client != null) {
+                            if ("interface".equals(module.getId())) {
+                                client.setScreen(new InterfaceSettingsScreen(this));
+                            } else {
+                                client.setScreen(new ModuleSettingsScreen(this, module));
+                            }
+                        }
                     } else module.toggle();
                     return true;
                 }
