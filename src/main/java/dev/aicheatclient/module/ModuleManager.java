@@ -16,6 +16,10 @@ public final class ModuleManager {
 
         register("watermark", "Watermark", "Glass brand panel with live FPS and ping.", Category.RENDER, true, true);
         register("coordinates", "Coordinates", "Player coordinates and facing direction.", Category.RENDER, true, false);
+        register("directionhud", "DirectionHUD", "Large, readable compass direction.", Category.RENDER, true, false);
+        register("biomehud", "BiomeHUD", "Current biome name at your position.", Category.RENDER, true, false);
+        register("worldtimehud", "WorldTimeHUD", "World clock with day and time.", Category.RENDER, true, false);
+        register("pinghud", "PingHUD", "Live connection latency to the server.", Category.RENDER, true, false);
         register("fps", "FPS", "Live frames-per-second counter.", Category.RENDER, true, true);
         register("ambience", "Ambience", "Client-side clear, rain, storm and snow visuals.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.mode("mode", "Weather", "Local visual weather style.", "clear", "clear", "rain", "storm", "snow"));

@@ -25,7 +25,11 @@ public final class HudLayout {
         POSITIONS.clear();
         POSITIONS.put("watermark", new Position(8, 8));
         POSITIONS.put("coordinates", new Position(8, 30));
-        POSITIONS.put("fps", new Position(8, 52));
+        POSITIONS.put("directionhud", new Position(8, 52));
+        POSITIONS.put("biomehud", new Position(8, 74));
+        POSITIONS.put("worldtimehud", new Position(8, 96));
+        POSITIONS.put("pinghud", new Position(8, 118));
+        POSITIONS.put("fps", new Position(8, 140));
         POSITIONS.put("targethud", new Position(8, 76));
         POSITIONS.put("cps", new Position(8, 120));
         POSITIONS.put("keystrokes", new Position(8, 350));
@@ -91,7 +95,11 @@ public final class HudLayout {
         switch (id) {
             case "watermark" -> POSITIONS.put(id, new Position(8, 8));
             case "coordinates" -> POSITIONS.put(id, new Position(8, 30));
-            case "fps" -> POSITIONS.put(id, new Position(8, 52));
+            case "directionhud" -> POSITIONS.put(id, new Position(8, 52));
+            case "biomehud" -> POSITIONS.put(id, new Position(8, 74));
+            case "worldtimehud" -> POSITIONS.put(id, new Position(8, 96));
+            case "pinghud" -> POSITIONS.put(id, new Position(8, 118));
+            case "fps" -> POSITIONS.put(id, new Position(8, 140));
             case "targethud" -> POSITIONS.put(id, new Position(8, 76));
             case "cps" -> POSITIONS.put(id, new Position(8, 120));
             case "keystrokes" -> POSITIONS.put(id, new Position(8, 350));

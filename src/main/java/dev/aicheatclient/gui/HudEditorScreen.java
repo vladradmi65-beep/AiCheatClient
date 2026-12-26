@@ -25,6 +25,10 @@ public final class HudEditorScreen extends Screen {
         super(Text.literal("AiCheatClient HUD Editor"));
         widgets.add(new Widget("watermark", "WATERMARK", 190, 18));
         widgets.add(new Widget("coordinates", "COORDINATES", 190, 18));
+        widgets.add(new Widget("directionhud", "DIRECTION", 112, 18));
+        widgets.add(new Widget("biomehud", "BIOME", 170, 18));
+        widgets.add(new Widget("worldtimehud", "WORLD TIME", 120, 18));
+        widgets.add(new Widget("pinghud", "PING", 100, 18));
         widgets.add(new Widget("fps", "FPS", 85, 18));
         widgets.add(new Widget("targethud", "TARGET HUD", 180, 42));
         widgets.add(new Widget("cps", "CPS", 85, 18));

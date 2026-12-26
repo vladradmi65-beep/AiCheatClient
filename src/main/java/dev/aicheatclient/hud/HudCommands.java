@@ -27,7 +27,7 @@ public final class HudCommands {
             }));
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "Visual HUDs: watermark, coordinates, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, cooldownhud."));
+                        "Visual HUDs: watermark, coordinates, directionhud, biomehud, worldtimehud, pinghud, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, cooldownhud."));
                 context.getSource().sendFeedback(Text.literal(
                         "Use /aichud edit to drag HUDs; /aichud reset all restores positions."));
                 return 1;

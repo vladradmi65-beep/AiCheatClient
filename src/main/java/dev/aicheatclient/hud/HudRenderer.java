@@ -50,11 +50,7 @@ public final class HudRenderer {
         if (client.player == null) return;
 
         if (enabled("watermark")) {
-            int ping = -1;
-            if (client.getNetworkHandler() != null) {
-                var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-                if (entry != null) ping = entry.getLatency();
-            }
+            int ping = getPing(client);
             drawCard(matrices, "watermark",
                     "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
                             + (ping < 0 ? "--" : ping + " ms"), client);
@@ -65,6 +61,10 @@ public final class HudRenderer {
             drawCard(matrices, "coordinates",
                     "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction, client);
         }
+        if (enabled("directionhud")) drawDirectionHud(matrices, client);
+        if (enabled("biomehud")) drawBiomeHud(matrices, client);
+        if (enabled("worldtimehud")) drawWorldTimeHud(matrices, client);
+        if (enabled("pinghud")) drawPingHud(matrices, client);
         if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
@@ -82,6 +82,46 @@ public final class HudRenderer {
     private static boolean enabled(String id) {
         Module module = ModuleManager.get(id);
         return module != null && module.isEnabled();
+    }
+
+    private static int getPing(MinecraftClient client) {
+        if (client.player == null || client.getNetworkHandler() == null) return -1;
+        var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        return entry == null ? -1 : entry.getLatency();
+    }
+
+    private static void drawPingHud(MatrixStack matrices, MinecraftClient client) {
+        int ping = getPing(client);
+        drawCard(matrices, "pinghud", "PING  " + (ping < 0 ? "--" : ping + " ms"), client);
+    }
+
+    private static void drawDirectionHud(MatrixStack matrices, MinecraftClient client) {
+        String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
+        String arrow = switch (direction) {
+            case "NORTH" -> "↑";
+            case "SOUTH" -> "↓";
+            case "EAST" -> "→";
+            case "WEST" -> "←";
+            default -> "•";
+        };
+        drawCard(matrices, "directionhud", arrow + "  " + direction, client);
+    }
+
+    private static void drawBiomeHud(MatrixStack matrices, MinecraftClient client) {
+        BlockPos pos = client.player.getBlockPos();
+        String biome = client.world.getBiome(pos).getKey()
+                .map(key -> key.getValue().getPath().replace('_', ' '))
+                .orElse("unknown");
+        drawCard(matrices, "biomehud", "BIOME  " + biome.toUpperCase(java.util.Locale.ROOT), client);
+    }
+
+    private static void drawWorldTimeHud(MatrixStack matrices, MinecraftClient client) {
+        long dayTime = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+        int hours = (int) ((dayTime / 1000L + 6L) % 24L);
+        int minutes = (int) ((dayTime % 1000L) * 60L / 1000L);
+        long day = Math.max(1L, client.world.getTime() / 24000L + 1L);
+        String clock = String.format(java.util.Locale.ROOT, "%02d:%02d", hours, minutes);
+        drawCard(matrices, "worldtimehud", "DAY " + day + "  " + clock, client);
     }
 
     private static void drawSpeedometer(MatrixStack matrices, MinecraftClient client) {

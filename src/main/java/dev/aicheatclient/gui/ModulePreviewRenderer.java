@@ -23,6 +23,10 @@ public final class ModulePreviewRenderer {
         switch (module.getId()) {
             case "watermark" -> drawWatermark(matrices, x + 18, demoY);
             case "coordinates" -> drawCoordinates(matrices, x + 18, demoY);
+            case "directionhud" -> drawSampleCard(matrices, x + 18, demoY, 130, "↑  NORTH");
+            case "biomehud" -> drawSampleCard(matrices, x + 18, demoY, 190, "BIOME  FOREST");
+            case "worldtimehud" -> drawSampleCard(matrices, x + 18, demoY, 150, "DAY 12  14:32");
+            case "pinghud" -> drawSampleCard(matrices, x + 18, demoY, 115, "PING  32 ms");
             case "fps" -> drawFps(matrices, x + 18, demoY);
             case "ambience" -> drawAmbience(matrices, x + 12, demoY, width - 24, height - 65);
             case "customhand" -> drawCustomHand(matrices, x + 12, demoY, width - 24, height - 65);
@@ -34,6 +38,13 @@ public final class ModulePreviewRenderer {
             case "customcrosshair" -> drawCrosshair(matrices, x + 12, demoY, width - 24, height - 65);
             default -> drawGeneric(matrices, x + 18, demoY, width - 36, module);
         }
+    }
+
+    private static void drawSampleCard(MatrixStack matrices, int x, int y, int width, String label) {
+        Render2D.glassPanel(matrices, x, y, width, 23, BLUE);
+        Render2D.rect(matrices, x, y, 3, 23, BLUE);
+        Render2D.text(matrices, label, x + 11, y + 7, WHITE);
+        Render2D.text(matrices, "Live in-game information", x, y + 42, MUTED);
     }
 
     private static void drawWatermark(MatrixStack matrices, int x, int y) {
