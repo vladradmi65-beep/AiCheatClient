@@ -67,9 +67,7 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("totemcounter", "Счётчик тотемов", "Количество тотемов в инвентаре и второй руке.", false))
                 .addSetting(ModuleSetting.toggle("cooldownhud", "Перезарядка", "Оставшееся время перезарядки предметов.", false))
                 .addSetting(ModuleSetting.toggle("customcrosshair", "Свой прицел", "Заменяет стандартный прицел на настраиваемый.", false))
-                .addSetting(ModuleSetting.mode("palette", "Общая палитра", "Основной цвет стеклянных элементов интерфейса.",
-                        "Ice", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"));
-
+                ;
         register("autosprint", "AutoSprint", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Direction", "Бег только вперёд или во всех направлениях.", "Forward", "Forward", "Omni"));
     }
