@@ -59,7 +59,7 @@ public final class ShaderGuiScreen extends Screen {
 
     private void drawFrame(MatrixStack matrices, int px, int py) {
         Render2D.rect(matrices, 0, 0, width, height, 0xB9090D16);
-        Render2D.rect(matrices, px, py, PANEL_WIDTH, PANEL_HEIGHT, 0xF0121826);
+        Render2D.glassPanel(matrices, px, py, PANEL_WIDTH, PANEL_HEIGHT, 0xFF70C7FF);
         Render2D.rect(matrices, px, py, PANEL_WIDTH, 2, 0xFF6DBBFF);
         Render2D.rect(matrices, px, py + 2, 142, PANEL_HEIGHT - 2, 0xFF101827);
         Render2D.rect(matrices, px + 141, py + 2, 1, PANEL_HEIGHT - 2, 0xFF263449);
@@ -98,7 +98,7 @@ public final class ShaderGuiScreen extends Screen {
         if (bindTarget != null) {
             Render2D.text(matrices, "SETTING BIND  /  " + bindTarget.getName(),
                     contentX, py + 54, 0xFF70C7FF);
-            Render2D.rect(matrices, contentX - 7, py + 85, 410, 94, 0xFF192536);
+            Render2D.glassPanel(matrices, contentX - 7, py + 85, 410, 94, 0xFF70C7FF);
             Render2D.centeredText(matrices, "PRESS A KEY OR MOUSE BUTTON",
                     contentX + 198, py + 112, 0xFFF2F6FC);
             Render2D.centeredText(matrices, "BACKSPACE / DELETE  -  clear bind",
@@ -113,7 +113,7 @@ public final class ShaderGuiScreen extends Screen {
             boolean hovered = mouseX >= contentX - 7 && mouseX <= contentX + 125
                     && mouseY >= backY && mouseY <= backY + 25;
             Render2D.rect(matrices, contentX - 7, backY, 132, 25,
-                    hovered ? 0xFF2D4968 : 0xFF20334A);
+                    hovered ? 0xCC37648C : 0xAA203A55);
             Render2D.text(matrices, "BACK TO MODULES",
                     contentX + 5, backY + 8, 0xFFF4F7FF);
         } else {
@@ -131,8 +131,8 @@ public final class ShaderGuiScreen extends Screen {
                 int y = cardY + (index - moduleScroll) * cardStep;
                 boolean hovered = mouseX >= contentX - 7 && mouseX <= px + PANEL_WIDTH - 18
                         && mouseY >= y && mouseY <= y + 39;
-                Render2D.rect(matrices, contentX - 7, y, PANEL_WIDTH - 181, 39,
-                        hovered ? 0xFF202D40 : 0xFF192333);
+                Render2D.glassPanel(matrices, contentX - 7, y, PANEL_WIDTH - 181, 39,
+                        hovered ? 0xFF70C7FF : 0xFF45627E);
                 Render2D.text(matrices, module.getName(), contentX + 6, y + 5, 0xFFF1F5FC);
                 Render2D.text(matrices, module.getDescription(), contentX + 6, y + 21, 0xFF8D9BB0);
                 String state = module.isImplemented()

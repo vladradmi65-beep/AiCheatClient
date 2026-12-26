@@ -110,10 +110,10 @@ public final class HudRenderer {
     }
 
     private static void drawKey(MatrixStack matrices, int x, int y, int width, String label, boolean pressed) {
-        int background = pressed ? 0xFF315D80 : PANEL;
+        int background = pressed ? 0xC94B86B4 : 0xA9162435;
         int foreground = pressed ? 0xFFFFFFFF : 0xFFB8C6D8;
-        Render2D.rect(matrices, x, y, width, 20, background);
-        Render2D.rect(matrices, x, y, width, 1, pressed ? 0xFF82CEFF : 0xFF35465C);
+        Render2D.glassPanel(matrices, x, y, width, 20, pressed ? 0xFF82CEFF : 0xFF46617D);
+        Render2D.rect(matrices, x, y + 1, width, 1, pressed ? 0xFFB8E5FF : 0x556E8DAA);
         Render2D.centeredText(matrices, label, x + width / 2, y + 7, foreground);
     }
 
@@ -123,7 +123,7 @@ public final class HudRenderer {
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
         int width = 180;
-        Render2D.rect(matrices, x, y, width, 42, PANEL);
+        Render2D.glassPanel(matrices, x, y, width, 42, ACCENT);
         Render2D.rect(matrices, x, y, 2, 42, ACCENT);
         String name = target.getDisplayName().getString();
         if (name.length() > 22) name = name.substring(0, 22);
@@ -141,7 +141,7 @@ public final class HudRenderer {
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
         int x = HudLayout.getX("armorhud");
         int y = HudLayout.getY("armorhud");
-        Render2D.rect(matrices, x, y, 104, 28, PANEL);
+        Render2D.glassPanel(matrices, x, y, 104, 28, ACCENT);
         Render2D.rect(matrices, x, y, 2, 28, ACCENT);
         Module armorModule = ModuleManager.get("armorhud");
         boolean durability = armorModule == null || armorModule.getBoolean("durability", true);
@@ -169,7 +169,7 @@ public final class HudRenderer {
         int visible = Math.min((int) potionModule.getNumber("maxeffects", 5), effects.size());
         boolean showDuration = potionModule.getBoolean("duration", true);
         int panelWidth = showDuration ? 220 : 188;
-        Render2D.rect(matrices, x, y, panelWidth, 16 + visible * 13, PANEL);
+        Render2D.glassPanel(matrices, x, y, panelWidth, 16 + visible * 13, ACCENT);
         Render2D.rect(matrices, x, y, 2, 16 + visible * 13, ACCENT);
         Render2D.text(matrices, "EFFECTS", x + 8, y + 5, ACCENT);
         for (int i = 0; i < visible; i++) {
@@ -204,7 +204,7 @@ public final class HudRenderer {
 
         int x = HudLayout.getX("totemcounter");
         int y = HudLayout.getY("totemcounter");
-        Render2D.rect(matrices, x, y, 84, 24, PANEL);
+        Render2D.glassPanel(matrices, x, y, 84, 24, 0xFF73D6A2);
         Render2D.rect(matrices, x, y, 2, 24, 0xFF73D6A2);
         client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
         Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
@@ -219,7 +219,7 @@ public final class HudRenderer {
         int x = HudLayout.getX("idle");
         int y = HudLayout.getY("idle");
         String message = "IDLE  " + (idleSeconds / 60L) + "m";
-        Render2D.rect(matrices, x, y, 100, 20, PANEL);
+        Render2D.glassPanel(matrices, x, y, 100, 20, 0xFFE6B56A);
         Render2D.rect(matrices, x, y, 2, 20, 0xFFE6B56A);
         Render2D.text(matrices, message, x + 8, y + 6, 0xFFFFD69B);
     }
@@ -264,7 +264,7 @@ public final class HudRenderer {
         int x = HudLayout.getX(id);
         int y = HudLayout.getY(id);
         int width = client.textRenderer.getWidth(label) + 16;
-        Render2D.rect(matrices, x, y, width, 18, PANEL);
+        Render2D.glassPanel(matrices, x, y, width, 18, ACCENT);
         Render2D.rect(matrices, x, y, 2, 18, ACCENT);
         Render2D.text(matrices, label, x + 8, y + 5, TEXT);
     }
