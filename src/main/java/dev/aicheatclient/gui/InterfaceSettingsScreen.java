@@ -20,9 +20,6 @@ import java.util.Map;
  * Слева находятся переключатели, а HUD можно перетаскивать прямо на экране.
  */
 public final class InterfaceSettingsScreen extends Screen {
-    private static final int[] HUD_IDS = {
-            0
-    };
     private static final Map<String, String> LABELS = new LinkedHashMap<>();
 
     static {
@@ -87,17 +84,23 @@ public final class InterfaceSettingsScreen extends Screen {
         for (int index = scroll; index < count && row < availableRows; index++, row++) {
             ModuleSetting setting = interfaceModule.getSettings().get(index);
             int y = listY + 30 + row * rowHeight;
-            boolean enabled = setting.getBoolean();
+            boolean enabled = setting.getType() == ModuleSetting.Type.TOGGLE && setting.getBoolean();
             boolean hovered = mouseX >= listX + 7 && mouseX <= listX + listWidth - 7
                     && mouseY >= y && mouseY <= y + 19;
             Render2D.glassPanel(matrices, listX + 7, y, listWidth - 14, 19,
                     hovered ? accent : 0xFF41536A);
             Render2D.text(matrices, setting.getLabel(), listX + 15, y + 6,
-                    enabled ? 0xFFF2F6FC : 0xFF8A99AE);
-            int toggleColor = enabled ? 0xFF63D69B : 0xFF59677A;
-            Render2D.rect(matrices, listX + listWidth - 38, y + 5, 22, 9, toggleColor);
-            Render2D.rect(matrices, enabled ? listX + listWidth - 25 : listX + listWidth - 37,
-                    y + 6, 7, 7, 0xFFFFFFFF);
+                    setting.getType() == ModuleSetting.Type.MODE || enabled
+                            ? 0xFFF2F6FC : 0xFF8A99AE);
+            if (setting.getType() == ModuleSetting.Type.MODE) {
+                Render2D.text(matrices, setting.getDisplayValue(),
+                        listX + listWidth - 68, y + 6, accent);
+            } else {
+                int toggleColor = enabled ? 0xFF63D69B : 0xFF59677A;
+                Render2D.rect(matrices, listX + listWidth - 38, y + 5, 22, 9, toggleColor);
+                Render2D.rect(matrices, enabled ? listX + listWidth - 25 : listX + listWidth - 37,
+                        y + 6, 7, 7, 0xFFFFFFFF);
+            }
         }
 
         int previewX = panelX + listWidth + 28;
