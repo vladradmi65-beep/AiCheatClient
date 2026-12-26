@@ -216,7 +216,7 @@ public final class HudRenderer {
         int x = HudLayout.getX("cooldownhud");
         int y = HudLayout.getY("cooldownhud");
         int row = 0;
-        int panelWidth = 172;
+        int panelWidth = 202;
         int panelHeight = 18;
         net.minecraft.client.network.ClientPlayerEntity player = client.player;
         net.minecraft.item.Item[] tracked = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
@@ -239,13 +239,13 @@ public final class HudRenderer {
             int lineY = y + 19 + line * 22;
             String label = labels[i];
             Render2D.text(matrices, label, x + 8, lineY + 2, TEXT);
-            int barX = x + 104;
+            int barX = x + 116;
             int barY = lineY + 3;
-            int barWidth = 58;
+            int barWidth = 48;
             Render2D.rect(matrices, barX, barY, barWidth, 5, 0xFF354154);
             int remaining = Math.max(0, Math.min(barWidth, Math.round(barWidth * progress[i])));
             Render2D.rect(matrices, barX, barY, remaining, 5, 0xFF70C7FF);
-            Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 145, lineY + 2, 0xFFB8C6D8);
+            Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 168, lineY + 2, 0xFFB8C6D8);
             line++;
         }
     }
