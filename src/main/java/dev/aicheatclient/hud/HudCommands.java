@@ -115,11 +115,11 @@ public final class HudCommands {
             return 0;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.player.networkHandler == null) {
+        if (client.player == null) {
             context.getSource().sendFeedback(Text.literal("Join a server first."));
             return 0;
         }
-        client.player.networkHandler.sendChatCommand(command);
+        client.player.sendChatMessage("/" + command);
         context.getSource().sendFeedback(Text.literal("Sent /" + command));
         return 1;
     }
