@@ -16,10 +16,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Единственная точка управления экранными элементами.
- * Слева находятся переключатели, а HUD можно перетаскивать прямо на экране.
+ * Unified HUD editor. The preview represents the whole game viewport, so HUD
+ * positions are edited in the same coordinate space used by HudRenderer.
  */
 public final class InterfaceSettingsScreen extends Screen {
+    private static final int LIST_WIDTH = 248;
+    private static final int ROW_HEIGHT = 23;
     private static final Map<String, String> LABELS = new LinkedHashMap<>();
 
     static {
@@ -47,6 +49,9 @@ public final class InterfaceSettingsScreen extends Screen {
     private int dragOffsetX;
     private int dragOffsetY;
     private int scroll;
+    private int previewOriginX;
+    private int previewOriginY;
+    private double previewScale;
 
     public InterfaceSettingsScreen(ShaderGuiScreen parent) {
         super(Text.literal("Интерфейс"));
@@ -54,143 +59,224 @@ public final class InterfaceSettingsScreen extends Screen {
         this.interfaceModule = ModuleManager.get("interface");
     }
 
+    private int panelWidth() { return Math.min(790, Math.max(360, width - 28)); }
+    private int panelHeight() { return Math.min(440, Math.max(260, height - 28)); }
+    private int panelX() { return (width - panelWidth()) / 2; }
+    private int panelY() { return (height - panelHeight()) / 2; }
+
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
+        if (interfaceModule == null) {
+            Render2D.centeredText(matrices, "Модуль интерфейса не найден",
+                    width / 2, height / 2, 0xFFFFFFFF);
+            super.render(matrices, mouseX, mouseY, delta);
+            return;
+        }
+
+        int px = panelX();
+        int py = panelY();
+        int pw = panelWidth();
+        int ph = panelHeight();
         int accent = Palette.forModule(interfaceModule);
-        int panelWidth = Math.min(760, width - 28);
-        int panelHeight = Math.min(430, height - 28);
-        int panelX = (width - panelWidth) / 2;
-        int panelY = (height - panelHeight) / 2;
-        int listWidth = 258;
+        Render2D.glassPanel(matrices, px, py, pw, ph, accent);
+        Render2D.rect(matrices, px, py, pw, 2, accent);
+        Render2D.text(matrices, "ИНТЕРФЕЙС", px + 18, py + 14, 0xFFF4F7FF);
+        Render2D.text(matrices, "HUD  /  ПАЛИТРА  /  РАСПОЛОЖЕНИЕ",
+                px + 18, py + 33, 0xFF91A0B7);
 
-        Render2D.glassPanel(matrices, panelX, panelY, panelWidth, panelHeight, accent);
-        Render2D.rect(matrices, panelX, panelY, panelWidth, 2, accent);
-        Render2D.text(matrices, "ИНТЕРФЕЙС", panelX + 18, panelY + 15, 0xFFF4F7FF);
-        Render2D.text(matrices, "HUD  /  ПАЛИТРА  /  РАСПОЛОЖЕНИЕ", panelX + 18, panelY + 34, 0xFF91A0B7);
+        int listX = px + 14;
+        int listY = py + 60;
+        int listHeight = ph - 101;
+        Render2D.glassPanel(matrices, listX, listY, LIST_WIDTH, listHeight, accent);
+        Render2D.text(matrices, "НАСТРОЙКИ", listX + 11, listY + 9, accent);
 
-        int listX = panelX + 14;
-        int listY = panelY + 62;
-        int listHeight = panelHeight - 104;
-        Render2D.glassPanel(matrices, listX, listY, listWidth, listHeight, accent);
-        Render2D.text(matrices, "ЭЛЕМЕНТЫ HUD", listX + 12, listY + 10, accent);
-
-        int rowHeight = 21;
-        int availableRows = Math.max(1, (listHeight - 36) / rowHeight);
+        int availableRows = Math.max(1, (listHeight - 34) / ROW_HEIGHT);
         int count = interfaceModule.getSettings().size();
         int maxScroll = Math.max(0, count - availableRows);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
-        int row = 0;
-        for (int index = scroll; index < count && row < availableRows; index++, row++) {
+        for (int row = 0; row < availableRows; row++) {
+            int index = scroll + row;
+            if (index >= count) break;
             ModuleSetting setting = interfaceModule.getSettings().get(index);
-            int y = listY + 30 + row * rowHeight;
-            boolean enabled = setting.getType() == ModuleSetting.Type.TOGGLE && setting.getBoolean();
-            boolean hovered = mouseX >= listX + 7 && mouseX <= listX + listWidth - 7
-                    && mouseY >= y && mouseY <= y + 19;
-            Render2D.glassPanel(matrices, listX + 7, y, listWidth - 14, 19,
-                    hovered ? accent : 0xFF41536A);
-            Render2D.text(matrices, setting.getLabel(), listX + 15, y + 6,
-                    setting.getType() == ModuleSetting.Type.MODE || enabled
-                            ? 0xFFF2F6FC : 0xFF8A99AE);
-            if (setting.getType() == ModuleSetting.Type.MODE) {
-                Render2D.text(matrices, setting.getDisplayValue(),
-                        listX + listWidth - 68, y + 6, accent);
-            } else {
-                int toggleColor = enabled ? 0xFF63D69B : 0xFF59677A;
-                Render2D.rect(matrices, listX + listWidth - 38, y + 5, 22, 9, toggleColor);
-                Render2D.rect(matrices, enabled ? listX + listWidth - 25 : listX + listWidth - 37,
-                        y + 6, 7, 7, 0xFFFFFFFF);
-            }
+            drawSettingRow(matrices, setting, listX + 7,
+                    listY + 28 + row * ROW_HEIGHT, LIST_WIDTH - 14, mouseX, mouseY, accent);
         }
 
-        int previewX = panelX + listWidth + 28;
-        int previewY = panelY + 62;
-        int previewWidth = panelWidth - listWidth - 42;
-        int previewHeight = panelHeight - 104;
+        int previewX = listX + LIST_WIDTH + 14;
+        int previewY = listY;
+        int previewWidth = Math.max(90, px + pw - 14 - previewX);
+        int previewHeight = listHeight;
         Render2D.glassPanel(matrices, previewX, previewY, previewWidth, previewHeight, accent);
-        Render2D.text(matrices, "ПРЕДПРОСМОТР  •  ПЕРЕТАСКИВАЙ HUD МЫШЬЮ",
-                previewX + 12, previewY + 10, 0xFFB9C7D8);
-        Render2D.text(matrices, "Позиции сохраняются автоматически",
-                previewX + 12, previewY + 27, 0xFF8294AA);
+        Render2D.text(matrices, "ПРЕДПРОСМОТР", previewX + 11, previewY + 9, 0xFFB9C7D8);
+        Render2D.text(matrices, "Перетаскивай элементы мышью",
+                previewX + 11, previewY + 25, 0xFF8294AA);
 
+        int innerX = previewX + 9;
+        int innerY = previewY + 43;
+        int innerWidth = Math.max(1, previewWidth - 18);
+        int innerHeight = Math.max(1, previewHeight - 54);
+        previewScale = Math.min((double) innerWidth / Math.max(1, width),
+                (double) innerHeight / Math.max(1, height));
+        previewOriginX = innerX + (int) ((innerWidth - width * previewScale) / 2.0);
+        previewOriginY = innerY + (int) ((innerHeight - height * previewScale) / 2.0);
+
+        Render2D.glassPanel(matrices, innerX, innerY, innerWidth, innerHeight, accent);
+        matrices.push();
+        matrices.translate(previewOriginX, previewOriginY, 0.0);
+        matrices.scale((float) previewScale, (float) previewScale, 1.0F);
+        drawHudPreview(matrices, accent);
+        matrices.pop();
+
+        Render2D.text(matrices, "ЛКМ: переключить / изменить   •   R: сброс позиций",
+                px + 18, py + ph - 27, 0xFFB8C6D8);
+        Render2D.text(matrices, "ESC: НАЗАД", px + pw - 94, py + ph - 27, 0xFF91A0B7);
+        super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    private void drawSettingRow(MatrixStack matrices, ModuleSetting setting, int x, int y,
+                                int rowWidth, int mouseX, int mouseY, int accent) {
+        boolean hovered = mouseX >= x && mouseX <= x + rowWidth
+                && mouseY >= y && mouseY <= y + ROW_HEIGHT - 3;
+        Render2D.glassPanel(matrices, x, y, rowWidth, ROW_HEIGHT - 3,
+                hovered ? accent : 0xFF41536A);
+
+        String label = setting.getLabel();
+        Render2D.text(matrices, label, x + 8, y + 7,
+                setting.getType() == ModuleSetting.Type.TOGGLE && !setting.getBoolean()
+                        ? 0xFF8A99AE : 0xFFF2F6FC);
+
+        int right = x + rowWidth - 8;
+        switch (setting.getType()) {
+            case TOGGLE -> {
+                int toggleX = right - 25;
+                int color = setting.getBoolean() ? 0xFF63D69B : 0xFF59677A;
+                Render2D.rect(matrices, toggleX, y + 7, 22, 9, color);
+                Render2D.rect(matrices, setting.getBoolean() ? toggleX + 14 : toggleX + 2,
+                        y + 8, 7, 7, 0xFFFFFFFF);
+            }
+            case MODE -> {
+                String value = setting.getDisplayValue();
+                Render2D.text(matrices, value, right - client.textRenderer.getWidth(value),
+                        y + 7, accent);
+            }
+            case SLIDER -> {
+                String value = setting.getDisplayValue();
+                int valueWidth = client.textRenderer.getWidth(value);
+                Render2D.text(matrices, value, right - valueWidth, y + 2, 0xFFE8F2FF);
+                int barWidth = Math.min(78, rowWidth / 3);
+                int barX = right - barWidth;
+                double range = setting.getMax() - setting.getMin();
+                double progress = range <= 0 ? 0 : (setting.getNumber() - setting.getMin()) / range;
+                Render2D.rect(matrices, barX, y + 15, barWidth, 3, 0xFF34465C);
+                Render2D.rect(matrices, barX, y + 15,
+                        (int) Math.round(barWidth * Math.max(0, Math.min(1, progress))),
+                        3, accent);
+            }
+        }
+    }
+
+    private void drawHudPreview(MatrixStack matrices, int accent) {
         for (Map.Entry<String, String> entry : LABELS.entrySet()) {
             ModuleSetting setting = interfaceModule.getSetting(entry.getKey());
             if (setting == null || !setting.getBoolean()) continue;
+
             String id = entry.getKey();
             int x = HudLayout.getX(id);
             int y = HudLayout.getY(id);
-            int w = Math.max(76, client.textRenderer.getWidth(entry.getValue()) + 18);
-            int h = id.equals("targethud") ? 28 : 20;
+            if (id.equals("customcrosshair") && x == 8 && y == 8) {
+                x = width / 2;
+                y = height / 2;
+            }
+            int textWidth = client.textRenderer.getWidth(entry.getValue());
+            int boxWidth = Math.max(76, textWidth + 18);
+            int boxHeight = id.equals("targethud") ? 28 : 20;
+            if (x > width || y > height || x + boxWidth < 0 || y + boxHeight < 0) continue;
+
             boolean active = id.equals(dragging);
-            Render2D.glassPanel(matrices, x, y, w, h, active ? 0xFFFFD27A : accent);
-            Render2D.text(matrices, entry.getValue(), x + 8, y + 6,
-                    active ? 0xFFFFFFFF : 0xFFE5EDF7);
+            Render2D.glassPanel(matrices, x, y, boxWidth, boxHeight,
+                    active ? 0xFFFFD27A : accent);
+            if (id.equals("customcrosshair")) {
+                Render2D.text(matrices, "+", x, y, 0xFFFFFFFF);
+            } else {
+                Render2D.text(matrices, entry.getValue(), x + 8, y + 6,
+                        active ? 0xFFFFFFFF : 0xFFE5EDF7);
+            }
             if (active) {
-                Render2D.rect(matrices, x - 2, y - 2, w + 4, 1, 0xFFFFD27A);
-                Render2D.rect(matrices, x - 2, y + h + 1, w + 4, 1, 0xFFFFD27A);
+                Render2D.rect(matrices, x - 2, y - 2, boxWidth + 4, 1, 0xFFFFD27A);
+                Render2D.rect(matrices, x - 2, y + boxHeight + 1, boxWidth + 4, 1, 0xFFFFD27A);
             }
         }
+    }
 
-        Render2D.text(matrices, "ЛКМ: включить / выключить     ЗАЖМИ HUD: ПЕРЕМЕСТИТЬ     R: СБРОС",
-                panelX + 18, panelY + panelHeight - 29, 0xFFB8C6D8);
-        Render2D.text(matrices, "ESC  •  НАЗАД", panelX + panelWidth - 112,
-                panelY + panelHeight - 29, 0xFF91A0B7);
-        super.render(matrices, mouseX, mouseY, delta);
+    private int visibleRows() {
+        return Math.max(1, (panelHeight() - 101 - 34) / ROW_HEIGHT);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
-        int panelWidth = Math.min(760, width - 28);
-        int panelHeight = Math.min(430, height - 28);
-        int panelX = (width - panelWidth) / 2;
-        int panelY = (height - panelHeight) / 2;
-        int listX = panelX + 14;
-        int listY = panelY + 62;
-        int listWidth = 258;
-        int listHeight = panelHeight - 104;
-        int rowHeight = 21;
-        int availableRows = Math.max(1, (listHeight - 36) / rowHeight);
-        int index = scroll;
-        for (ModuleSetting setting : interfaceModule.getSettings()) {
-            int row = index - scroll;
-            int y = listY + 30 + row * rowHeight;
-            if (row >= 0 && row < availableRows
-                    && mouseX >= listX + 7 && mouseX <= listX + listWidth - 7
-                    && mouseY >= y && mouseY <= y + 19) {
-                setting.adjust(1);
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || interfaceModule == null) return true;
+
+        int px = panelX();
+        int py = panelY();
+        int listX = px + 14;
+        int listY = py + 60;
+        int listHeight = panelHeight() - 101;
+        int availableRows = visibleRows();
+        int rowStart = listY + 28;
+
+        if (mouseX >= listX + 7 && mouseX <= listX + LIST_WIDTH - 7
+                && mouseY >= rowStart && mouseY < listY + listHeight - 4) {
+            int row = (int) ((mouseY - rowStart) / ROW_HEIGHT);
+            int index = scroll + row;
+            if (index >= 0 && index < interfaceModule.getSettings().size()) {
+                ModuleSetting setting = interfaceModule.getSettings().get(index);
+                int direction = setting.getType() == ModuleSetting.Type.SLIDER
+                        && mouseX < listX + LIST_WIDTH / 2 ? -1 : 1;
+                setting.adjust(direction);
                 ModuleSettingsConfig.save();
                 return true;
             }
-            index++;
         }
 
-        for (Map.Entry<String, String> entry : LABELS.entrySet()) {
-            ModuleSetting setting = interfaceModule.getSetting(entry.getKey());
-            if (setting == null || !setting.getBoolean()) continue;
-            int x = HudLayout.getX(entry.getKey());
-            int y = HudLayout.getY(entry.getKey());
-            int w = Math.max(76, client.textRenderer.getWidth(entry.getValue()) + 18);
-            int h = entry.getKey().equals("targethud") ? 28 : 20;
-            if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
-                dragging = entry.getKey();
-                dragOffsetX = (int) mouseX - x;
-                dragOffsetY = (int) mouseY - y;
-                return true;
+        if (previewScale > 0) {
+            double logicalX = (mouseX - previewOriginX) / previewScale;
+            double logicalY = (mouseY - previewOriginY) / previewScale;
+            for (Map.Entry<String, String> entry : LABELS.entrySet()) {
+                ModuleSetting setting = interfaceModule.getSetting(entry.getKey());
+                if (setting == null || !setting.getBoolean()) continue;
+                String id = entry.getKey();
+                int x = HudLayout.getX(id);
+                int y = HudLayout.getY(id);
+                if (id.equals("customcrosshair") && x == 8 && y == 8) {
+                    x = width / 2;
+                    y = height / 2;
+                }
+                int boxWidth = Math.max(76, client.textRenderer.getWidth(entry.getValue()) + 18);
+                int boxHeight = id.equals("targethud") ? 28 : 20;
+                if (logicalX >= x && logicalX <= x + boxWidth
+                        && logicalY >= y && logicalY <= y + boxHeight) {
+                    dragging = id;
+                    dragOffsetX = (int) logicalX - x;
+                    dragOffsetY = (int) logicalY - y;
+                    return true;
+                }
             }
         }
         return true;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            String id = dragging;
-            int w = Math.max(76, client.textRenderer.getWidth(LABELS.get(id)) + 18);
-            int h = id.equals("targethud") ? 28 : 20;
-            HudLayout.movePreview(id,
-                    Math.max(0, Math.min(width - w, (int) mouseX - dragOffsetX)),
-                    Math.max(0, Math.min(height - h, (int) mouseY - dragOffsetY)));
+    public boolean mouseDragged(double mouseX, double mouseY, int button,
+                                double deltaX, double deltaY) {
+        if (dragging != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && previewScale > 0) {
+            int logicalX = (int) Math.round((mouseX - previewOriginX) / previewScale) - dragOffsetX;
+            int logicalY = (int) Math.round((mouseY - previewOriginY) / previewScale) - dragOffsetY;
+            int boxWidth = Math.max(76, client.textRenderer.getWidth(LABELS.get(dragging)) + 18);
+            int boxHeight = dragging.equals("targethud") ? 28 : 20;
+            HudLayout.movePreview(dragging,
+                    Math.max(0, Math.min(width - boxWidth, logicalX)),
+                    Math.max(0, Math.min(height - boxHeight, logicalY)));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -208,14 +294,15 @@ public final class InterfaceSettingsScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        int panelWidth = Math.min(760, width - 28);
-        int panelHeight = Math.min(430, height - 28);
-        int panelX = (width - panelWidth) / 2;
-        int panelY = (height - panelHeight) / 2;
-        if (mouseX <= panelX + 14 + 258 && mouseY >= panelY + 62
-                && mouseY <= panelY + panelHeight - 42) {
-            scroll = Math.max(0, Math.min(Math.max(0, interfaceModule.getSettings().size() - 1),
-                    scroll + (amount < 0 ? 1 : -1)));
+        int px = panelX();
+        int py = panelY();
+        int listX = px + 14;
+        int listY = py + 60;
+        int listHeight = panelHeight() - 101;
+        if (mouseX >= listX && mouseX <= listX + LIST_WIDTH
+                && mouseY >= listY && mouseY <= listY + listHeight) {
+            int maxScroll = Math.max(0, interfaceModule.getSettings().size() - visibleRows());
+            scroll = Math.max(0, Math.min(maxScroll, scroll + (amount < 0 ? 1 : -1)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, amount);
