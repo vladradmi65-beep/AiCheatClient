@@ -70,8 +70,8 @@ public final class ShaderGuiScreen extends Screen {
         Render2D.rect(matrices, px + 141, py + 2, 1, PANEL_HEIGHT - 2, 0xFF34483B);
 
         Render2D.text(matrices, "AI", px + 18, py + 19, 0xFFFFD27A);
-        Render2D.text(matrices, "CHEAT CLIENT  /  WINTER", px + 43, py + 19, 0xFFF2F5FB);
-        Render2D.text(matrices, "NEW YEAR EDITION  /  1.19.2", px + 18, py + 39, 0xFF8796AC);
+        Render2D.text(matrices, "CLIENT  /  ЗИМНЯЯ ТЕМА", px + 43, py + 19, 0xFFF2F5FB);
+        Render2D.text(matrices, "НОВОГОДНИЙ ВЫПУСК  /  1.19.2", px + 18, py + 39, 0xFF8796AC);
 
         int tabY = py + 73;
         for (Category category : Category.values()) {
@@ -85,9 +85,9 @@ public final class ShaderGuiScreen extends Screen {
                     active ? 0xFFFFFFFF : 0xFF9EACC0);
         }
 
-        Render2D.text(matrices, "RIGHT SHIFT  -  close / open",
+        Render2D.text(matrices, "RIGHT SHIFT  —  ОТКРЫТЬ / ЗАКРЫТЬ",
                 px + 18, py + PANEL_HEIGHT - 25, 0xFF77869B);
-        Render2D.text(matrices, "ESC  -  close",
+        Render2D.text(matrices, "ESC  —  ЗАКРЫТЬ",
                 px + PANEL_WIDTH - 105, py + PANEL_HEIGHT - 25, 0xFF77869B);
     }
 
@@ -101,17 +101,17 @@ public final class ShaderGuiScreen extends Screen {
                 contentX, py + 26, 0xFFF4F7FF);
 
         if (bindTarget != null) {
-            Render2D.text(matrices, "SETTING BIND  /  " + bindTarget.getName(),
+            Render2D.text(matrices, "НАЗНАЧЕНИЕ КЛАВИШИ  /  " + bindTarget.getName(),
                     contentX, py + 54, 0xFF70C7FF);
             Render2D.glassPanel(matrices, contentX - 7, py + 85, 410, 94, 0xFF70C7FF);
-            Render2D.centeredText(matrices, "PRESS A KEY OR MOUSE BUTTON",
+            Render2D.centeredText(matrices, "НАЖМИ КЛАВИШУ ИЛИ КНОПКУ МЫШИ",
                     contentX + 198, py + 112, 0xFFF2F6FC);
-            Render2D.centeredText(matrices, "BACKSPACE / DELETE  -  clear bind",
+            Render2D.centeredText(matrices, "BACKSPACE / DELETE  —  УБРАТЬ БИНД",
                     contentX + 198, py + 137, 0xFF91A0B7);
-            Render2D.centeredText(matrices, "ESC  -  cancel",
+            Render2D.centeredText(matrices, "ESC  —  ОТМЕНА",
                     contentX + 198, py + 157, 0xFF91A0B7);
         } else if (previewModule != null) {
-            Render2D.text(matrices, "MODULE PREVIEW", contentX, py + 44, 0xFF8796AC);
+            Render2D.text(matrices, "ПРЕДПРОСМОТР МОДУЛЯ", contentX, py + 44, 0xFF8796AC);
             ModulePreviewRenderer.render(matrices, contentX - 7, py + 70,
                     PANEL_WIDTH - 181, 226, previewModule);
             int backY = py + PANEL_HEIGHT - 62;
@@ -119,11 +119,11 @@ public final class ShaderGuiScreen extends Screen {
                     && mouseY >= backY && mouseY <= backY + 25;
             Render2D.rect(matrices, contentX - 7, backY, 132, 25,
                     hovered ? 0xCC37648C : 0xAA203A55);
-            Render2D.text(matrices, "BACK TO MODULES",
+            Render2D.text(matrices, "НАЗАД К МОДУЛЯМ",
                     contentX + 5, backY + 8, 0xFFF4F7FF);
         } else {
-            Render2D.text(matrices, "Feature modules", contentX, py + 44, 0xFF8796AC);
-            Render2D.text(matrices, "LMB: toggle   RMB: settings   MMB: bind",
+            Render2D.text(matrices, "МОДУЛИ КЛИЕНТА", contentX, py + 44, 0xFF8796AC);
+            Render2D.text(matrices, "ЛКМ: ВКЛ/ВЫКЛ   ПКМ: НАСТРОЙКИ   СКМ: БИНД",
                     px + PANEL_WIDTH - 257, py + 44, 0xFF70C7FF);
             List<Module> modules = ModuleManager.getByCategory(selectedCategory);
             int maxScroll = Math.max(0, modules.size() - VISIBLE_MODULES);
@@ -148,7 +148,7 @@ public final class ShaderGuiScreen extends Screen {
                 Render2D.text(matrices, state, px + PANEL_WIDTH - 68, y + 13, stateColor);
             }
             if (modules.size() > VISIBLE_MODULES) {
-                Render2D.text(matrices, "SCROLL  " + (moduleScroll + 1) + "-"
+                Render2D.text(matrices, "ПРОКРУТКА  " + (moduleScroll + 1) + "-"
                                 + end + " / " + modules.size(),
                         contentX, py + PANEL_HEIGHT - 48, 0xFF8294AC);
             }
