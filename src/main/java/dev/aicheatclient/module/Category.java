@@ -1,8 +1,9 @@
 package dev.aicheatclient.module;
 
 public enum Category {
-    RENDER("Render"),
-    PLAYER("Player");
+    RENDER("Визуалы"),
+    INTERFACE("Интерфейс"),
+    PLAYER("Игрок");
 
     private final String title;
 
