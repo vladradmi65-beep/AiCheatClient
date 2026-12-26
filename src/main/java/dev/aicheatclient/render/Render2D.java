@@ -12,30 +12,51 @@ public final class Render2D {
         DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
     }
 
-    /**
-     * Lightweight glass surface built from translucent layers.
-     * No framebuffer blur: keeps the HUD readable and avoids extra render cost.
-     */
+    /** Отступ строки от края для скруглённого угла. */
+    private static int inset(int row, int height, int radius) {
+        int edge = Math.min(row, height - 1 - row);
+        if (edge >= radius) return 0;
+        double dy = radius - edge - 0.5;
+        return radius - (int) Math.round(Math.sqrt(radius * radius - dy * dy));
+    }
+
+    public static void roundRect(MatrixStack matrices, int x, int y, int width, int height,
+                                 int radius, int color) {
+        if (width <= 0 || height <= 0) return;
+        int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        for (int row = 0; row < r; row++) {
+            int in = inset(row, height, r);
+            rect(matrices, x + in, y + row, width - in * 2, 1, color);
+            rect(matrices, x + in, y + height - 1 - row, width - in * 2, 1, color);
+        }
+        rect(matrices, x, y + r, width, height - r * 2, color);
+    }
+
+    public static void roundOutline(MatrixStack matrices, int x, int y, int width, int height,
+                                    int radius, int color) {
+        if (width < 2 || height < 2) return;
+        int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        for (int row = 0; row < height; row++) {
+            int in = inset(row, height, r);
+            if (row == 0 || row == height - 1) {
+                rect(matrices, x + in, y + row, width - in * 2, 1, color);
+                continue;
+            }
+            int previous = inset(row < height / 2 ? row - 1 : row + 1, height, r);
+            int run = Math.max(1, previous - in);
+            rect(matrices, x + in, y + row, run, 1, color);
+            rect(matrices, x + width - in - run, y + row, run, 1, color);
+        }
+    }
+
+    /** Лёгкая стеклянная панель без блюра: дёшево и читаемо. */
     public static void glassPanel(MatrixStack matrices, int x, int y, int width, int height, int accent) {
         if (width <= 0 || height <= 0) return;
-
-        // Soft drop shadow and deep tinted glass body.
-        rect(matrices, x + 1, y + 2, width, height, 0x38000000);
-        rect(matrices, x, y, width, height, 0xB90B1422);
-        if (width > 4 && height > 4) {
-            rect(matrices, x + 1, y + 1, width - 2, height - 2, 0x321B3048);
-        }
-
-        // Fine border, cool top reflection and a restrained accent rail.
-        rect(matrices, x, y, width, 1, 0xAAB8DFFF);
-        rect(matrices, x, y + 1, 1, Math.max(0, height - 2), 0x667FCBFF);
-        rect(matrices, x + width - 1, y + 1, 1, Math.max(0, height - 2), 0x454F8FB8);
-        if (height > 1 && width > 2) {
-            rect(matrices, x + 1, y + height - 1, width - 2, 1, 0x554A7396);
-        }
-        if (width > 3 && height > 4) {
-            rect(matrices, x + 2, y + 2, Math.max(1, width / 3), 1, 0x24FFFFFF);
-            rect(matrices, x + 1, y + 2, 2, height - 4, accent);
+        roundRect(matrices, x + 1, y + 2, width, height, 5, 0x40000000);
+        roundRect(matrices, x, y, width, height, 5, 0xD00E1220);
+        roundOutline(matrices, x, y, width, height, 5, 0x30FFFFFF);
+        if (width > 8 && height > 10) {
+            roundRect(matrices, x + 2, y + 4, 2, height - 8, 1, accent);
         }
     }
 
