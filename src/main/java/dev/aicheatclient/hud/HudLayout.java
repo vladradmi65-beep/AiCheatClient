@@ -38,6 +38,7 @@ public final class HudLayout {
         POSITIONS.put("potionhud", new Position(8, 198));
         POSITIONS.put("totemcounter", new Position(8, 278));
         POSITIONS.put("cooldownhud", new Position(100, 278));
+        POSITIONS.put("customcrosshair", new Position(8, 8));
     }
 
     public static synchronized void load() {
@@ -108,6 +109,7 @@ public final class HudLayout {
             case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
             case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));
             case "cooldownhud" -> POSITIONS.put(id, new Position(100, 278));
+            case "customcrosshair" -> POSITIONS.put(id, new Position(8, 8));
             default -> { }
         }
     }
