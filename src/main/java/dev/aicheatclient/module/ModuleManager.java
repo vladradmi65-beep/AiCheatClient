@@ -21,9 +21,9 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.mode("mode", "Weather", "Local visual weather style.", "clear", "clear", "rain", "storm", "snow"));
         register("targethud", "TargetHUD", "Displays the living entity currently under your crosshair.", Category.RENDER, true, false);
         register("targetesp", "TargetESP", "Highlights only the entity currently under your crosshair.", Category.RENDER, true, false)
-                .addSetting(ModuleSetting.mode("style", "Style", "Outline animation style.", "Pulse", "Outline", "Pulse", "Double"))
-                .addSetting(ModuleSetting.mode("color", "Color", "Highlight accent color.", "Blue", "Blue", "Purple", "Green", "Rainbow"))
-                .addSetting(ModuleSetting.toggle("softglow", "Soft Glow", "Adds a subtle outer outline.", true));
+                .addSetting(ModuleSetting.mode("style", "Style", "3D effect around the crosshair entity.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
+                .addSetting(ModuleSetting.toggle("softglow", "Soft Glow", "Adds a subtle secondary contour.", true))
+                .addSetting(ModuleSetting.slider("speed", "Animation Speed", "Speed of orbit and particle motion.", 1.0, 0.4, 2.0, 0.2));
         register("cps", "CPS", "Visual left-clicks-per-second counter.", Category.RENDER, true, false);
         register("keystrokes", "Keystrokes", "Live WASD and jump key visualizer.", Category.RENDER, true, false);
         register("speedometer", "Speedometer", "Horizontal movement speed in blocks per second.", Category.RENDER, true, false);
@@ -31,7 +31,7 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.slider("size", "Size", "Crosshair arm length.", 5, 2, 12, 1))
                 .addSetting(ModuleSetting.slider("gap", "Gap", "Space around the center.", 3, 0, 8, 1))
                 .addSetting(ModuleSetting.slider("thickness", "Thickness", "Crosshair line thickness.", 1, 1, 3, 1))
-                .addSetting(ModuleSetting.mode("color", "Color", "Crosshair accent color.", "Blue", "Blue", "White", "Green", "Red"));
+                ;
         register("armorhud", "ArmorHUD", "Armor items with optional remaining durability.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.toggle("durability", "Show Durability", "Show remaining durability below each item.", true));
         register("potionhud", "PotionHUD", "Active effects with amplifier and remaining time.", Category.RENDER, true, false)
@@ -51,6 +51,7 @@ public final class ModuleManager {
     private static Module register(String id, String name, String description, Category category,
                                    boolean implemented, boolean enabled) {
         Module module = new Module(id, name, description, category, implemented, enabled);
+        module.addSetting(ModuleSetting.mode("palette", "Palette", "Shared accent palette for this module.", "Ice", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"));
         MODULES.add(module);
         return module;
     }

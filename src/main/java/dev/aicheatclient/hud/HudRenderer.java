@@ -5,6 +5,7 @@ import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.Palette;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
@@ -19,7 +20,7 @@ import java.util.List;
 
 public final class HudRenderer {
     private static final int PANEL = 0xD9151B2B;
-    private static final int ACCENT = 0xFF69B7FF;
+    private static int accent(String id) { return Palette.forModule(ModuleManager.get(id)); }
     private static final int TEXT = 0xFFF4F7FF;
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
@@ -111,7 +112,7 @@ public final class HudRenderer {
     private static void drawKey(MatrixStack matrices, int x, int y, int width, String label, boolean pressed) {
         int background = pressed ? 0xC94B86B4 : 0xA9162435;
         int foreground = pressed ? 0xFFFFFFFF : 0xFFB8C6D8;
-        Render2D.glassPanel(matrices, x, y, width, 20, pressed ? 0xFF82CEFF : 0xFF46617D);
+        Render2D.glassPanel(matrices, x, y, width, 20, accent("keystrokes"));
         Render2D.rect(matrices, x, y + 1, width, 1, pressed ? 0xFFB8E5FF : 0x556E8DAA);
         Render2D.centeredText(matrices, label, x + width / 2, y + 7, foreground);
     }
@@ -123,8 +124,8 @@ public final class HudRenderer {
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
         int width = 180;
-        Render2D.glassPanel(matrices, x, y, width, 42, ACCENT);
-        Render2D.rect(matrices, x, y, 2, 42, ACCENT);
+        Render2D.glassPanel(matrices, x, y, width, 42, accent("targethud"));
+        Render2D.rect(matrices, x, y, 2, 42, accent("targethud"));
         String name = target.getDisplayName().getString();
         if (name.length() > 22) name = name.substring(0, 22);
         Render2D.text(matrices, name, x + 9, y + 6, TEXT);
@@ -141,8 +142,8 @@ public final class HudRenderer {
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
         int x = HudLayout.getX("armorhud");
         int y = HudLayout.getY("armorhud");
-        Render2D.glassPanel(matrices, x, y, 104, 28, ACCENT);
-        Render2D.rect(matrices, x, y, 2, 28, ACCENT);
+        Render2D.glassPanel(matrices, x, y, 104, 28, accent("armorhud"));
+        Render2D.rect(matrices, x, y, 2, 28, accent("armorhud"));
         Module armorModule = ModuleManager.get("armorhud");
         boolean durability = armorModule == null || armorModule.getBoolean("durability", true);
         for (int slot = 0; slot < client.player.getInventory().armor.size(); slot++) {
@@ -169,9 +170,9 @@ public final class HudRenderer {
         int visible = Math.min((int) potionModule.getNumber("maxeffects", 5), effects.size());
         boolean showDuration = potionModule.getBoolean("duration", true);
         int panelWidth = showDuration ? 220 : 188;
-        Render2D.glassPanel(matrices, x, y, panelWidth, 16 + visible * 13, ACCENT);
-        Render2D.rect(matrices, x, y, 2, 16 + visible * 13, ACCENT);
-        Render2D.text(matrices, "EFFECTS", x + 8, y + 5, ACCENT);
+        Render2D.glassPanel(matrices, x, y, panelWidth, 16 + visible * 13, accent("potionhud"));
+        Render2D.rect(matrices, x, y, 2, 16 + visible * 13, accent("potionhud"));
+        Render2D.text(matrices, "EFFECTS", x + 8, y + 5, accent("potionhud"));
         for (int i = 0; i < visible; i++) {
             StatusEffectInstance effect = effects.get(i);
             String name = effect.getEffectType().getName().getString();
@@ -204,8 +205,8 @@ public final class HudRenderer {
 
         int x = HudLayout.getX("totemcounter");
         int y = HudLayout.getY("totemcounter");
-        Render2D.glassPanel(matrices, x, y, 84, 24, 0xFF73D6A2);
-        Render2D.rect(matrices, x, y, 2, 24, 0xFF73D6A2);
+        Render2D.glassPanel(matrices, x, y, 84, 24, accent("totemcounter"));
+        Render2D.rect(matrices, x, y, 2, 24, accent("totemcounter"));
         client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
         Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
     }
@@ -228,9 +229,9 @@ public final class HudRenderer {
         }
         if (row == 0) return;
         panelHeight = 8 + row * 22;
-        Render2D.glassPanel(matrices, x, y, panelWidth, panelHeight, 0xFF70C7FF);
-        Render2D.rect(matrices, x, y, 2, panelHeight, 0xFF70C7FF);
-        Render2D.text(matrices, "ITEM COOLDOWNS", x + 8, y + 5, 0xFF9FD9FF);
+        Render2D.glassPanel(matrices, x, y, panelWidth, panelHeight, accent("cooldownhud"));
+        Render2D.rect(matrices, x, y, 2, panelHeight, accent("cooldownhud"));
+        Render2D.text(matrices, "ITEM COOLDOWNS", x + 8, y + 5, accent("cooldownhud"));
         int line = 0;
         for (int i = 0; i < tracked.length; i++) {
             if (progress[i] <= 0.0F) continue;
@@ -242,7 +243,7 @@ public final class HudRenderer {
             int barWidth = 48;
             Render2D.rect(matrices, barX, barY, barWidth, 5, 0xFF354154);
             int remaining = Math.max(0, Math.min(barWidth, Math.round(barWidth * progress[i])));
-            Render2D.rect(matrices, barX, barY, remaining, 5, 0xFF70C7FF);
+            Render2D.rect(matrices, barX, barY, remaining, 5, accent("cooldownhud"));
             Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 168, lineY + 2, 0xFFB8C6D8);
             line++;
         }
@@ -253,12 +254,7 @@ public final class HudRenderer {
         int size = (int) module.getNumber("size", 5);
         int gap = (int) module.getNumber("gap", 3);
         int thickness = (int) module.getNumber("thickness", 1);
-        int color = switch (module.getMode("color", "Blue")) {
-            case "White" -> 0xFFF4F7FF;
-            case "Green" -> 0xFF71E5A5;
-            case "Red" -> 0xFFFF7777;
-            default -> 0xFF70C7FF;
-        };
+        int color = Palette.forModule(module);
         int cx = client.getWindow().getScaledWidth() / 2;
         int cy = client.getWindow().getScaledHeight() / 2;
         Render2D.rect(matrices, cx - size - gap, cy - thickness / 2, size, thickness, color);
@@ -321,8 +317,8 @@ public final class HudRenderer {
         int x = HudLayout.getX(id);
         int y = HudLayout.getY(id);
         int width = client.textRenderer.getWidth(label) + 16;
-        Render2D.glassPanel(matrices, x, y, width, 18, ACCENT);
-        Render2D.rect(matrices, x, y, 2, 18, ACCENT);
+        Render2D.glassPanel(matrices, x, y, width, 18, accent(id));
+        Render2D.rect(matrices, x, y, 2, 18, accent(id));
         Render2D.text(matrices, label, x + 8, y + 5, TEXT);
     }
 }

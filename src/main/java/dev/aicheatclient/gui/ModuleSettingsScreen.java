@@ -4,6 +4,7 @@ import dev.aicheatclient.input.ModuleSettingsConfig;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleSetting;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.Palette;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
@@ -43,10 +44,11 @@ public final class ModuleSettingsScreen extends Screen {
 
         Render2D.rect(matrices, 0, 0, width, height, 0xC9090D16);
         Render2D.rect(matrices, x, y, panelWidth, panelHeight, 0xF0121826);
-        Render2D.rect(matrices, x, y, panelWidth, 2, 0xFF6DBBFF);
+        int accent = Palette.forModule(module);
+        Render2D.rect(matrices, x, y, panelWidth, 2, accent);
         Render2D.text(matrices, module.getName(), x + 22, y + 17, 0xFFF4F7FF);
         Render2D.text(matrices, module.getCategory().getTitle().toUpperCase(),
-                x + 22, y + 37, 0xFF70C7FF);
+                x + 22, y + 37, accent);
         Render2D.text(matrices, module.getDescription(), x + 22, y + 58, 0xFFB0BDCF);
 
         String status = module.isImplemented()
@@ -66,9 +68,9 @@ public final class ModuleSettingsScreen extends Screen {
             Render2D.text(matrices, setting.getDescription(), x + 26, currentY + 16, 0xFF8796AC);
             String value = setting.getDisplayValue();
             int valueWidth = client.textRenderer.getWidth(value);
-            Render2D.rect(matrices, x + panelWidth - 88, currentY + 5, 58, 17, 0xFF314A66);
+            Render2D.rect(matrices, x + panelWidth - 88, currentY + 5, 58, 17, (accent & 0xFF000000) | ((accent >> 1) & 0x007F7F7F));
             Render2D.text(matrices, value, x + panelWidth - 59 - valueWidth / 2,
-                    currentY + 9, 0xFF8FD0FF);
+                    currentY + 9, accent);
             index++;
         }
 

@@ -2,17 +2,19 @@ package dev.aicheatclient.gui;
 
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.Palette;
 import net.minecraft.client.util.math.MatrixStack;
 
 public final class ModulePreviewRenderer {
     private static final int PANEL = 0xFF151F2E;
     private static final int MUTED = 0xFF91A0B7;
     private static final int WHITE = 0xFFF2F6FC;
-    private static final int BLUE = 0xFF70C7FF;
+    private static int BLUE = 0xFF70C7FF;
 
     private ModulePreviewRenderer() { }
 
     public static void render(MatrixStack matrices, int x, int y, int width, int height, Module module) {
+        BLUE = Palette.forModule(module);
         Render2D.rect(matrices, x, y, width, height, PANEL);
         Render2D.rect(matrices, x, y, width, 2, BLUE);
         Render2D.text(matrices, module.getName() + "  /  PREVIEW", x + 12, y + 12, WHITE);
@@ -76,7 +78,7 @@ public final class ModulePreviewRenderer {
         Render2D.rect(matrices, bx + 7, by + 8, 36, 56, 0xFF334B62);
         Render2D.rect(matrices, bx + 14, by + 14, 22, 22, 0xFFB8C6D8);
         Render2D.rect(matrices, bx + 11, by + 39, 28, 21, 0xFF557A9A);
-        Render2D.text(matrices, "PULSE  /  OUTLINE  /  DOUBLE", x + 12, y + 96, MUTED);
+        Render2D.text(matrices, "RING  CRYSTALS  ORBITS  GHOSTS  SPIRITS", x + 12, y + 96, MUTED);
     }
 
     private static void drawCps(MatrixStack matrices, int x, int y) {
