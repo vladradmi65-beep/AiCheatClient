@@ -47,6 +47,29 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.slider("intensity", "Snow Intensity", "Интенсивность декоративного снегопада.", 2, 1, 3, 1))
                 .addSetting(ModuleSetting.toggle("garland", "Festive Garland", "Показывать красно-зелёно-золотую гирлянду.", true));
 
+        Module interfaceModule = register("interface", "Интерфейс",
+                "Единый центр управления HUD: включение элементов и настройка их расположения.",
+                Category.INTERFACE, true, true);
+        interfaceModule
+                .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
+                .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
+                .addSetting(ModuleSetting.toggle("directionhud", "Компас", "Текущее направление движения.", false))
+                .addSetting(ModuleSetting.toggle("biomehud", "Биом", "Название текущего биома.", false))
+                .addSetting(ModuleSetting.toggle("worldtimehud", "Время мира", "Игровые сутки и внутриигровые часы.", false))
+                .addSetting(ModuleSetting.toggle("pinghud", "Пинг", "Задержка соединения с сервером.", false))
+                .addSetting(ModuleSetting.toggle("fps", "FPS", "Текущая частота кадров.", false))
+                .addSetting(ModuleSetting.toggle("targethud", "Информация о цели", "Имя, здоровье и расстояние до существа под прицелом.", true))
+                .addSetting(ModuleSetting.toggle("cps", "CPS", "Счётчик нажатий левой кнопки мыши.", false))
+                .addSetting(ModuleSetting.toggle("keystrokes", "Клавиши", "Отображение WASD и прыжка.", false))
+                .addSetting(ModuleSetting.toggle("speedometer", "Скорость", "Скорость передвижения в блоках в секунду.", false))
+                .addSetting(ModuleSetting.toggle("armorhud", "Броня", "Надетая броня и её прочность.", false))
+                .addSetting(ModuleSetting.toggle("potionhud", "Эффекты зелий", "Активные эффекты и время их действия.", false))
+                .addSetting(ModuleSetting.toggle("totemcounter", "Счётчик тотемов", "Количество тотемов в инвентаре и второй руке.", false))
+                .addSetting(ModuleSetting.toggle("cooldownhud", "Перезарядка", "Оставшееся время перезарядки предметов.", false))
+                .addSetting(ModuleSetting.toggle("customcrosshair", "Свой прицел", "Заменяет стандартный прицел на настраиваемый.", false))
+                .addSetting(ModuleSetting.mode("palette", "Общая палитра", "Основной цвет стеклянных элементов интерфейса.",
+                        "Ice", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"));
+
         register("autosprint", "AutoSprint", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Direction", "Бег только вперёд или во всех направлениях.", "Forward", "Forward", "Omni"));
     }
@@ -63,8 +86,21 @@ public final class ModuleManager {
 
     public static List<Module> getByCategory(Category category) {
         List<Module> result = new ArrayList<>();
-        for (Module module : MODULES) if (module.getCategory() == category) result.add(module);
+        for (Module module : MODULES) {
+            if (module.getCategory() != category) continue;
+            if (category == Category.RENDER && isInterfaceHud(module.getId())) continue;
+            result.add(module);
+        }
         return result;
+    }
+
+    private static boolean isInterfaceHud(String id) {
+        return switch (id) {
+            case "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
+                    "pinghud", "fps", "targethud", "cps", "keystrokes", "speedometer",
+                    "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair" -> true;
+            default -> false;
+        };
     }
 
     public static Module get(String id) {
