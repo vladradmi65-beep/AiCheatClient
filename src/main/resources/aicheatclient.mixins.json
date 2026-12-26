@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "TitleScreenMixin",
-    "ScreenAccessor"
+    "ScreenAccessor",
+    "InGameHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
