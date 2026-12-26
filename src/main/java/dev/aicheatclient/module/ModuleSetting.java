@@ -59,6 +59,9 @@ public final class ModuleSetting {
     public String getDescription() { return description; }
     public Type getType() { return type; }
     public double getNumber() { return numberValue; }
+    public double getMin() { return min; }
+    public double getMax() { return max; }
+    public double getStep() { return step; }
     public boolean getBoolean() { return toggleValue; }
     public String getMode() {
         return modes.isEmpty() ? "" : modes.get(Math.min(modeIndex, modes.size() - 1));
