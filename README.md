@@ -19,7 +19,7 @@ The distributable jar is written to `build/libs/`.
 - Keybinds persist in `config/aicheatclient-binds.properties`.
 - Ambience supports client-side `clear`, `rain`, `storm` and `snow` modes. Use `/aichud ambience <mode>`, then enable Ambience.
 - AutoSprint activates while moving forward.
-- HolyWorldHelper exposes client shortcuts: `/hw help`, `/hw event`, `/hw ah`, `/hw mine1`, `/hw mine2`, `/hw daily`, `/hw bp`, `/hw buyer`, `/hw mineskills`, `/hw private` and `/hw ps`. Enable HolyWorldHelper in Misc before using them.
+- HolyWorldHelper uses direct server-style commands (no `/hw` prefix): `/event`, `/ah`, `/warp mine`, `/warp mine1`, `/warp mine2`, `/daily`, `/bp`, `/buyer`, `/mineskills` and `/ps info`. Enable HolyWorldHelper in Misc before using them.
 - The custom main menu is accessible from the vanilla title screen.
 
 ## Category catalog

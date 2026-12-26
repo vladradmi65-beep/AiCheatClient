@@ -87,24 +87,28 @@ public final class HudCommands {
 
             dispatcher.register(hud);
 
-            LiteralArgumentBuilder<FabricClientCommandSource> hw = literal("hw");
-            hw.then(literal("help").executes(context -> {
-                context.getSource().sendFeedback(Text.literal(
-                        "HolyWorld shortcuts: /hw event, ah, mine1, mine2, daily, bp, buyer, mineskills, private, ps."));
-                return 1;
-            }));
-            hw.then(literal("event").executes(context -> sendHolyWorld(context, "event")));
-            hw.then(literal("ah").executes(context -> sendHolyWorld(context, "ah")));
-            hw.then(literal("mine1").executes(context -> sendHolyWorld(context, "warp mine1")));
-            hw.then(literal("mine2").executes(context -> sendHolyWorld(context, "warp mine2")));
-            hw.then(literal("daily").executes(context -> sendHolyWorld(context, "daily")));
-            hw.then(literal("bp").executes(context -> sendHolyWorld(context, "bp")));
-            hw.then(literal("buyer").executes(context -> sendHolyWorld(context, "buyer")));
-            hw.then(literal("mineskills").executes(context -> sendHolyWorld(context, "mineskills")));
-            hw.then(literal("private").executes(context -> sendHolyWorld(context, "warp private")));
-            hw.then(literal("ps").executes(context -> sendHolyWorld(context, "ps info")));
-            dispatcher.register(hw);
+            // Register the same command roots that players type on HolyWorld.
+            // The client alias forwards the exact command to the server after checking the helper toggle.
+            dispatcher.register(alias("event", "event"));
+            dispatcher.register(alias("ah", "ah"));
+            dispatcher.register(alias("daily", "daily"));
+            dispatcher.register(alias("bp", "bp"));
+            dispatcher.register(alias("buyer", "buyer"));
+            dispatcher.register(alias("mineskills", "mineskills"));
+            dispatcher.register(alias("ps", "ps"));
+            dispatcher.register(literal("warp")
+                    .executes(context -> sendHolyWorld(context, "warp"))
+                    .then(argument("destination", StringArgumentType.greedyString())
+                            .executes(context -> sendHolyWorld(context,
+                                    "warp " + StringArgumentType.getString(context, "destination")))));
         });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> alias(String name, String command) {
+        return literal(name).executes(context -> sendHolyWorld(context, command))
+                .then(argument("args", StringArgumentType.greedyString())
+                        .executes(context -> sendHolyWorld(context,
+                                command + " " + StringArgumentType.getString(context, "args"))));
     }
 
     private static int sendHolyWorld(CommandContext<FabricClientCommandSource> context, String command) {
@@ -114,11 +118,13 @@ public final class HudCommands {
                     "Enable HolyWorldHelper in the Misc tab first."));
             return 0;
         }
+
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) {
             context.getSource().sendFeedback(Text.literal("Join a server first."));
             return 0;
         }
+
         client.player.sendChatMessage("/" + command, null);
         context.getSource().sendFeedback(Text.literal("Sent /" + command));
         return 1;
