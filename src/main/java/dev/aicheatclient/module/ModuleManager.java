@@ -30,8 +30,7 @@ public final class ModuleManager {
         register("customcrosshair", "CustomCrosshair", "Minimal configurable center crosshair.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("size", "Size", "Crosshair arm length.", 5, 2, 12, 1))
                 .addSetting(ModuleSetting.slider("gap", "Gap", "Space around the center.", 3, 0, 8, 1))
-                .addSetting(ModuleSetting.slider("thickness", "Thickness", "Crosshair line thickness.", 1, 1, 3, 1))
-                ;
+                .addSetting(ModuleSetting.slider("thickness", "Thickness", "Crosshair line thickness.", 1, 1, 3, 1));
         register("armorhud", "ArmorHUD", "Armor items with optional remaining durability.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.toggle("durability", "Show Durability", "Show remaining durability below each item.", true));
         register("potionhud", "PotionHUD", "Active effects with amplifier and remaining time.", Category.RENDER, true, false)

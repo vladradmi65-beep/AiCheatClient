@@ -276,7 +276,7 @@ public final class HudRenderer {
         for (int i = 0; i < 36; i++) {
             int x = Math.floorMod(i * 83 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
             int y = Math.floorMod(i * 47 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
-            Render2D.rect(matrices, x, y, 2, 2, 0xDDEAF6FF);
+            Render2D.rect(matrices, x, y, 2, 2, accent("ambience"));
         }
     }
 
@@ -294,7 +294,7 @@ public final class HudRenderer {
             int x = Math.floorMod(i * 97 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
             int y = Math.floorMod(i * 53 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
             int alpha = 0x88 + (i % 4) * 0x18;
-            Render2D.rect(matrices, x, y, 2, 2, (alpha << 24) | 0x00EAF5FF);
+            Render2D.rect(matrices, x, y, 2, 2, (alpha << 24) | (accent("wintertheme") & 0x00FFFFFF));
         }
 
         if (winter.getBoolean("garland", true)) {
@@ -310,7 +310,7 @@ public final class HudRenderer {
         String greeting = "HAPPY NEW YEAR  •  AiCheatClient";
         int greetingWidth = client.textRenderer.getWidth(greeting);
         Render2D.text(matrices, greeting, Math.max(4, (screenWidth - greetingWidth) / 2),
-                10, 0xFFFFD98A);
+                10, accent("wintertheme"));
     }
 
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {
