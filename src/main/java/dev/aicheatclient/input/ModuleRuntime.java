@@ -18,6 +18,12 @@ public final class ModuleRuntime {
         if (!"clear".equals(mode) && !"rain".equals(mode)
                 && !"storm".equals(mode) && !"snow".equals(mode)) return false;
         ambienceMode = mode;
+        // Иначе команда /aichud ambience перетиралась настройкой на следующем тике.
+        Module ambience = ModuleManager.get("ambience");
+        if (ambience != null && ambience.getSetting("mode") != null) {
+            ambience.getSetting("mode").load(mode);
+            ModuleSettingsConfig.save();
+        }
         return true;
     }
 
@@ -31,6 +37,20 @@ public final class ModuleRuntime {
         }
         runAutoSprint(client.player);
         runAmbience(client.world);
+        runAmbienceTime(client);
+    }
+
+    /** Только визуально. После выключения сервер сам вернёт своё время за ~1 секунду. */
+    private static void runAmbienceTime(MinecraftClient client) {
+        if (!enabled("ambience")) return;
+        long time = switch (ModuleManager.get("ambience").getMode("time", "server")) {
+            case "day" -> 6000L;
+            case "sunset" -> 12800L;
+            case "night" -> 15000L;
+            case "midnight" -> 18000L;
+            default -> -1L;
+        };
+        if (time >= 0L) client.world.setTimeOfDay(time);
     }
 
     private static boolean enabled(String id) {
