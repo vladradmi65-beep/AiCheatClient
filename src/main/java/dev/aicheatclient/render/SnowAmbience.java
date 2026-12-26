@@ -67,7 +67,7 @@ public final class SnowAmbience {
         if (client.world.getBlockState(ground).isAir()) {
             ground = new BlockPos((int) Math.floor(current.x), (int) Math.floor(current.y - 1.0), (int) Math.floor(current.z));
         }
-        FOOTPRINTS.addLast(new Footprint(current.x, ground.getY() + 0.025, current.z, yaw,
+        FOOTPRINTS.addLast(new Footprint(current.x, ground.getY() + 1.025, current.z, yaw,
                 client.world.getTime()));
         while (FOOTPRINTS.size() > 90) FOOTPRINTS.removeFirst();
         lastStep = current;
