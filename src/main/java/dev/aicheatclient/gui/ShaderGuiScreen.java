@@ -85,29 +85,28 @@ public final class ShaderGuiScreen extends Screen {
                     contentX + 5, backY + 8, 0xFFF4F7FF);
         } else {
             Render2D.text(matrices, "Feature modules", contentX, py + 44, 0xFF8796AC);
+            Render2D.text(matrices, "LMB: toggle   RMB: settings",
+                    px + PANEL_WIDTH - 205, py + 44, 0xFF70C7FF);
             List<Module> modules = ModuleManager.getByCategory(selectedCategory);
             int cardY = py + 76;
+            int cardStep = 43;
             for (int i = 0; i < modules.size(); i++) {
                 Module module = modules.get(i);
-                int y = cardY + i * 54;
+                int y = cardY + i * cardStep;
                 boolean hovered = mouseX >= contentX - 7 && mouseX <= px + PANEL_WIDTH - 18
-                        && mouseY >= y && mouseY <= y + 43;
+                        && mouseY >= y && mouseY <= y + 39;
 
-                Render2D.rect(matrices, contentX - 7, y, PANEL_WIDTH - 181, 43,
+                Render2D.rect(matrices, contentX - 7, y, PANEL_WIDTH - 181, 39,
                         hovered ? 0xFF202D40 : 0xFF192333);
-                Render2D.text(matrices, module.getName(), contentX + 6, y + 7, 0xFFF1F5FC);
-                Render2D.text(matrices, module.getDescription(), contentX + 6, y + 23, 0xFF8D9BB0);
+                Render2D.text(matrices, module.getName(), contentX + 6, y + 5, 0xFFF1F5FC);
+                Render2D.text(matrices, module.getDescription(), contentX + 6, y + 21, 0xFF8D9BB0);
 
                 String state = module.isImplemented()
                         ? (module.isEnabled() ? "ON" : "OFF")
                         : "SOON";
                 int stateColor = !module.isImplemented() ? 0xFF7C8799
                         : (module.isEnabled() ? 0xFF73D6A2 : 0xFFEC9A8D);
-                Render2D.text(matrices, state, px + PANEL_WIDTH - 73, y + 15, stateColor);
-                if (hovered) {
-                    Render2D.text(matrices, "LMB: toggle   RMB: settings",
-                            contentX + 6, y + 34, 0xFF70C7FF);
-                }
+                Render2D.text(matrices, state, px + PANEL_WIDTH - 73, y + 13, stateColor);
             }
         }
 
@@ -150,7 +149,7 @@ public final class ShaderGuiScreen extends Screen {
             for (int i = 0; i < modules.size(); i++) {
                 int y = firstCardY + i * 54;
                 if (mouseX >= contentX - 7 && mouseX <= px + PANEL_WIDTH - 18
-                        && mouseY >= y && mouseY <= y + 43) {
+                        && mouseY >= y && mouseY <= y + 39) {
                     Module module = modules.get(i);
                     if (button == 1) {
                         if (client != null) {
