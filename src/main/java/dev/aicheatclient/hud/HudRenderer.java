@@ -75,7 +75,6 @@ public final class HudRenderer {
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
         if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
-        if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
     }
 
@@ -306,24 +305,6 @@ public final class HudRenderer {
         Render2D.rect(matrices, cx - thickness / 2, cy - size - gap, thickness, size, color);
         Render2D.rect(matrices, cx - thickness / 2, cy + gap + 1, thickness, size, color);
     }
-
-    private static boolean isAmbienceSnowEnabled() {
-        Module ambience = ModuleManager.get("ambience");
-        return ambience != null && ambience.isEnabled()
-                && "snow".equals(ModuleRuntime.getAmbienceMode());
-    }
-
-    private static void drawSnow(MatrixStack matrices, MinecraftClient client) {
-        long tick = client.world == null ? 0L : client.world.getTime();
-        int screenWidth = client.getWindow().getScaledWidth();
-        int screenHeight = client.getWindow().getScaledHeight();
-        for (int i = 0; i < 36; i++) {
-            int x = Math.floorMod(i * 83 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
-            int y = Math.floorMod(i * 47 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
-            Render2D.rect(matrices, x, y, 2, 2, accent("ambience"));
-        }
-    }
-
 
     private static void drawWinterTheme(MatrixStack matrices, MinecraftClient client) {
         Module winter = ModuleManager.get("wintertheme");
