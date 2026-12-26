@@ -27,6 +27,7 @@ public final class ModulePreviewRenderer {
             case "claushat" -> drawClausHat(matrices, x + 12, demoY, width - 24, height - 65);
             case "targethud" -> drawTargetHud(matrices, x + 18, demoY);
             case "cps" -> drawCps(matrices, x + 18, demoY);
+            case "cooldownhud" -> drawCooldowns(matrices, x + 18, demoY);
             case "customcrosshair" -> drawCrosshair(matrices, x + 12, demoY, width - 24, height - 65);
             case "killaura", "aimassist", "triggerbot" -> drawCombat(matrices, x + 18, demoY, width - 36, module);
             case "automine" -> drawAutoMine(matrices, x + 18, demoY, width - 36);
@@ -69,6 +70,17 @@ public final class ModulePreviewRenderer {
         Render2D.rect(matrices, x, y, 3, 23, 0xFF73D6A2);
         Render2D.text(matrices, "CPS   8", x + 11, y + 7, WHITE);
         Render2D.text(matrices, "Recent left mouse clicks per second", x, y + 42, MUTED);
+    }
+
+    private static void drawCooldowns(MatrixStack matrices, int x, int y) {
+        Render2D.rect(matrices, x, y, 220, 46, 0xD9151B2B);
+        Render2D.rect(matrices, x, y, 3, 46, BLUE);
+        Render2D.text(matrices, "ENDER PEARL", x + 12, y + 7, WHITE);
+        Render2D.rect(matrices, x + 112, y + 8, 94, 5, 0xFF354154);
+        Render2D.rect(matrices, x + 112, y + 8, 62, 5, 0xFF70C7FF);
+        Render2D.text(matrices, "CHORUS FRUIT", x + 12, y + 25, WHITE);
+        Render2D.rect(matrices, x + 112, y + 26, 94, 5, 0xFF354154);
+        Render2D.rect(matrices, x + 112, y + 26, 34, 5, 0xFF70C7FF);
     }
 
     private static void drawCrosshair(MatrixStack matrices, int x, int y, int width, int height) {

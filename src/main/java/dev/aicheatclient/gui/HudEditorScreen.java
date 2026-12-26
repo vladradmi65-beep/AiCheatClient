@@ -33,6 +33,7 @@ public final class HudEditorScreen extends Screen {
         widgets.add(new Widget("armorhud", "ARMOR HUD", 104, 28));
         widgets.add(new Widget("potionhud", "POTION HUD", 190, 55));
         widgets.add(new Widget("totemcounter", "TOTEM COUNTER", 84, 24));
+        widgets.add(new Widget("cooldownhud", "COOLDOWN HUD", 172, 42));
         widgets.add(new Widget("idle", "IDLE REMINDER", 100, 20));
     }
 

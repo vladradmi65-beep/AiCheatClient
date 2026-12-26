@@ -74,6 +74,7 @@ public final class HudRenderer {
         if (enabled("armorhud")) drawArmorHud(matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
+        if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
         if (enabled("antiafk")) drawIdleReminder(matrices);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
@@ -209,6 +210,44 @@ public final class HudRenderer {
         Render2D.rect(matrices, x, y, 2, 24, 0xFF73D6A2);
         client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
         Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
+    }
+
+    private static void drawCooldownHud(MatrixStack matrices, MinecraftClient client) {
+        int x = HudLayout.getX("cooldownhud");
+        int y = HudLayout.getY("cooldownhud");
+        int row = 0;
+        int panelWidth = 172;
+        int panelHeight = 18;
+        net.minecraft.client.network.ClientPlayerEntity player = client.player;
+        net.minecraft.item.Item[] tracked = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
+        String[] labels = {"ENDER PEARL", "CHORUS FRUIT"};
+        float[] progress = new float[tracked.length];
+        for (int i = 0; i < tracked.length; i++) {
+            if (player.getItemCooldownManager().isCoolingDown(tracked[i])) {
+                progress[i] = player.getItemCooldownManager().getCooldownProgress(tracked[i], 0.0F);
+                row++;
+            }
+        }
+        if (row == 0) return;
+        panelHeight = 8 + row * 22;
+        Render2D.glassPanel(matrices, x, y, panelWidth, panelHeight, 0xFF70C7FF);
+        Render2D.rect(matrices, x, y, 2, panelHeight, 0xFF70C7FF);
+        Render2D.text(matrices, "ITEM COOLDOWNS", x + 8, y + 5, 0xFF9FD9FF);
+        int line = 0;
+        for (int i = 0; i < tracked.length; i++) {
+            if (progress[i] <= 0.0F) continue;
+            int lineY = y + 19 + line * 22;
+            String label = labels[i];
+            Render2D.text(matrices, label, x + 8, lineY + 2, TEXT);
+            int barX = x + 104;
+            int barY = lineY + 3;
+            int barWidth = 58;
+            Render2D.rect(matrices, barX, barY, barWidth, 5, 0xFF354154);
+            int remaining = Math.max(0, Math.min(barWidth, Math.round(barWidth * progress[i])));
+            Render2D.rect(matrices, barX, barY, remaining, 5, 0xFF70C7FF);
+            Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 145, lineY + 2, 0xFFB8C6D8);
+            line++;
+        }
     }
 
     private static void drawIdleReminder(MatrixStack matrices) {
