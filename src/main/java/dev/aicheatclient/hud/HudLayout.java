@@ -23,6 +23,7 @@ public final class HudLayout {
 
     private static void restoreDefaults() {
         POSITIONS.clear();
+        POSITIONS.put("ambiencehud", new Position(270, 8));
         POSITIONS.put("watermark", new Position(8, 8));
         POSITIONS.put("coordinates", new Position(8, 30));
         POSITIONS.put("directionhud", new Position(8, 52));
@@ -94,6 +95,7 @@ public final class HudLayout {
 
     private static void restoreOne(String id) {
         switch (id) {
+            case "ambiencehud" -> POSITIONS.put(id, new Position(270, 8));
             case "watermark" -> POSITIONS.put(id, new Position(8, 8));
             case "coordinates" -> POSITIONS.put(id, new Position(8, 30));
             case "directionhud" -> POSITIONS.put(id, new Position(8, 52));
