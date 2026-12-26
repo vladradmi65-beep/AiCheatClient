@@ -8,6 +8,7 @@ import dev.aicheatclient.input.ModuleBindConfig;
 import dev.aicheatclient.input.ModuleSettingsConfig;
 import dev.aicheatclient.input.ModuleStateConfig;
 import dev.aicheatclient.module.ModuleManager;
+import dev.aicheatclient.render.SnowAmbience;
 import net.fabricmc.api.ClientModInitializer;
 
 public final class AiCheatClientClient implements ClientModInitializer {
@@ -19,6 +20,7 @@ public final class AiCheatClientClient implements ClientModInitializer {
         ModuleStateConfig.load();
         HudLayout.load();
         HudRenderer.register();
+        SnowAmbience.register();
         HudCommands.register();
         ClientKeybinds.register();
     }
