@@ -63,7 +63,7 @@ public final class HudRenderer {
 
         if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
-        if (enabled("targethud")) drawTargetHud(matrices);
+        if (enabled("targethud")) drawTargetHud(matrices, client);
 
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
@@ -74,9 +74,9 @@ public final class HudRenderer {
         return module != null && module.isEnabled();
     }
 
-    private static void drawTargetHud(MatrixStack matrices) {
+    private static void drawTargetHud(MatrixStack matrices, MinecraftClient client) {
         LivingEntity target = CombatRuntime.getHudTarget();
-        if (target == null) return;
+        if (target == null || client.player == null) return;
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
         int width = 170;
@@ -90,8 +90,9 @@ public final class HudRenderer {
         Render2D.rect(matrices, x + 9, y + 22, 150, 5, 0xFF354154);
         Render2D.rect(matrices, x + 9, y + 22,
                 Math.round(150.0F * health / maxHealth), 5, 0xFF6BD49A);
-        String healthText = String.format(java.util.Locale.ROOT, "%.1f HP", health);
-        Render2D.text(matrices, healthText, x + 9, y + 30, 0xFFB8C6D8);
+        double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
+        String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
+        Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
     }
 
     private static void drawCustomCrosshair(MatrixStack matrices, MinecraftClient client) {

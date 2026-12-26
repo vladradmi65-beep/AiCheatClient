@@ -20,3 +20,13 @@ jobs:
           gradle-version: "8.7"
       - name: Build Fabric mod
         run: gradle build --no-daemon
+      - name: Upload client jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AiCheatClient-1.19.2
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
