@@ -298,8 +298,11 @@ public final class HudRenderer {
         int gap = (int) module.getNumber("gap", 3);
         int thickness = (int) module.getNumber("thickness", 1);
         int color = Palette.forModule(module);
-        int cx = client.getWindow().getScaledWidth() / 2;
-        int cy = client.getWindow().getScaledHeight() / 2;
+        int storedX = HudLayout.getX("customcrosshair");
+        int storedY = HudLayout.getY("customcrosshair");
+        boolean centered = storedX == 8 && storedY == 8;
+        int cx = centered ? client.getWindow().getScaledWidth() / 2 : storedX;
+        int cy = centered ? client.getWindow().getScaledHeight() / 2 : storedY;
         Render2D.rect(matrices, cx - size - gap, cy - thickness / 2, size, thickness, color);
         Render2D.rect(matrices, cx + gap + 1, cy - thickness / 2, size, thickness, color);
         Render2D.rect(matrices, cx - thickness / 2, cy - size - gap, thickness, size, color);
