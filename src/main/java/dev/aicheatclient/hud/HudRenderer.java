@@ -80,8 +80,13 @@ public final class HudRenderer {
     }
 
     private static boolean enabled(String id) {
-        Module module = ModuleManager.get(id);
-        return module != null && module.isEnabled();
+        Module module = ModuleManager.get("interface");
+        if (module != null) {
+            dev.aicheatclient.module.ModuleSetting setting = module.getSetting(id);
+            if (setting != null) return module.isEnabled() && setting.getBoolean();
+        }
+        Module legacy = ModuleManager.get(id);
+        return legacy != null && legacy.isEnabled();
     }
 
     private static int getPing(MinecraftClient client) {
@@ -92,7 +97,7 @@ public final class HudRenderer {
 
     private static void drawPingHud(MatrixStack matrices, MinecraftClient client) {
         int ping = getPing(client);
-        drawCard(matrices, "pinghud", "PING  " + (ping < 0 ? "--" : ping + " ms"), client);
+        drawCard(matrices, "pinghud", "ПИНГ  " + (ping < 0 ? "--" : ping + " ms"), client);
     }
 
     private static void drawDirectionHud(MatrixStack matrices, MinecraftClient client) {
@@ -112,7 +117,7 @@ public final class HudRenderer {
         String biome = client.world.getBiome(pos).getKey()
                 .map(key -> key.getValue().getPath().replace('_', ' '))
                 .orElse("unknown");
-        drawCard(matrices, "biomehud", "BIOME  " + biome.toUpperCase(java.util.Locale.ROOT), client);
+        drawCard(matrices, "biomehud", "БИОМ  " + biome.toUpperCase(java.util.Locale.ROOT), client);
     }
 
     private static void drawWorldTimeHud(MatrixStack matrices, MinecraftClient client) {
@@ -121,7 +126,7 @@ public final class HudRenderer {
         int minutes = (int) ((dayTime % 1000L) * 60L / 1000L);
         long day = Math.max(1L, client.world.getTime() / 24000L + 1L);
         String clock = String.format(java.util.Locale.ROOT, "%02d:%02d", hours, minutes);
-        drawCard(matrices, "worldtimehud", "DAY " + day + "  " + clock, client);
+        drawCard(matrices, "worldtimehud", "ДЕНЬ " + day + "  " + clock, client);
     }
 
     private static void drawSpeedometer(MatrixStack matrices, MinecraftClient client) {
@@ -150,7 +155,6 @@ public final class HudRenderer {
     }
 
     private static void drawKey(MatrixStack matrices, int x, int y, int width, String label, boolean pressed) {
-        int background = pressed ? 0xC94B86B4 : 0xA9162435;
         int foreground = pressed ? 0xFFFFFFFF : 0xFFB8C6D8;
         Render2D.glassPanel(matrices, x, y, width, 20, accent("keystrokes"));
         Render2D.rect(matrices, x, y + 1, width, 1, pressed ? 0xFFB8E5FF : 0x556E8DAA);
@@ -212,7 +216,7 @@ public final class HudRenderer {
         int panelWidth = showDuration ? 220 : 188;
         Render2D.glassPanel(matrices, x, y, panelWidth, 16 + visible * 13, accent("potionhud"));
         Render2D.rect(matrices, x, y, 2, 16 + visible * 13, accent("potionhud"));
-        Render2D.text(matrices, "EFFECTS", x + 8, y + 5, accent("potionhud"));
+        Render2D.text(matrices, "ЭФФЕКТЫ", x + 8, y + 5, accent("potionhud"));
         for (int i = 0; i < visible; i++) {
             StatusEffectInstance effect = effects.get(i);
             String name = effect.getEffectType().getName().getString();
@@ -271,7 +275,7 @@ public final class HudRenderer {
         panelHeight = 8 + row * 22;
         Render2D.glassPanel(matrices, x, y, panelWidth, panelHeight, accent("cooldownhud"));
         Render2D.rect(matrices, x, y, 2, panelHeight, accent("cooldownhud"));
-        Render2D.text(matrices, "ITEM COOLDOWNS", x + 8, y + 5, accent("cooldownhud"));
+        Render2D.text(matrices, "ПЕРЕЗАРЯДКА", x + 8, y + 5, accent("cooldownhud"));
         int line = 0;
         for (int i = 0; i < tracked.length; i++) {
             if (progress[i] <= 0.0F) continue;
