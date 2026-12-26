@@ -36,6 +36,7 @@ public final class ModuleManager {
         register("totemcounter", "TotemCounter", "Totem count from inventory and offhand.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.toggle("offhand", "Count Offhand", "Include the offhand slot.", true));
         register("cooldownhud", "CooldownHUD", "Shows remaining vanilla item cooldowns for pearls and chorus fruit.", Category.RENDER, true, false);
+        register("hitinfohud", "HitInfoHUD", "Shows confirmed recent hit damage, target health and estimated hits remaining.", Category.RENDER, true, false);
         register("wintertheme", "WinterTheme", "New Year snowfall, festive lights and winter accents.", Category.RENDER, true, true)
                 .addSetting(ModuleSetting.slider("intensity", "Snow Intensity", "Amount of decorative snowfall.", 2, 1, 3, 1))
                 .addSetting(ModuleSetting.toggle("garland", "Festive Garland", "Draw a subtle red, green and gold garland.", true));

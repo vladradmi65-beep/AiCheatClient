@@ -3,6 +3,7 @@ package dev.aicheatclient.hud;
 import dev.aicheatclient.input.ClickStats;
 import dev.aicheatclient.input.CombatRuntime;
 import dev.aicheatclient.input.IdleReminderRuntime;
+import dev.aicheatclient.input.HitInfoRuntime;
 import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
@@ -75,6 +76,7 @@ public final class HudRenderer {
         if (enabled("potionhud")) drawPotionHud(matrices, client);
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
         if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
+        if (enabled("hitinfohud")) drawHitInfoHud(matrices, client);
         if (enabled("antiafk")) drawIdleReminder(matrices);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
@@ -247,6 +249,44 @@ public final class HudRenderer {
             Render2D.rect(matrices, barX, barY, remaining, 5, 0xFF70C7FF);
             Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 168, lineY + 2, 0xFFB8C6D8);
             line++;
+        }
+    }
+
+    private static void drawHitInfoHud(MatrixStack matrices, MinecraftClient client) {
+        int x = HudLayout.getX("hitinfohud");
+        int y = HudLayout.getY("hitinfohud");
+        LivingEntity aimed = HitInfoRuntime.getAimedTarget(client);
+        LivingEntity hit = HitInfoRuntime.getLastHitTarget();
+        long age = HitInfoRuntime.getLastHitAgeMillis();
+        boolean showHit = hit != null && age < 2600L;
+        if (aimed == null && !showHit) return;
+
+        int rows = (aimed != null ? 1 : 0) + (showHit ? 1 : 0);
+        int panelHeight = 20 + rows * 22;
+        Render2D.glassPanel(matrices, x, y, 220, panelHeight, 0xFFFFC56E);
+        Render2D.rect(matrices, x, y, 2, panelHeight, 0xFFFFC56E);
+        Render2D.text(matrices, "HIT INFORMATION", x + 9, y + 6, 0xFFFFD98A);
+        int rowY = y + 20;
+
+        if (aimed != null) {
+            float hp = Math.max(0.0F, aimed.getHealth());
+            float maxHp = Math.max(1.0F, aimed.getMaxHealth());
+            int hits = HitInfoRuntime.estimateHitsToDefeat(hp);
+            String estimate = hits < 0 ? "HITS: --" : "HITS: " + hits;
+            String name = aimed.getDisplayName().getString();
+            if (name.length() > 13) name = name.substring(0, 13);
+            Render2D.text(matrices, "AIM  " + name + "  " + String.format(java.util.Locale.ROOT, "%.1f HP", hp),
+                    x + 9, rowY, TEXT);
+            Render2D.text(matrices, estimate, x + 9, rowY + 10, 0xFF9FD9FF);
+            rowY += 22;
+        }
+
+        if (showHit) {
+            String name = hit.getDisplayName().getString();
+            if (name.length() > 12) name = name.substring(0, 12);
+            String line = String.format(java.util.Locale.ROOT, "HIT  %s  -%.1f HP  |  %.1f left",
+                    name, HitInfoRuntime.getLastDamage(), Math.max(0.0F, hit.getHealth()));
+            Render2D.text(matrices, line, x + 9, rowY, 0xFFFFD98A);
         }
     }
 

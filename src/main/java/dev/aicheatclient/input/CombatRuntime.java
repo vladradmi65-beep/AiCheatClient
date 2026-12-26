@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import dev.aicheatclient.input.HitInfoRuntime;
 
 import java.util.List;
 
@@ -21,6 +22,7 @@ public final class CombatRuntime {
 
     public static void tick(MinecraftClient client) {
         ClickStats.tick(client);
+        HitInfoRuntime.tick(client);
         if (!enabled("practicetarget") || client.player == null
                 || client.world == null || client.currentScreen != null
                 || client.player.isSpectator()) {
