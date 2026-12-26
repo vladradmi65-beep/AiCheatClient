@@ -34,8 +34,6 @@ public final class HudLayout {
         POSITIONS.put("potionhud", new Position(8, 198));
         POSITIONS.put("totemcounter", new Position(8, 278));
         POSITIONS.put("cooldownhud", new Position(100, 278));
-        POSITIONS.put("hitinfohud", new Position(8, 500));
-        POSITIONS.put("idle", new Position(8, 308));
     }
 
     public static synchronized void load() {
@@ -102,8 +100,6 @@ public final class HudLayout {
             case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
             case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));
             case "cooldownhud" -> POSITIONS.put(id, new Position(100, 278));
-            case "hitinfohud" -> POSITIONS.put(id, new Position(8, 500));
-            case "idle" -> POSITIONS.put(id, new Position(8, 308));
             default -> { }
         }
     }

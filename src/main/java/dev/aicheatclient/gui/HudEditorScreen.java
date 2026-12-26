@@ -34,8 +34,6 @@ public final class HudEditorScreen extends Screen {
         widgets.add(new Widget("potionhud", "POTION HUD", 190, 55));
         widgets.add(new Widget("totemcounter", "TOTEM COUNTER", 84, 24));
         widgets.add(new Widget("cooldownhud", "COOLDOWN HUD", 202, 52));
-        widgets.add(new Widget("hitinfohud", "HIT INFO HUD", 220, 62));
-        widgets.add(new Widget("idle", "IDLE REMINDER", 100, 20));
     }
 
     @Override

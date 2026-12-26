@@ -29,8 +29,6 @@ public final class ModulePreviewRenderer {
             case "cps" -> drawCps(matrices, x + 18, demoY);
             case "cooldownhud" -> drawCooldowns(matrices, x + 18, demoY);
             case "customcrosshair" -> drawCrosshair(matrices, x + 12, demoY, width - 24, height - 65);
-            case "killaura", "aimassist", "triggerbot" -> drawCombat(matrices, x + 18, demoY, width - 36, module);
-            case "automine" -> drawAutoMine(matrices, x + 18, demoY, width - 36);
             default -> drawGeneric(matrices, x + 18, demoY, width - 36, module);
         }
     }
@@ -93,24 +91,6 @@ public final class ModulePreviewRenderer {
         Render2D.rect(matrices, cx - 1, cy + 6, 2, 14, BLUE);
         Render2D.text(matrices, "Adjust size, gap, thickness and color in settings.",
                 x + 10, y + height - 18, MUTED);
-    }
-
-    private static void drawCombat(MatrixStack matrices, int x, int y, int width, Module module) {
-        Render2D.rect(matrices, x, y, width, 102, 0xFF1B293A);
-        Render2D.rect(matrices, x, y, 3, 102, BLUE);
-        Render2D.text(matrices, module.getName() + "  /  VANILLA INPUT PATH", x + 13, y + 12, WHITE);
-        Render2D.text(matrices, "Target filters  •  range  •  turn settings", x + 13, y + 36, BLUE);
-        Render2D.text(matrices, "Normal attack cooldown and server reach checks remain active.",
-                x + 13, y + 57, MUTED);
-        Render2D.text(matrices, "No packet spoofing or anti-cheat bypass.", x + 13, y + 77, MUTED);
-    }
-
-    private static void drawAutoMine(MatrixStack matrices, int x, int y, int width) {
-        Render2D.rect(matrices, x, y, width, 102, 0xFF1B293A);
-        Render2D.rect(matrices, x, y, 3, 102, BLUE);
-        Render2D.text(matrices, "AUTO TOOL SWITCH", x + 13, y + 12, WHITE);
-        Render2D.text(matrices, "Pickaxe  >  Axe  >  Shovel", x + 13, y + 38, BLUE);
-        Render2D.text(matrices, "Selects the fastest tool only while you hold mine.", x + 13, y + 64, MUTED);
     }
 
     private static void drawAmbience(MatrixStack matrices, int x, int y, int width, int height) {
