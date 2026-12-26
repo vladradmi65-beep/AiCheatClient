@@ -119,7 +119,7 @@ public final class HudCommands {
             context.getSource().sendFeedback(Text.literal("Join a server first."));
             return 0;
         }
-        client.player.sendChatMessage("/" + command);
+        client.player.sendChatMessage("/" + command, null);
         context.getSource().sendFeedback(Text.literal("Sent /" + command));
         return 1;
     }
