@@ -23,7 +23,7 @@ public final class HudCommands {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "HUDs: watermark, coordinates, fps, targethud, cps."));
+                        "HUDs: watermark, coordinates, fps, targethud, cps, armorhud, potionhud, totemcounter, idle."));
                 context.getSource().sendFeedback(Text.literal(
                         "Move with /aichud move <id> <x> <y>; toggle with /aichud toggle <module>."));
                 return 1;
@@ -42,7 +42,7 @@ public final class HudCommands {
                                                             "Moved " + id + " to " + x + ", " + y + "."));
                                                 } else {
                                                     context.getSource().sendFeedback(Text.literal(
-                                                            "Unknown HUD id. Valid: watermark, coordinates, fps, targethud, cps."));
+                                                            "Unknown HUD id. Check /aichud list."));
                                                 }
                                                 return 1;
                                             })))));
@@ -114,13 +114,11 @@ public final class HudCommands {
                     "Enable HolyWorldHelper in the Misc tab first."));
             return 0;
         }
-
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) {
             context.getSource().sendFeedback(Text.literal("Join a server first."));
             return 0;
         }
-
         client.player.sendChatMessage("/" + command, null);
         context.getSource().sendFeedback(Text.literal("Sent /" + command));
         return 1;

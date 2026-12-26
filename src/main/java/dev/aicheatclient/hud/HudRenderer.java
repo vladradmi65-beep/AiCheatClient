@@ -2,6 +2,7 @@ package dev.aicheatclient.hud;
 
 import dev.aicheatclient.input.ClickStats;
 import dev.aicheatclient.input.CombatRuntime;
+import dev.aicheatclient.input.IdleReminderRuntime;
 import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
@@ -10,7 +11,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.potion.StatusEffectInstance;
 import net.minecraft.util.math.BlockPos;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class HudRenderer {
     private static final int PANEL = 0xD9151B2B;
@@ -53,18 +60,19 @@ public final class HudRenderer {
                     "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
                             + (ping < 0 ? "--" : ping + " ms"), client);
         }
-
         if (enabled("coordinates")) {
             BlockPos pos = client.player.getBlockPos();
             String direction = client.player.getHorizontalFacing().asString().toUpperCase();
             drawCard(matrices, "coordinates",
                     "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction, client);
         }
-
         if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("targethud")) drawTargetHud(matrices, client);
-
+        if (enabled("armorhud")) drawArmorHud(matrices, client);
+        if (enabled("potionhud")) drawPotionHud(matrices, client);
+        if (enabled("totemcounter")) drawTotemCounter(matrices, client);
+        if (enabled("antiafk")) drawIdleReminder(matrices);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (isAmbienceSnowEnabled()) drawSnow(matrices, client);
     }
@@ -79,7 +87,7 @@ public final class HudRenderer {
         if (target == null || client.player == null) return;
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
-        int width = 170;
+        int width = 180;
         Render2D.rect(matrices, x, y, width, 42, PANEL);
         Render2D.rect(matrices, x, y, 2, 42, ACCENT);
         String name = target.getDisplayName().getString();
@@ -87,12 +95,69 @@ public final class HudRenderer {
         Render2D.text(matrices, name, x + 9, y + 6, TEXT);
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
-        Render2D.rect(matrices, x + 9, y + 22, 150, 5, 0xFF354154);
+        Render2D.rect(matrices, x + 9, y + 22, 160, 5, 0xFF354154);
         Render2D.rect(matrices, x + 9, y + 22,
-                Math.round(150.0F * health / maxHealth), 5, 0xFF6BD49A);
+                Math.round(160.0F * health / maxHealth), 5, 0xFF6BD49A);
         double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
         String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
         Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
+    }
+
+    private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
+        int x = HudLayout.getX("armorhud");
+        int y = HudLayout.getY("armorhud");
+        Render2D.rect(matrices, x, y, 104, 28, PANEL);
+        Render2D.rect(matrices, x, y, 2, 28, ACCENT);
+        for (int slot = 0; slot < client.player.getInventory().armor.size(); slot++) {
+            ItemStack stack = client.player.getInventory().armor.get(slot);
+            int itemX = x + 7 + slot * 24;
+            if (!stack.isEmpty()) client.getItemRenderer().renderInGui(stack, itemX, y + 5);
+        }
+    }
+
+    private static void drawPotionHud(MatrixStack matrices, MinecraftClient client) {
+        List<StatusEffectInstance> effects = new ArrayList<>(client.player.getStatusEffects());
+        if (effects.isEmpty()) return;
+        int x = HudLayout.getX("potionhud");
+        int y = HudLayout.getY("potionhud");
+        int visible = Math.min(5, effects.size());
+        Render2D.rect(matrices, x, y, 188, 16 + visible * 13, PANEL);
+        Render2D.rect(matrices, x, y, 2, 16 + visible * 13, ACCENT);
+        Render2D.text(matrices, "EFFECTS", x + 8, y + 5, ACCENT);
+        for (int i = 0; i < visible; i++) {
+            StatusEffectInstance effect = effects.get(i);
+            String name = effect.getEffectType().getName().getString();
+            int amplifier = effect.getAmplifier() + 1;
+            String line = name + "  " + amplifier;
+            Render2D.text(matrices, line, x + 8, y + 17 + i * 13, TEXT);
+        }
+    }
+
+    private static void drawTotemCounter(MatrixStack matrices, MinecraftClient client) {
+        int count = 0;
+        for (ItemStack stack : client.player.getInventory().main) {
+            if (stack.isOf(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+        }
+        ItemStack offhand = client.player.getOffHandStack();
+        if (offhand.isOf(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+
+        int x = HudLayout.getX("totemcounter");
+        int y = HudLayout.getY("totemcounter");
+        Render2D.rect(matrices, x, y, 84, 24, PANEL);
+        Render2D.rect(matrices, x, y, 2, 24, 0xFF73D6A2);
+        client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
+        Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
+    }
+
+    private static void drawIdleReminder(MatrixStack matrices) {
+        long idleSeconds = IdleReminderRuntime.getIdleSeconds();
+        if (idleSeconds < 60L) return;
+        int x = HudLayout.getX("idle");
+        int y = HudLayout.getY("idle");
+        String message = "IDLE  " + (idleSeconds / 60L) + "m";
+        Render2D.rect(matrices, x, y, 100, 20, PANEL);
+        Render2D.rect(matrices, x, y, 2, 20, 0xFFE6B56A);
+        Render2D.text(matrices, message, x + 8, y + 6, 0xFFFFD69B);
     }
 
     private static void drawCustomCrosshair(MatrixStack matrices, MinecraftClient client) {

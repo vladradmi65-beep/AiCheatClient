@@ -28,6 +28,10 @@ public final class HudLayout {
         POSITIONS.put("fps", new Position(8, 52));
         POSITIONS.put("targethud", new Position(8, 76));
         POSITIONS.put("cps", new Position(8, 120));
+        POSITIONS.put("armorhud", new Position(8, 150));
+        POSITIONS.put("potionhud", new Position(8, 198));
+        POSITIONS.put("totemcounter", new Position(8, 278));
+        POSITIONS.put("idle", new Position(8, 308));
     }
 
     public static synchronized void load() {
@@ -77,6 +81,10 @@ public final class HudLayout {
             case "fps" -> POSITIONS.put(id, new Position(8, 52));
             case "targethud" -> POSITIONS.put(id, new Position(8, 76));
             case "cps" -> POSITIONS.put(id, new Position(8, 120));
+            case "armorhud" -> POSITIONS.put(id, new Position(8, 150));
+            case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
+            case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));
+            case "idle" -> POSITIONS.put(id, new Position(8, 308));
             default -> { }
         }
     }
@@ -85,10 +93,12 @@ public final class HudLayout {
         Position position = POSITIONS.get(id);
         return position == null ? 8 : position.x;
     }
+
     public static synchronized int getY(String id) {
         Position position = POSITIONS.get(id);
         return position == null ? 8 : position.y;
     }
+
     public static synchronized Set<String> getIds() { return Set.copyOf(POSITIONS.keySet()); }
 
     public static synchronized void save() {

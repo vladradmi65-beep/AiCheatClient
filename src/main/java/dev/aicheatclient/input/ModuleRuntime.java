@@ -2,12 +2,12 @@ package dev.aicheatclient.input;
 
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
-import net.minecraft.block.BlockState;
 
 public final class ModuleRuntime {
     private static String ambienceMode = "clear";
@@ -30,6 +30,7 @@ public final class ModuleRuntime {
 
     public static void tick(MinecraftClient client) {
         CombatRuntime.tick(client);
+        IdleReminderRuntime.tick(client);
         if (client.world == null) {
             restoreWeather();
             restoreMiningSlot(client);
