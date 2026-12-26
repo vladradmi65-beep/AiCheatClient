@@ -132,7 +132,7 @@ public final class HudRenderer {
         double vx = client.player.getVelocity().x;
         double vz = client.player.getVelocity().z;
         double speed = Math.sqrt(vx * vx + vz * vz) * 20.0;
-        String label = String.format(java.util.Locale.ROOT, "SPEED  %.2f b/s", speed);
+        String label = String.format(java.util.Locale.ROOT, "СКОРОСТЬ  %.2f b/s", speed);
         drawCard(matrices, "speedometer", label, client);
     }
 
@@ -262,7 +262,7 @@ public final class HudRenderer {
         int panelHeight = 18;
         net.minecraft.client.network.ClientPlayerEntity player = client.player;
         net.minecraft.item.Item[] tracked = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
-        String[] labels = {"ENDER PEARL", "CHORUS FRUIT"};
+        String[] labels = {"ЭНДЕР-ЖЕМЧУГ", "ПЛОД ХОРУСА"};
         float[] progress = new float[tracked.length];
         for (int i = 0; i < tracked.length; i++) {
             if (player.getItemCooldownManager().isCoolingDown(tracked[i])) {
@@ -332,7 +332,7 @@ public final class HudRenderer {
             }
         }
 
-        String greeting = "HAPPY NEW YEAR  •  AiCheatClient";
+        String greeting = "С НОВЫМ ГОДОМ  •  AiCheatClient";
         int greetingWidth = client.textRenderer.getWidth(greeting);
         Render2D.text(matrices, greeting, Math.max(4, (screenWidth - greetingWidth) / 2),
                 10, accent("wintertheme"));
