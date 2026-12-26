@@ -4,8 +4,10 @@ import dev.aicheatclient.module.Module;
 import dev.aicheatclient.render.Render2D;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public final class ModuleSettingsScreen extends Screen {
     private final ShaderGuiScreen parent;
@@ -52,16 +54,27 @@ public final class ModuleSettingsScreen extends Screen {
                 : "Not implemented yet";
         Render2D.text(matrices, "Status: " + status, x + 22, y + 111,
                 module.isImplemented() ? 0xFF73D6A2 : 0xFFECBA80);
-        Render2D.text(matrices, "Preview opens this module's visual demo in its category tab.",
-                x + 22, y + 137, 0xFF8796AC);
-        Render2D.text(matrices, "Right-click a module card to open its settings.",
-                x + 22, y + 157, 0xFF65758C);
+
+        String bind = "None";
+        if (module.getKeyCode() >= 1000) {
+            int mouse = module.getKeyCode() - 1000;
+            bind = mouse == GLFW.GLFW_MOUSE_BUTTON_LEFT ? "M1"
+                    : mouse == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? "M2"
+                    : mouse == GLFW.GLFW_MOUSE_BUTTON_MIDDLE ? "M3" : "M" + (mouse + 1);
+        } else if (module.getKeyCode() >= 0) {
+            bind = InputUtil.fromKeyCode(module.getKeyCode(), 0).getLocalizedText().getString();
+        }
+        Render2D.text(matrices, "Bind: " + bind, x + 22, y + 137, 0xFF70C7FF);
+        Render2D.text(matrices, "MMB on the module card to change its bind.",
+                x + 22, y + 157, 0xFF8796AC);
+        Render2D.text(matrices, "Preview shows the module's visual demo in its category.",
+                x + 22, y + 177, 0xFF65758C);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             close();
             return true;
         }

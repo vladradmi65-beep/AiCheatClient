@@ -1,26 +1,33 @@
 # AiCheatClient
 
-Fabric client scaffold for Minecraft **1.19.2** (Java 17).
+Fabric client project for Minecraft **1.19.2** (Java 17).
 
 ## Build
 
 Install JDK 17 and Gradle 8.7+, then run `gradle build`.
 The distributable jar is written to `build/libs/`.
 
-## Current foundation
+## Client foundation
 
-- Custom 2D rendering facade and HUD widgets (Watermark, FPS, Coordinates).
+- Custom 2D drawing facade with Watermark, FPS and Coordinates HUD widgets.
 - HUD positions saved in `config/aicheatclient-hud.properties`.
-- In-game HUD chat commands: `/aichud list`, `/aichud move <id> <x> <y>`, `/aichud reset <id>`.
+- HUD chat commands: `/aichud list`, `/aichud move <id> <x> <y>`, `/aichud reset <id>`.
 - Right Shift opens the custom category GUI.
 - Left-click a module card to toggle implemented modules.
 - Right-click a module card to open its settings.
-- The settings screen has a Preview button that switches to the module's category and displays a visual mockup inside the GUI.
-- A custom-styled main menu is accessible from the vanilla title screen.
-- Feature catalog contains Render, Misc, Combat, Player and PVE sections. Unimplemented gameplay features are marked as `SOON`.
+- Middle-click a module card to bind it. Press a keyboard key or mouse button; Backspace/Delete clears the bind.
+- Keybinds persist in `config/aicheatclient-binds.properties`.
+- Ambience supports client-side `clear`, `rain`, `storm` and `snow` modes. Use `/aichud ambience <mode>`, then enable Ambience.
+- AutoSprint activates while moving forward.
+- HolyWorldHelper exposes client shortcuts: `/hw help`, `/hw event`, `/hw ah`, `/hw mine1`, `/hw mine2`, `/hw daily`, `/hw bp`, `/hw buyer`, `/hw mineskills`, `/hw private` and `/hw ps`. Enable HolyWorldHelper in Misc before using them.
+- The custom main menu is accessible from the vanilla title screen.
 
-## Render preview
+## Category catalog
 
-`Watermark`, `Coordinates`, `FPS`, `Ambience`, `CustomHand` and `ClausHat` have illustrative UI previews. Preview mockups do not claim that the corresponding gameplay/render module is implemented.
+Render, Misc, Combat, Player and PVE. Entries marked `SOON` are placeholders and are not represented as finished features.
 
-`ClausHat` replaces the old ChinaHat idea and is the planned Santa-hat cosmetic render.
+## Preview and visuals
+
+The settings screen has a Preview button that returns to the module's category and shows a visual mockup. Watermark, Coordinates, FPS, Ambience, CustomHand and ClausHat have illustrative previews.
+
+`ClausHat` is the Santa-hat cosmetic concept, replacing the old ChinaHat idea.

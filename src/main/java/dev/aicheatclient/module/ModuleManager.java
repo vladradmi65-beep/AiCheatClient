@@ -17,31 +17,28 @@ public final class ModuleManager {
         }
         initialized = true;
 
-        // Functional foundation entries: these are connected to the custom HUD renderer.
         register("watermark", "Watermark", "AiCheatClient brand and live status.", Category.RENDER, true, true);
         register("coordinates", "Coordinates", "Player block coordinates.", Category.RENDER, true, false);
         register("fps", "FPS", "Live frames-per-second counter.", Category.RENDER, true, true);
-
-        // Render features planned for the dedicated visual implementation stage.
-        register("ambience", "Ambience", "Weather and atmosphere presets.", Category.RENDER, false, false);
+        register("ambience", "Ambience", "Client-side clear, rain, storm and snow modes.", Category.RENDER, true, false);
         register("customhand", "CustomHand", "First-person hand animation styles.", Category.RENDER, false, false);
         register("claushat", "ClausHat", "Santa hat cosmetic render; replaces ChinaHat.", Category.RENDER, false, false);
 
+        register("holyworldhelper", "HolyWorldHelper", "Quick commands and shortcuts for HolyWorld.", Category.MISC, true, false);
         register("funtimehelper", "FuntimeHelper", "Server-specific helper tools.", Category.MISC, false, false);
-        register("holyworldhelper", "HolyWorldHelper", "Server-specific helper tools.", Category.MISC, false, false);
         register("reallyworldhelper", "ReallyWorldHelper", "Server-specific helper tools.", Category.MISC, false, false);
 
-        register("triggerbot", "TriggerBot", "Combat module slot.", Category.COMBAT, false, false);
-        register("aimassist", "AimAssist", "Combat module slot.", Category.COMBAT, false, false);
-        register("killaura", "Killaura", "Combat module slot.", Category.COMBAT, false, false);
+        register("triggerbot", "TriggerBot", "Combat feature slot.", Category.COMBAT, false, false);
+        register("aimassist", "AimAssist", "Combat feature slot.", Category.COMBAT, false, false);
+        register("killaura", "Killaura", "Combat feature slot.", Category.COMBAT, false, false);
 
-        register("antiafk", "AntiAFK", "Player utility module slot.", Category.PLAYER, false, false);
-        register("fly", "Fly", "Player movement module slot.", Category.PLAYER, false, false);
-        register("autosprint", "AutoSprint", "Player movement utility slot.", Category.PLAYER, false, false);
+        register("autosprint", "AutoSprint", "Sprint while moving forward.", Category.PLAYER, true, false);
+        register("antiafk", "AntiAFK", "Idle reminder and activity indicator.", Category.PLAYER, false, false);
+        register("fly", "Fly", "Movement module slot; requires server/game permission.", Category.PLAYER, false, false);
 
-        register("automine", "AutoMine", "Resource-mining helper slot.", Category.PVE, false, false);
-        register("autofarm", "AutoFarm", "Farming helper slot.", Category.PVE, false, false);
-        register("nuker", "Nuker", "Mining utility slot.", Category.PVE, false, false);
+        register("automine", "AutoMine", "Mining helper slot.", Category.PVE, false, false);
+        register("autofarm", "AutoFarm", "Crop farming helper slot.", Category.PVE, false, false);
+        register("nuker", "Nuker", "Area mining module slot.", Category.PVE, false, false);
     }
 
     private static void register(String id, String name, String description, Category category,

@@ -7,6 +7,7 @@ public final class Module {
     private final Category category;
     private final boolean implemented;
     private boolean enabled;
+    private int keyCode = -1;
 
     public Module(String id, String name, String description, Category category,
                   boolean implemented, boolean enabled) {
@@ -40,6 +41,14 @@ public final class Module {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public int getKeyCode() {
+        return keyCode;
+    }
+
+    public void setKeyCode(int keyCode) {
+        this.keyCode = keyCode;
     }
 
     public void setEnabled(boolean enabled) {

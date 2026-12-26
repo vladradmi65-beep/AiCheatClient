@@ -1,5 +1,6 @@
 package dev.aicheatclient.hud;
 
+import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.Render2D;
@@ -12,7 +13,6 @@ public final class HudRenderer {
     private static final int PANEL = 0xB9151B2B;
     private static final int ACCENT = 0xFF69B7FF;
     private static final int TEXT = 0xFFF4F7FF;
-
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
     private static int currentFps;
@@ -58,6 +58,27 @@ public final class HudRenderer {
         Module fps = ModuleManager.get("fps");
         if (fps != null && fps.isEnabled()) {
             drawCard(matrices, "fps", "FPS  " + fpsValue, client);
+        }
+
+        if (isAmbienceSnowEnabled()) {
+            drawSnow(matrices, client);
+        }
+    }
+
+    private static boolean isAmbienceSnowEnabled() {
+        Module ambience = ModuleManager.get("ambience");
+        return ambience != null && ambience.isEnabled()
+                && "snow".equals(ModuleRuntime.getAmbienceMode());
+    }
+
+    private static void drawSnow(MatrixStack matrices, MinecraftClient client) {
+        long tick = client.world == null ? 0L : client.world.getTime();
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+        for (int i = 0; i < 36; i++) {
+            int x = Math.floorMod(i * 83 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
+            int y = Math.floorMod(i * 47 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
+            Render2D.rect(matrices, x, y, 2, 2, 0xDDEAF6FF);
         }
     }
 
