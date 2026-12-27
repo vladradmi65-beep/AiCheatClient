@@ -19,7 +19,15 @@ public final class AmbienceHud {
         if (client.world == null) return;
         Module ambience = ModuleManager.get("ambience");
         boolean active = ambience != null && ambience.isEnabled();
-        long dayTime = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+        long serverDayTime = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+        String timeMode = active ? ambience.getMode("time", "server") : "server";
+        long dayTime = switch (timeMode) {
+            case "day" -> 6000L;
+            case "sunset" -> 12800L;
+            case "night" -> 15000L;
+            case "midnight" -> 18000L;
+            default -> serverDayTime;
+        };
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 
         String mode = active ? ambience.getMode("mode", "clear")
@@ -53,7 +61,7 @@ public final class AmbienceHud {
         Render2D.text(matrices, title, x + 39, y + 8, 0xFFF4F7FF);
         Render2D.text(matrices, String.format(Locale.ROOT, "%02d:%02d", hours, minutes),
                 x + 39, y + 20, accent);
-        String source = active ? "LOCAL" : "SERVER";
+        String source = active && (!"server".equals(timeMode) || !"clear".equals(mode)) ? "LOCAL" : "SERVER";
         Render2D.text(matrices, source, x + WIDTH - 8 - client.textRenderer.getWidth(source),
                 y + 20, 0xFF6F7C92);
     }
