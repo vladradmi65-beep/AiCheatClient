@@ -1,5 +1,7 @@
 package dev.aicheatclient.module;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -14,6 +16,10 @@ public final class ModuleManager {
     public static void initialize() {
         if (initialized) return;
         initialized = true;
+
+        // ====== САМОРЕГИСТРАЦИЯ ТИКА FABRIC ======
+        // Теперь не надо ничего писать в главном классе — всё работает отсюда!
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
 
         // ====== PLAYER ======
         registerModule(new KillAuraModule());
@@ -92,14 +98,14 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("customcrosshair", "Свой прицел", "Заменяет стандартный прицел на настраиваемый.", false));
     }
 
-    /** Вызывается каждый клиентский тик — прогоняет onTick() у включённых модулей. */
+    /** Вызывается каждый клиентский тик */
     public static void tick() {
         for (Module module : MODULES) {
             if (module.isEnabled()) {
                 try {
                     module.onTick();
                 } catch (Exception ignored) {
-                    // Не даём модулю уронить игру
+                    // Предотвращаем краш игры из-за единичного модуля
                 }
             }
         }
