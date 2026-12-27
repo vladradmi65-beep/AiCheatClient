@@ -14,7 +14,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.VoxelShape;
+import net.minecraft.util.shape.VoxelShape;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
