@@ -55,7 +55,7 @@ public final class LocalMusicPlayer {
 
     public static synchronized String resume() {
         if (clip == null || !paused) return "No paused track.";
-        clip.setLongFramePosition(Math.min(pausedFrame, Math.max(0L, clip.getFrameLength() - 1L)));
+        clip.setFramePosition((int) Math.min(pausedFrame, Math.max(0L, clip.getFrameLength() - 1L)));
         clip.loop(Clip.LOOP_CONTINUOUSLY);
         paused = false;
         return "Resumed: " + track;
