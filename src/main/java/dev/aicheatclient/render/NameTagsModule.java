@@ -15,6 +15,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Quaternion;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -96,10 +97,7 @@ public final class NameTagsModule {
         try {
             for (PlayerEntity player : context.world().getPlayers()) {
                 if (player.isRemoved() || !player.isAlive()) continue;
-                if (player == client.player && (!showSelf || !client.options.getPerspective().isFirstPerson())) {
-                    // Self is useful only in third-person camera.
-                    if (player == client.player && !showSelf) continue;
-                }
+                if (player == client.player && (!showSelf || client.options.getPerspective().isFirstPerson())) continue;
                 if (player.isInvisible() && !showInvisible) continue;
 
                 Vec3d playerPos = player.getLerpedPos(tickDelta);
@@ -109,7 +107,7 @@ public final class NameTagsModule {
 
                 SEEN_THIS_FRAME.add(player.getUuid());
                 renderNameTag(matrices, consumers, client, player, playerPos, cameraPos,
-                        scaleSetting, tickDelta, showHealth, showPing, showDistance,
+                        scaleSetting, tickDelta, context.camera().getRotation(), showHealth, showPing, showDistance,
                         showItem, showArmor, simple);
             }
         } finally {
@@ -124,7 +122,7 @@ public final class NameTagsModule {
 
     private static void renderNameTag(MatrixStack matrices, VertexConsumerProvider consumers,
                                       MinecraftClient client, PlayerEntity player, Vec3d playerPos,
-                                      Vec3d cameraPos, float scaleSetting, float tickDelta,
+                                      Vec3d cameraPos, float scaleSetting, float tickDelta, Quaternion cameraRotation,
                                       boolean showHealth, boolean showPing, boolean showDistance,
                                       boolean showItem, boolean showArmor, boolean simple) {
         double distance = Math.sqrt(playerPos.squaredDistanceTo(client.player.getLerpedPos(tickDelta)));
@@ -169,7 +167,7 @@ public final class NameTagsModule {
             matrices.translate(playerPos.x - cameraPos.x,
                     playerPos.y + player.getHeight() + 0.48D - cameraPos.y,
                     playerPos.z - cameraPos.z);
-            matrices.multiply(client.getEntityRenderDispatcher().getRotation());
+            matrices.multiply(cameraRotation);
             matrices.scale(-scale, -scale, scale);
 
             if (showItem && !player.getMainHandStack().isEmpty()) {
