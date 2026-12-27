@@ -5,9 +5,11 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.aicheatclient.gui.HudEditorScreen;
 import dev.aicheatclient.input.ModuleRuntime;
+import dev.aicheatclient.input.ConfigProfiles;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -16,20 +18,30 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.arg
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class HudCommands {
+    private static volatile boolean openEditorNextTick;
+
     private HudCommands() { }
 
+    public static void openEditor() { openEditorNextTick = true; }
+
     public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (openEditorNextTick) {
+                openEditorNextTick = false;
+                client.setScreen(new HudEditorScreen());
+            }
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
             hud.then(literal("edit").executes(context -> {
-                MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+                openEditorNextTick = true;
                 return 1;
             }));
             hud.then(literal("list").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
                         "Visual HUDs: watermark, coordinates, directionhud, biomehud, worldtimehud, pinghud, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, cooldownhud."));
                 context.getSource().sendFeedback(Text.literal(
-                        "Use /aichud edit to drag HUDs; /aichud reset all restores positions."));
+                        "Use .aichud edit to drag HUDs; .aichud reset all restores positions."));
                 return 1;
             }));
             hud.then(literal("move")
@@ -84,6 +96,37 @@ public final class HudCommands {
                         return 1;
                     })));
             dispatcher.register(hud);
+
+            LiteralArgumentBuilder<FabricClientCommandSource> config = literal("aicconfig");
+            config.then(literal("save").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean saved = ConfigProfiles.save(name);
+                context.getSource().sendFeedback(Text.literal(saved
+                        ? "Saved profile: " + name : "Invalid name or could not save profile. Use 1-24 letters, numbers, _ or -."));
+                return saved ? 1 : 0;
+            })));
+            config.then(literal("load").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean loaded = ConfigProfiles.load(name);
+                context.getSource().sendFeedback(Text.literal(loaded
+                        ? "Loaded profile: " + name : "Profile not found or could not be loaded."));
+                return loaded ? 1 : 0;
+            })));
+            config.then(literal("delete").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean deleted = ConfigProfiles.delete(name);
+                context.getSource().sendFeedback(Text.literal(deleted
+                        ? "Deleted profile: " + name : "Profile not found or could not be deleted."));
+                return deleted ? 1 : 0;
+            })));
+            config.then(literal("list").executes(context -> {
+                java.util.List<String> profiles = ConfigProfiles.list();
+                context.getSource().sendFeedback(Text.literal(profiles.isEmpty()
+                        ? "No saved profiles." : "Profiles: " + String.join(", ", profiles)));
+                return 1;
+            }));
+            dispatcher.register(config);
+
         });
     }
 }

@@ -7,6 +7,8 @@ import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.module.ModuleSetting;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.Palette;
+import dev.aicheatclient.render.SnowEngine;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
@@ -26,7 +28,7 @@ import java.util.function.IntConsumer;
 public final class ShaderGuiScreen extends Screen {
     private static final int MOUSE_BIND_BASE = 1000;
     private static final int SIDEBAR = 92;
-    private static final int ACCENT = 0xFF7C8CFF;
+    private int accent() { return Palette.forModule(selected); }
     private static final int TEXT = 0xFFF2F4FC;
     private static final int MUTED = 0xFF7F8AA6;
     private static final int CARD = 0xFF171C2C;
@@ -53,6 +55,7 @@ public final class ShaderGuiScreen extends Screen {
     private int settingScroll;
     private int maxModuleScroll;
     private int maxSettingScroll;
+    private String searchQuery = "";
 
     public ShaderGuiScreen() {
         super(Text.literal("AiCheatClient"));
@@ -92,8 +95,13 @@ public final class ShaderGuiScreen extends Screen {
         float open = Math.min(1.0F, (System.currentTimeMillis() - openedAt) / 180.0F);
         float ease = 1.0F - (1.0F - open) * (1.0F - open);
         Render2D.rect(matrices, 0, 0, width, height, ((int) (0x90 * ease) << 24) | 0x05070D);
+        SnowEngine.render(matrices, width, height, delta);
 
         matrices.push();
+        matrices.translate(width / 2.0, height / 2.0, 0.0);
+        float scale = 0.90F + 0.10F * ease;
+        matrices.scale(scale, scale, 1.0F);
+        matrices.translate(-width / 2.0, -height / 2.0, 0.0);
         matrices.translate(0.0, (1.0F - ease) * 10.0F, 0.0);
         Render2D.roundRect(matrices, px + 2, py + 4, pw, ph, 9, 0x55000000);
         Render2D.roundRect(matrices, px, py, pw, ph, 9, 0xF50E111C);
@@ -110,7 +118,7 @@ public final class ShaderGuiScreen extends Screen {
 
     private void drawSidebar(MatrixStack m, int x, int y, int h, int mouseX, int mouseY) {
         Render2D.rect(m, x + SIDEBAR - 1, y + 10, 1, h - 20, 0x22FFFFFF);
-        Render2D.roundRect(m, x + 10, y + 11, 18, 18, 5, ACCENT);
+        Render2D.roundRect(m, x + 10, y + 11, 18, 18, 5, accent());
         Render2D.centeredText(m, "AI", x + 19, y + 16, 0xFFFFFFFF);
         Render2D.text(m, "Client", x + 33, y + 16, TEXT);
 
@@ -122,8 +130,12 @@ public final class ShaderGuiScreen extends Screen {
                 Render2D.roundRect(m, x + 7, rowY, SIDEBAR - 14, 22, 5,
                         active ? 0xFF222A45 : 0xFF171C2C);
             }
-            if (active) Render2D.roundRect(m, x + 9, rowY + 5, 2, 12, 1, ACCENT);
-            Render2D.text(m, value.getTitle(), x + 16, rowY + 7, active ? TEXT : MUTED);
+            if (active) Render2D.roundRect(m, x + 9, rowY + 5, 2, 12, 1, accent());
+            String icon = value == Category.RENDER ? "R" : value == Category.INTERFACE ? "I" : "P";
+            Render2D.roundRect(m, x + 15, rowY + 4, 14, 14, 4,
+                    active ? accent() : 0xFF252B3A);
+            Render2D.centeredText(m, icon, x + 22, rowY + 7, 0xFFFFFFFF);
+            Render2D.text(m, value.getTitle(), x + 34, rowY + 7, active ? TEXT : MUTED);
             hits.add(new Hit(x + 7, rowY, SIDEBAR - 14, 22, button -> {
                 category = value;
                 moduleScroll = 0;
@@ -139,30 +151,42 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     private void drawModules(MatrixStack m, int x, int y, int w, int h, int mouseX, int mouseY) {
-        List<Module> modules = ModuleManager.getByCategory(category);
-        Render2D.text(m, category.getTitle(), x + 10, y + 13, TEXT);
+        List<Module> modules = new ArrayList<>();
+        String query = searchQuery.trim().toLowerCase(java.util.Locale.ROOT);
+        for (Module candidate : ModuleManager.getByCategory(category)) {
+            if (query.isEmpty() || candidate.getName().toLowerCase(java.util.Locale.ROOT).contains(query)
+                    || candidate.getId().toLowerCase(java.util.Locale.ROOT).contains(query)
+                    || candidate.getDescription().toLowerCase(java.util.Locale.ROOT).contains(query)) {
+                modules.add(candidate);
+            }
+        }
+        Render2D.text(m, category.getTitle(), x + 10, y + 10, TEXT);
+        Render2D.roundRect(m, x + 8, y + 25, w - 16, 18, 5, 0xFF10131D);
+        Render2D.roundOutline(m, x + 8, y + 25, w - 16, 18, 5, 0x334B5877);
+        Render2D.text(m, (searchQuery.isEmpty() ? "Поиск модулей..." : searchQuery), x + 14, y + 30,
+                searchQuery.isEmpty() ? MUTED : TEXT);
 
         int rowHeight = 25;
-        int visible = Math.max(1, (h - 40) / rowHeight);
+        int visible = Math.max(1, (h - 57) / rowHeight);
         maxModuleScroll = Math.max(0, modules.size() - visible);
         moduleScroll = Math.max(0, Math.min(moduleScroll, maxModuleScroll));
 
         for (int i = moduleScroll; i < Math.min(modules.size(), moduleScroll + visible); i++) {
             Module module = modules.get(i);
-            int rowY = y + 32 + (i - moduleScroll) * rowHeight;
+            int rowY = y + 49 + (i - moduleScroll) * rowHeight;
             int rowX = x + 8;
             int rowW = w - 16;
             boolean hover = inside(mouseX, mouseY, rowX, rowY, rowW, rowHeight - 3);
             Render2D.roundRect(m, rowX, rowY, rowW, rowHeight - 3, 5, hover ? CARD_HOVER : CARD);
             if (module == selected) {
-                Render2D.roundOutline(m, rowX, rowY, rowW, rowHeight - 3, 5, ACCENT);
+                Render2D.roundOutline(m, rowX, rowY, rowW, rowHeight - 3, 5, accent());
             }
             String bind = bindName(module);
             int bindWidth = bind.isEmpty() ? 0 : textRenderer.getWidth(bind) + 6;
             Render2D.text(m, trim(module.getName(), rowW - 38 - bindWidth), rowX + 8, rowY + 7,
                     module.isEnabled() ? TEXT : MUTED);
             if (!bind.isEmpty()) {
-                Render2D.text(m, bind, rowX + rowW - 28 - bindWidth, rowY + 7, ACCENT);
+                Render2D.text(m, bind, rowX + rowW - 28 - bindWidth, rowY + 7, accent());
             }
             drawSwitch(m, module.getId(), rowX + rowW - 26, rowY + 6, module.isEnabled());
             hits.add(new Hit(rowX, rowY, rowW, rowHeight - 3, button -> {
@@ -172,7 +196,7 @@ public final class ShaderGuiScreen extends Screen {
                 else if (button == 2) bindTarget = module;
             }));
         }
-        drawScrollbar(m, x + w - 5, y + 32, visible * rowHeight - 3,
+        drawScrollbar(m, x + w - 5, y + 49, visible * rowHeight - 3,
                 moduleScroll, maxModuleScroll, visible, modules.size());
     }
 
@@ -252,18 +276,18 @@ public final class ShaderGuiScreen extends Screen {
             case MODE -> {
                 String value = trim(setting.getDisplayValue(), w / 2);
                 Render2D.text(m, trim(setting.getLabel(), w / 2 - 4), x, y + 4, TEXT);
-                Render2D.text(m, value, x + w - textRenderer.getWidth(value), y + 4, ACCENT);
+                Render2D.text(m, value, x + w - textRenderer.getWidth(value), y + 4, accent());
                 hits.add(new Hit(x, y, w, 18, button -> adjust(setting, button == 1 ? -1 : 1)));
             }
             case SLIDER -> {
                 String value = setting.getDisplayValue();
                 int valueWidth = textRenderer.getWidth(value);
                 Render2D.text(m, trim(setting.getLabel(), w - valueWidth - 6), x, y + 2, TEXT);
-                Render2D.text(m, value, x + w - valueWidth, y + 2, ACCENT);
+                Render2D.text(m, value, x + w - valueWidth, y + 2, accent());
                 double range = setting.getMax() - setting.getMin();
                 double progress = range <= 0 ? 0 : (setting.getNumber() - setting.getMin()) / range;
                 Render2D.roundRect(m, x, y + 15, w, 4, 2, 0xFF2A3148);
-                Render2D.roundRect(m, x, y + 15, (int) Math.round(w * progress), 4, 2, ACCENT);
+                Render2D.roundRect(m, x, y + 15, (int) Math.round(w * progress), 4, 2, accent());
                 Render2D.roundRect(m, x + (int) Math.round((w - 6) * progress), y + 14, 6, 6, 3, 0xFFFFFFFF);
                 hits.add(new Hit(x, y + 11, w, 12, button -> {
                     if (button != 0) return;
@@ -293,7 +317,7 @@ public final class ShaderGuiScreen extends Screen {
             boolean active = value.equals(setting.getMode());
             boolean hover = inside(mouseX, mouseY, cx, cy, cw, 14);
             Render2D.roundRect(m, cx, cy, cw, 14, 4,
-                    active ? ACCENT : hover ? CARD_HOVER : CARD);
+                    active ? accent() : hover ? CARD_HOVER : CARD);
             Render2D.centeredText(m, labels[i], cx + cw / 2, cy + 3, active ? 0xFFFFFFFF : MUTED);
             hits.add(new Hit(cx, cy, cw, 14, button -> {
                 setting.load(value);
@@ -312,7 +336,7 @@ public final class ShaderGuiScreen extends Screen {
     private void button(MatrixStack m, int x, int y, int w, String label,
                         int mouseX, int mouseY, Runnable action) {
         boolean hover = inside(mouseX, mouseY, x, y, w, 20);
-        Render2D.roundRect(m, x, y, w, 20, 5, hover ? 0xFF929FFF : ACCENT);
+        Render2D.roundRect(m, x, y, w, 20, 5, hover ? 0xFF929FFF : accent());
         Render2D.centeredText(m, label, x + w / 2, y + 6, 0xFFFFFFFF);
         hits.add(new Hit(x, y, w, 20, ignored -> action.run()));
     }
@@ -322,7 +346,7 @@ public final class ShaderGuiScreen extends Screen {
         float value = switchAnimation.getOrDefault(key, target);
         value += (target - value) * 0.25F;
         switchAnimation.put(key, value);
-        Render2D.roundRect(m, x, y, 18, 10, 5, on ? ACCENT : 0xFF333B52);
+        Render2D.roundRect(m, x, y, 18, 10, 5, on ? accent() : 0xFF333B52);
         Render2D.roundRect(m, x + 1 + Math.round(value * 8), y + 1, 8, 8, 4, 0xFFFFFFFF);
     }
 
@@ -335,7 +359,7 @@ public final class ShaderGuiScreen extends Screen {
 
     private void drawBindOverlay(MatrixStack m, int x, int y, int w, int h) {
         Render2D.roundRect(m, x, y, w, h, 9, 0xE60A0C14);
-        Render2D.centeredText(m, "Бинд: " + bindTarget.getName(), x + w / 2, y + h / 2 - 22, ACCENT);
+        Render2D.centeredText(m, "Бинд: " + bindTarget.getName(), x + w / 2, y + h / 2 - 22, accent());
         Render2D.centeredText(m, "Нажми клавишу или кнопку мыши", x + w / 2, y + h / 2 - 4, TEXT);
         Render2D.centeredText(m, "DEL - убрать   ESC - отмена", x + w / 2, y + h / 2 + 14, MUTED);
     }
@@ -404,11 +428,26 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (bindTarget == null && !Character.isISOControl(chr)) {
+            searchQuery += chr;
+            moduleScroll = 0;
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (bindTarget != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) bindTarget = null;
             else if (keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) finishBind(-1);
             else finishBind(keyCode);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
+            searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
+            moduleScroll = 0;
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {

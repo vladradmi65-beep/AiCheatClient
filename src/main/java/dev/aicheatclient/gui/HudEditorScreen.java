@@ -20,6 +20,8 @@ public final class HudEditorScreen extends Screen {
     private int dragOffsetX;
     private int dragOffsetY;
     private String selected;
+    private int guideX = -1;
+    private int guideY = -1;
 
     public HudEditorScreen() {
         super(Text.literal("Редактор HUD"));
@@ -44,6 +46,8 @@ public final class HudEditorScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         drawGrid(matrices);
+        if (guideX >= 0) Render2D.rect(matrices, guideX, 0, 1, height, 0xAA70C7FF);
+        if (guideY >= 0) Render2D.rect(matrices, 0, guideY, width, 1, 0xAA70C7FF);
         for (Widget widget : widgets) {
             int x = HudLayout.getX(widget.id);
             int y = HudLayout.getY(widget.id);
@@ -67,7 +71,7 @@ public final class HudEditorScreen extends Screen {
         int panelY = height - 54;
         Render2D.glassPanel(matrices, 12, panelY, width - 24, 42, ACCENT);
         Render2D.text(matrices, "РЕДАКТОР HUD", 24, panelY + 7, ACCENT);
-        Render2D.text(matrices, "ЗАЖМИ ЛКМ И ПЕРЕТАЩИ     |     R  •  СБРОСИТЬ     |     ESC  •  ВЫЙТИ",
+        Render2D.text(matrices, "ЛКМ: ПЕРЕТАЩИТЬ  •  СТРЕЛКИ: СДВИГ  •  SHIFT: 10 PX  •  R: СБРОС",
                 24, panelY + 23, 0xFFE0EAF5);
         Render2D.text(matrices, "Перетаскивай панели мышью. Позиции сохраняются автоматически.",
                 24, 14, 0xFFE0EAF5);
@@ -106,9 +110,13 @@ public final class HudEditorScreen extends Screen {
         if (dragging != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             Widget widget = find(dragging);
             if (widget != null) {
-                int x = clamp((int) mouseX - dragOffsetX, 0, Math.max(0, width - widget.width));
-                int y = clamp((int) mouseY - dragOffsetY, 0, Math.max(0, height - widget.height));
-                HudLayout.movePreview(dragging, x, y);
+                int rawX = clamp((int) mouseX - dragOffsetX, 0, Math.max(0, width - widget.width));
+                int rawY = clamp((int) mouseY - dragOffsetY, 0, Math.max(0, height - widget.height));
+                int[] snappedX = snapAxis(rawX, width - widget.width, true, widget);
+                int[] snappedY = snapAxis(rawY, height - widget.height, false, widget);
+                guideX = snappedX[1];
+                guideY = snappedY[1];
+                HudLayout.movePreview(dragging, snappedX[0], snappedY[0]);
             }
             return true;
         }
@@ -120,6 +128,8 @@ public final class HudEditorScreen extends Screen {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && dragging != null) {
             HudLayout.save();
             dragging = null;
+            guideX = -1;
+            guideY = -1;
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -133,9 +143,28 @@ public final class HudEditorScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_R) {
             HudLayout.resetAll();
+            guideX = -1;
+            guideY = -1;
             selected = null;
             dragging = null;
             return true;
+        }
+        if (selected != null) {
+            Widget widget = find(selected);
+            if (widget != null) {
+                int step = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? 10 : 1;
+                int dx = keyCode == GLFW.GLFW_KEY_LEFT ? -step
+                        : keyCode == GLFW.GLFW_KEY_RIGHT ? step : 0;
+                int dy = keyCode == GLFW.GLFW_KEY_UP ? -step
+                        : keyCode == GLFW.GLFW_KEY_DOWN ? step : 0;
+                if (dx != 0 || dy != 0) {
+                    int x = clamp(HudLayout.getX(selected) + dx, 0, Math.max(0, width - widget.width));
+                    int y = clamp(HudLayout.getY(selected) + dy, 0, Math.max(0, height - widget.height));
+                    HudLayout.movePreview(selected, x, y);
+                    HudLayout.save();
+                    return true;
+                }
+            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
@@ -143,11 +172,64 @@ public final class HudEditorScreen extends Screen {
     @Override
     public void close() {
         if (dragging != null) HudLayout.save();
+        guideX = -1;
+        guideY = -1;
         if (client != null) client.setScreen(null);
     }
 
     @Override
     public boolean shouldPause() { return false; }
+
+    /**
+     * Snap the dragged widget to the viewport edges, its center, or another
+     * widget's edges. The returned pair contains the position and guide line.
+     */
+    private int[] snapAxis(int raw, int max, boolean horizontal, Widget moving) {
+        int bestPosition = raw;
+        int bestGuide = -1;
+        int bestDistance = 7;
+
+        int viewport = horizontal ? width : height;
+        int movingSize = horizontal ? moving.width : moving.height;
+        int[] basePositions = {0, (viewport - movingSize) / 2, max};
+        int[] baseGuides = {0, viewport / 2, viewport};
+        for (int i = 0; i < basePositions.length; i++) {
+            int distance = Math.abs(raw - basePositions[i]);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestPosition = basePositions[i];
+                bestGuide = baseGuides[i];
+            }
+        }
+
+        for (Widget other : widgets) {
+            if (other.id.equals(moving.id)) continue;
+            int otherPosition = horizontal ? HudLayout.getX(other.id) : HudLayout.getY(other.id);
+            int otherSize = horizontal ? other.width : other.height;
+            int[] positions = {
+                    otherPosition,
+                    otherPosition + otherSize,
+                    otherPosition - movingSize,
+                    otherPosition + otherSize - movingSize
+            };
+            int[] guides = {
+                    otherPosition,
+                    otherPosition + otherSize,
+                    otherPosition,
+                    otherPosition + otherSize
+            };
+            for (int i = 0; i < positions.length; i++) {
+                int candidate = clamp(positions[i], 0, Math.max(0, max));
+                int distance = Math.abs(raw - candidate);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestPosition = candidate;
+                    bestGuide = guides[i];
+                }
+            }
+        }
+        return new int[]{bestPosition, bestGuide};
+    }
 
     private Widget find(String id) {
         for (Widget widget : widgets) if (widget.id.equals(id)) return widget;

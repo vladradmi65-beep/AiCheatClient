@@ -5,6 +5,7 @@ import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.TargetTracker;
 import dev.aicheatclient.render.Palette;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -25,6 +26,8 @@ public final class HudRenderer {
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
     private static int currentFps;
+    private static java.util.UUID targetHudEntity;
+    private static float targetHudDamageTrail = 1.0F;
 
     private HudRenderer() { }
 
@@ -52,9 +55,7 @@ public final class HudRenderer {
         if (enabled("ambiencehud")) AmbienceHud.render(matrices, client);
         if (enabled("watermark")) {
             int ping = getPing(client);
-            drawCard(matrices, "watermark",
-                    "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
-                            + (ping < 0 ? "--" : ping + " ms"), client);
+            drawWatermark(matrices, client, fpsValue, ping);
         }
         if (enabled("coordinates")) {
             BlockPos pos = client.player.getBlockPos();
@@ -70,13 +71,14 @@ public final class HudRenderer {
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
         if (enabled("speedometer")) drawSpeedometer(matrices, client);
-        if (enabled("targethud")) drawTargetHud(matrices, client);
+        if (enabled("targethud")) drawTargetHud(matrices, client, tickDelta);
         if (enabled("armorhud")) drawArmorHud(matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
         if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
+        if (enabled("musicplayer")) drawMusicPlayer(matrices, client);
     }
 
     private static boolean enabled(String id) {
@@ -87,6 +89,11 @@ public final class HudRenderer {
         }
         Module legacy = ModuleManager.get(id);
         return legacy != null && legacy.isEnabled();
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        int a = Math.max(0, Math.min(255, Math.round(((color >>> 24) & 0xFF) * alpha)));
+        return (color & 0x00FFFFFF) | (a << 24);
     }
 
     private static int getPing(MinecraftClient client) {
@@ -161,26 +168,49 @@ public final class HudRenderer {
         Render2D.centeredText(matrices, label, x + width / 2, y + 7, foreground);
     }
 
-    private static void drawTargetHud(MatrixStack matrices, MinecraftClient client) {
-        LivingEntity target = (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hitResult
-                && hitResult.getEntity() instanceof LivingEntity living && living.isAlive()) ? living : null;
+    private static void drawTargetHud(MatrixStack matrices, MinecraftClient client, float tickDelta) {
+        LivingEntity target = TargetTracker.getTarget();
         if (target == null || client.player == null) return;
+        float alpha = TargetTracker.getAlpha();
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
-        int width = 180;
-        Render2D.glassPanel(matrices, x, y, width, 42, accent("targethud"));
-        Render2D.rect(matrices, x, y, 2, 42, accent("targethud"));
-        String name = target.getDisplayName().getString();
-        if (name.length() > 22) name = name.substring(0, 22);
-        Render2D.text(matrices, name, x + 9, y + 6, TEXT);
+        int width = 196;
+        int height = 58;
+        int color = accent("targethud");
+        Render2D.glassPanel(matrices, x, y, width, height, color);
+        Render2D.rect(matrices, x, y, 2, height, withAlpha(color, alpha));
+        Render2D.avatar(matrices, x + 10, y + 13, 32, color, alpha);
+        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 132);
+        Render2D.text(matrices, name, x + 51, y + 8, withAlpha(TEXT, alpha));
+
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
-        Render2D.rect(matrices, x + 9, y + 22, 160, 5, 0xFF354154);
-        Render2D.rect(matrices, x + 9, y + 22,
-                Math.round(160.0F * health / maxHealth), 5, 0xFF6BD49A);
-        double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
-        String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
+        float healthRatio = health / maxHealth;
+        if (!target.getUuid().equals(targetHudEntity)) {
+            targetHudEntity = target.getUuid();
+            targetHudDamageTrail = healthRatio;
+        }
+        targetHudDamageTrail = Math.max(healthRatio, targetHudDamageTrail - 0.0125F);
+        int barX = x + 51, barY = y + 27, barWidth = 132;
+        Render2D.roundRect(matrices, barX, barY, barWidth, 6, 3, withAlpha(0xFF354154, alpha));
+        int trailWidth = Math.round(barWidth * targetHudDamageTrail);
+        int healthWidth = Math.round(barWidth * healthRatio);
+        if (trailWidth > healthWidth) Render2D.roundRect(matrices, barX + healthWidth, barY,
+                trailWidth - healthWidth, 6, 3, withAlpha(0xFFFF9B70, alpha));
+        int healthColor = healthRatio > 0.55F ? 0xFF6BD49A
+                : healthRatio > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
+        if (healthWidth > 0) Render2D.roundRect(matrices, barX, barY, healthWidth, 6, 3,
+                withAlpha(healthColor, alpha));
+        float absorption = Math.max(0.0F, target.getAbsorptionAmount());
+        int absorptionWidth = Math.min(barWidth - healthWidth, Math.round(barWidth * absorption / maxHealth));
+        if (absorptionWidth > 0) Render2D.roundRect(matrices, barX + healthWidth, barY,
+                absorptionWidth, 6, 3, withAlpha(0xFFFFD36B, alpha));
+        double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
+                .squaredDistanceTo(target.getLerpedPos(tickDelta)));
+        String status = absorption > 0.0F
+                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  •  %.1fm", health, absorption, distance)
+                : String.format(java.util.Locale.ROOT, "%.1f HP  •  %.1fm", health, distance);
+        Render2D.text(matrices, status, x + 51, y + 40, withAlpha(0xFFB8C6D8, alpha));
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
@@ -342,12 +372,30 @@ public final class HudRenderer {
                 10, accent("wintertheme"));
     }
 
+    private static void drawWatermark(MatrixStack matrices, MinecraftClient client, int fps, int ping) {
+        int x = HudLayout.getX("watermark");
+        int y = HudLayout.getY("watermark");
+        int width = 218, height = 30;
+        int color = accent("watermark");
+        Render2D.glassPanel(matrices, x, y, width, height, color);
+        Render2D.mark(matrices, x + 5, y + 3, 24);
+        Render2D.text(matrices, "AiCheatClient", x + 35, y + 4, TEXT);
+        String stats = fps + " FPS   •   " + (ping < 0 ? "--" : ping + " ms");
+        Render2D.text(matrices, stats, x + 35, y + 16, 0xFFB8C6D8);
+    }
+
+    private static void drawMusicPlayer(MatrixStack matrices, MinecraftClient client) {
+        String title = dev.aicheatclient.audio.LocalMusicPlayer.getDisplayStatus();
+        drawCard(matrices, "musicplayer", "♫  " + title, client);
+    }
+
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {
         int x = HudLayout.getX(id);
         int y = HudLayout.getY(id);
-        int width = client.textRenderer.getWidth(label) + 16;
-        Render2D.glassPanel(matrices, x, y, width, 18, accent(id));
-        Render2D.rect(matrices, x, y, 2, 18, accent(id));
-        Render2D.text(matrices, label, x + 8, y + 5, TEXT);
+        int width = client.textRenderer.getWidth(label) + 20;
+        int color = accent(id);
+        Render2D.glassPanel(matrices, x, y, width, 20, color);
+        Render2D.rect(matrices, x, y, 2, 20, color);
+        Render2D.text(matrices, label, x + 9, y + 6, TEXT);
     }
 }

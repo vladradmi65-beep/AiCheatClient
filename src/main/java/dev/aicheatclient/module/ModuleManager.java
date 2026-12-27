@@ -14,6 +14,7 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
+        register("musicplayer", "Музыкальный плеер", "Показывает состояние локального музыкального плеера.", Category.RENDER, true, false);
         register("watermark", "Логотип", "Стеклянный логотип с текущими FPS и задержкой.", Category.RENDER, true, true);
         register("coordinates", "Координаты", "Координаты игрока и сторона света.", Category.RENDER, true, false);
         register("directionhud", "Компас", "Показывает направление по компасу.", Category.RENDER, true, false);
@@ -28,7 +29,7 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, false);
         register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект вокруг существа под прицелом.", Category.RENDER, true, false)
-                .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
+                .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits", "Corners"))
                 .addSetting(ModuleSetting.toggle("softglow", "Мягкое свечение", "Добавляет мягкий световой контур.", true))
                 .addSetting(ModuleSetting.slider("speed", "Скорость анимации", "Скорость движения частиц и орбит.", 1.0, 0.4, 2.0, 0.2));
         register("cps", "CPS", "Показывает количество нажатий ЛКМ в секунду.", Category.RENDER, true, false);
@@ -54,6 +55,8 @@ public final class ModuleManager {
                 "Единый центр управления HUD: включение элементов и настройка их расположения.",
                 Category.INTERFACE, true, true);
         interfaceModule
+                .addSetting(ModuleSetting.mode("theme", "Общая тема", "Единая палитра для всех HUD и визуальных элементов.", "Per-module", "Per-module", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"))
+                .addSetting(ModuleSetting.toggle("musicplayer", "Музыкальный плеер", "Показывать название и состояние локальной музыки.", false))
                 .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
                 .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
                 .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
@@ -72,6 +75,19 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("cooldownhud", "Перезарядка", "Оставшееся время перезарядки предметов.", false))
                 .addSetting(ModuleSetting.toggle("customcrosshair", "Свой прицел", "Заменяет стандартный прицел на настраиваемый.", false))
                 ;
+        register("zoom", "Зум", "Плавное приближение камеры без изменения настроек управления.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("fov", "Поле зрения", "Поле зрения при включённом приближении.", 30, 20, 70, 2));
+        register("fullbright", "Яркость", "Временно повышает яркость изображения и возвращает исходное значение.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("gamma", "Уровень яркости", "Уровень локальной яркости.", 16, 1, 16, 1));
+
+        register("jumpcircles", "Круги прыжка", "Косметическое кольцо в месте отрыва игрока от земли.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("radius", "Радиус", "Максимальный радиус кольца.", 1.2, 0.5, 2.5, 0.1))
+                .addSetting(ModuleSetting.slider("lifetime", "Длительность", "Длительность анимации в секундах.", 0.8, 0.3, 1.5, 0.1));
+        register("playertrails", "Следы движения", "Декоративный след за перемещением собственного персонажа.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("length", "Длина", "Количество точек в следе.", 18, 6, 36, 2));
+        register("hitparticles", "Частицы урона", "Небольшой эффект рядом с игроком при получении им урона.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("amount", "Количество", "Количество декоративных частиц.", 8, 4, 16, 2));
+
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
     }
@@ -98,7 +114,7 @@ public final class ModuleManager {
 
     private static boolean isInterfaceHud(String id) {
         return switch (id) {
-            case "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
+            case "musicplayer", "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
                     "pinghud", "fps", "targethud", "cps", "keystrokes", "speedometer",
                     "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair" -> true;
             default -> false;

@@ -2,6 +2,7 @@ package dev.aicheatclient.hud;
 
 import dev.aicheatclient.AiCheatClient;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,12 +14,34 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
+/** Persistent HUD coordinates with viewport-safe accessors. */
 public final class HudLayout {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("aicheatclient-hud.properties");
     private static final Map<String, Position> POSITIONS = new LinkedHashMap<>();
+    private static final Map<String, Size> BOUNDS = new LinkedHashMap<>();
 
-    static { restoreDefaults(); }
+    static {
+        BOUNDS.put("ambiencehud", new Size(220, 24));
+        BOUNDS.put("watermark", new Size(218, 30));
+        BOUNDS.put("coordinates", new Size(220, 20));
+        BOUNDS.put("directionhud", new Size(110, 20));
+        BOUNDS.put("biomehud", new Size(190, 20));
+        BOUNDS.put("worldtimehud", new Size(160, 20));
+        BOUNDS.put("pinghud", new Size(130, 20));
+        BOUNDS.put("fps", new Size(90, 20));
+        BOUNDS.put("targethud", new Size(190, 52));
+        BOUNDS.put("cps", new Size(100, 20));
+        BOUNDS.put("keystrokes", new Size(66, 66));
+        BOUNDS.put("speedometer", new Size(170, 20));
+        BOUNDS.put("armorhud", new Size(104, 30));
+        BOUNDS.put("potionhud", new Size(220, 90));
+        BOUNDS.put("totemcounter", new Size(84, 26));
+        BOUNDS.put("cooldownhud", new Size(202, 64));
+        BOUNDS.put("customcrosshair", new Size(16, 16));
+        restoreDefaults();
+    }
+
     private HudLayout() { }
 
     private static void restoreDefaults() {
@@ -31,14 +54,14 @@ public final class HudLayout {
         POSITIONS.put("worldtimehud", new Position(8, 96));
         POSITIONS.put("pinghud", new Position(8, 118));
         POSITIONS.put("fps", new Position(8, 140));
-        POSITIONS.put("targethud", new Position(8, 76));
-        POSITIONS.put("cps", new Position(8, 120));
-        POSITIONS.put("keystrokes", new Position(8, 350));
-        POSITIONS.put("speedometer", new Position(8, 450));
-        POSITIONS.put("armorhud", new Position(8, 150));
-        POSITIONS.put("potionhud", new Position(8, 198));
-        POSITIONS.put("totemcounter", new Position(8, 278));
-        POSITIONS.put("cooldownhud", new Position(100, 278));
+        POSITIONS.put("targethud", new Position(270, 38));
+        POSITIONS.put("cps", new Position(8, 162));
+        POSITIONS.put("keystrokes", new Position(8, 205));
+        POSITIONS.put("speedometer", new Position(8, 280));
+        POSITIONS.put("armorhud", new Position(270, 94));
+        POSITIONS.put("potionhud", new Position(270, 132));
+        POSITIONS.put("totemcounter", new Position(270, 232));
+        POSITIONS.put("cooldownhud", new Position(370, 232));
         POSITIONS.put("customcrosshair", new Position(8, 8));
     }
 
@@ -67,7 +90,7 @@ public final class HudLayout {
     }
 
     public static synchronized boolean move(String id, int x, int y) {
-        String key = id.toLowerCase();
+        String key = id.toLowerCase(java.util.Locale.ROOT);
         if (!POSITIONS.containsKey(key)) return false;
         POSITIONS.put(key, new Position(Math.max(0, x), Math.max(0, y)));
         save();
@@ -75,7 +98,7 @@ public final class HudLayout {
     }
 
     public static synchronized void movePreview(String id, int x, int y) {
-        String key = id.toLowerCase();
+        String key = id.toLowerCase(java.util.Locale.ROOT);
         if (!POSITIONS.containsKey(key)) return;
         POSITIONS.put(key, new Position(Math.max(0, x), Math.max(0, y)));
     }
@@ -86,7 +109,7 @@ public final class HudLayout {
     }
 
     public static synchronized boolean reset(String id) {
-        String key = id.toLowerCase();
+        String key = id.toLowerCase(java.util.Locale.ROOT);
         if (!POSITIONS.containsKey(key)) return false;
         restoreOne(key);
         save();
@@ -94,36 +117,57 @@ public final class HudLayout {
     }
 
     private static void restoreOne(String id) {
-        switch (id) {
-            case "ambiencehud" -> POSITIONS.put(id, new Position(270, 8));
-            case "watermark" -> POSITIONS.put(id, new Position(8, 8));
-            case "coordinates" -> POSITIONS.put(id, new Position(8, 30));
-            case "directionhud" -> POSITIONS.put(id, new Position(8, 52));
-            case "biomehud" -> POSITIONS.put(id, new Position(8, 74));
-            case "worldtimehud" -> POSITIONS.put(id, new Position(8, 96));
-            case "pinghud" -> POSITIONS.put(id, new Position(8, 118));
-            case "fps" -> POSITIONS.put(id, new Position(8, 140));
-            case "targethud" -> POSITIONS.put(id, new Position(8, 76));
-            case "cps" -> POSITIONS.put(id, new Position(8, 120));
-            case "keystrokes" -> POSITIONS.put(id, new Position(8, 350));
-            case "speedometer" -> POSITIONS.put(id, new Position(8, 450));
-            case "armorhud" -> POSITIONS.put(id, new Position(8, 150));
-            case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
-            case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));
-            case "cooldownhud" -> POSITIONS.put(id, new Position(100, 278));
-            case "customcrosshair" -> POSITIONS.put(id, new Position(8, 8));
-            default -> { }
-        }
+        Position defaults = defaultPosition(id);
+        if (defaults != null) POSITIONS.put(id, defaults);
+    }
+
+    private static Position defaultPosition(String id) {
+        return switch (id) {
+            case "ambiencehud" -> new Position(270, 8);
+            case "watermark" -> new Position(8, 8);
+            case "coordinates" -> new Position(8, 30);
+            case "directionhud" -> new Position(8, 52);
+            case "biomehud" -> new Position(8, 74);
+            case "worldtimehud" -> new Position(8, 96);
+            case "pinghud" -> new Position(8, 118);
+            case "fps" -> new Position(8, 140);
+            case "targethud" -> new Position(270, 38);
+            case "cps" -> new Position(8, 162);
+            case "keystrokes" -> new Position(8, 205);
+            case "speedometer" -> new Position(8, 280);
+            case "armorhud" -> new Position(270, 94);
+            case "potionhud" -> new Position(270, 132);
+            case "totemcounter" -> new Position(270, 232);
+            case "cooldownhud" -> new Position(370, 232);
+            case "customcrosshair" -> new Position(8, 8);
+            default -> null;
+        };
     }
 
     public static synchronized int getX(String id) {
         Position position = POSITIONS.get(id);
-        return position == null ? 8 : position.x;
+        if (position == null) return 8;
+        if ("customcrosshair".equals(id) && position.x == 8 && position.y == 8) return 8;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) return position.x;
+        int screenWidth = client.getWindow().getScaledWidth();
+        Size size = BOUNDS.getOrDefault(id, new Size(180, 20));
+        return clamp(position.x, 0, Math.max(0, screenWidth - size.width));
     }
 
     public static synchronized int getY(String id) {
         Position position = POSITIONS.get(id);
-        return position == null ? 8 : position.y;
+        if (position == null) return 8;
+        if ("customcrosshair".equals(id) && position.x == 8 && position.y == 8) return 8;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) return position.y;
+        int screenHeight = client.getWindow().getScaledHeight();
+        Size size = BOUNDS.getOrDefault(id, new Size(180, 20));
+        return clamp(position.y, 0, Math.max(0, screenHeight - size.height));
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     public static synchronized Set<String> getIds() { return Set.copyOf(POSITIONS.keySet()); }
@@ -148,5 +192,11 @@ public final class HudLayout {
         private final int x;
         private final int y;
         private Position(int x, int y) { this.x = x; this.y = y; }
+    }
+
+    private static final class Size {
+        private final int width;
+        private final int height;
+        private Size(int width, int height) { this.width = width; this.height = height; }
     }
 }
