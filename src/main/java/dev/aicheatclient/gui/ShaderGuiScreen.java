@@ -8,6 +8,7 @@ import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.module.ModuleSetting;
 import dev.aicheatclient.render.Render2D;
 import dev.aicheatclient.render.Palette;
+import dev.aicheatclient.render.SnowEngine;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
@@ -94,6 +95,7 @@ public final class ShaderGuiScreen extends Screen {
         float open = Math.min(1.0F, (System.currentTimeMillis() - openedAt) / 180.0F);
         float ease = 1.0F - (1.0F - open) * (1.0F - open);
         Render2D.rect(matrices, 0, 0, width, height, ((int) (0x90 * ease) << 24) | 0x05070D);
+        SnowEngine.render(matrices, width, height, delta);
 
         matrices.push();
         matrices.translate(width / 2.0, height / 2.0, 0.0);
@@ -129,7 +131,11 @@ public final class ShaderGuiScreen extends Screen {
                         active ? 0xFF222A45 : 0xFF171C2C);
             }
             if (active) Render2D.roundRect(m, x + 9, rowY + 5, 2, 12, 1, accent());
-            Render2D.text(m, value.getTitle(), x + 16, rowY + 7, active ? TEXT : MUTED);
+            String icon = value == Category.RENDER ? "R" : value == Category.INTERFACE ? "I" : "P";
+            Render2D.roundRect(m, x + 15, rowY + 4, 14, 14, 4,
+                    active ? accent() : 0xFF252B3A);
+            Render2D.centeredText(m, icon, x + 22, rowY + 7, 0xFFFFFFFF);
+            Render2D.text(m, value.getTitle(), x + 34, rowY + 7, active ? TEXT : MUTED);
             hits.add(new Hit(x + 7, rowY, SIDEBAR - 14, 22, button -> {
                 category = value;
                 moduleScroll = 0;
