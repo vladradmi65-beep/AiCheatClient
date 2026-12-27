@@ -3,6 +3,7 @@ package dev.aicheatclient.render;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.EntityHitResult;
 
 /**
@@ -37,6 +38,7 @@ public final class TargetTracker {
         if (client.crosshairTarget instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity living
                 && living != client.player
+                && !(living instanceof PlayerEntity)
                 && living.isAlive()
                 && !living.isRemoved()
                 && !living.isInvisible()
@@ -52,7 +54,7 @@ public final class TargetTracker {
         }
 
         if (target == null) return;
-        if (target.isRemoved() || !target.isAlive() || target.isInvisible()
+        if (target instanceof PlayerEntity || target.isRemoved() || !target.isAlive() || target.isInvisible()
                 || target.getWorld() != client.world || !client.player.canSee(target)
                 || now - lastSeenAt >= RETAIN_MILLIS) {
             clear();

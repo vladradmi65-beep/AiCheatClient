@@ -30,7 +30,7 @@ public final class HudLayout {
         BOUNDS.put("worldtimehud", new Size(160, 20));
         BOUNDS.put("pinghud", new Size(130, 20));
         BOUNDS.put("fps", new Size(90, 20));
-        BOUNDS.put("targethud", new Size(190, 48));
+        BOUNDS.put("targethud", new Size(190, 52));
         BOUNDS.put("cps", new Size(100, 20));
         BOUNDS.put("keystrokes", new Size(66, 66));
         BOUNDS.put("speedometer", new Size(170, 20));

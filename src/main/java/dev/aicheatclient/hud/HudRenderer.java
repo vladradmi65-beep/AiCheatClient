@@ -26,6 +26,8 @@ public final class HudRenderer {
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
     private static int currentFps;
+    private static java.util.UUID targetHudEntity;
+    private static float targetHudDamageTrail = 1.0F;
 
     private HudRenderer() { }
 
@@ -174,22 +176,48 @@ public final class HudRenderer {
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
         int width = 180;
-        Render2D.glassPanel(matrices, x, y, width, 42, accent("targethud"));
-        Render2D.rect(matrices, x, y, 2, 42, withAlpha(accent("targethud"), alpha));
-        String name = target.getDisplayName().getString();
-        if (name.length() > 22) name = name.substring(0, 22);
+        int height = 46;
+        Render2D.glassPanel(matrices, x, y, width, height, accent("targethud"));
+        Render2D.rect(matrices, x, y, 2, height, withAlpha(accent("targethud"), alpha));
+        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 154);
         Render2D.text(matrices, name, x + 9, y + 6, withAlpha(TEXT, alpha));
+
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
-        Render2D.rect(matrices, x + 9, y + 22, 160, 5, withAlpha(0xFF354154, alpha));
-        int healthColor = health / maxHealth > 0.55F ? 0xFF6BD49A
-                : health / maxHealth > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
-        Render2D.rect(matrices, x + 9, y + 22,
-                Math.round(160.0F * health / maxHealth), 5, withAlpha(healthColor, alpha));
+        float healthRatio = health / maxHealth;
+        if (!target.getUuid().equals(targetHudEntity)) {
+            targetHudEntity = target.getUuid();
+            targetHudDamageTrail = healthRatio;
+        }
+        targetHudDamageTrail = Math.max(healthRatio, targetHudDamageTrail - 0.0125F);
+        int barX = x + 9;
+        int barY = y + 22;
+        int barWidth = 160;
+        Render2D.roundRect(matrices, barX, barY, barWidth, 5, 2, withAlpha(0xFF354154, alpha));
+        int trailWidth = Math.round(barWidth * targetHudDamageTrail);
+        int healthWidth = Math.round(barWidth * healthRatio);
+        if (trailWidth > healthWidth) {
+            Render2D.roundRect(matrices, barX + healthWidth, barY, trailWidth - healthWidth, 5, 2,
+                    withAlpha(0xFFFF9B70, alpha));
+        }
+        int healthColor = healthRatio > 0.55F ? 0xFF6BD49A
+                : healthRatio > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
+        if (healthWidth > 0) {
+            Render2D.roundRect(matrices, barX, barY, healthWidth, 5, 2, withAlpha(healthColor, alpha));
+        }
+        float absorption = Math.max(0.0F, target.getAbsorptionAmount());
+        int absorptionWidth = Math.min(barWidth - healthWidth,
+                Math.round(barWidth * absorption / maxHealth));
+        if (absorptionWidth > 0) {
+            Render2D.roundRect(matrices, barX + healthWidth, barY, absorptionWidth, 5, 2,
+                    withAlpha(0xFFFFD36B, alpha));
+        }
         double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
                 .squaredDistanceTo(target.getLerpedPos(tickDelta)));
-        String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 9, y + 30, withAlpha(0xFFB8C6D8, alpha));
+        String status = absorption > 0.0F
+                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  |  %.1fm", health, absorption, distance)
+                : String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
+        Render2D.text(matrices, status, x + 9, y + 32, withAlpha(0xFFB8C6D8, alpha));
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
