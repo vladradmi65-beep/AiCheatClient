@@ -8,6 +8,7 @@ import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -16,13 +17,21 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.arg
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class HudCommands {
+    private static volatile boolean openEditorNextTick;
+
     private HudCommands() { }
 
     public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (openEditorNextTick) {
+                openEditorNextTick = false;
+                client.setScreen(new HudEditorScreen());
+            }
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             LiteralArgumentBuilder<FabricClientCommandSource> hud = literal("aichud");
             hud.then(literal("edit").executes(context -> {
-                MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+                openEditorNextTick = true;
                 return 1;
             }));
             hud.then(literal("list").executes(context -> {

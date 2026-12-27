@@ -3,16 +3,19 @@ import dev.aicheatclient.module.Module;import dev.aicheatclient.module.ModuleMan
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;import net.minecraft.client.render.RenderLayer;import net.minecraft.client.render.VertexConsumer;import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.entity.Entity;import net.minecraft.util.hit.EntityHitResult;import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 public final class TargetESP{
  private TargetESP(){}public static void register(){WorldRenderEvents.AFTER_ENTITIES.register(TargetESP::render);}
  private static void render(WorldRenderContext context){
  Module module=ModuleManager.get("targetesp");if(module==null||!module.isImplemented()||!module.isEnabled())return;
  MinecraftClient client=MinecraftClient.getInstance();if(client.player==null||client.world==null||!(client.crosshairTarget instanceof EntityHitResult hit))return;
- Entity target=hit.getEntity();if(target==null||target==client.player||target.isRemoved()||!target.isAlive())return;
+ Entity target=hit.getEntity();if(target==null||target==client.player||target.isRemoved()||!target.isAlive()||target.isInvisible())return;
  VertexConsumerProvider consumers=context.consumers();if(consumers==null)return;
  int color=Palette.forModule(module);String style=module.getMode("style","Pulse");double time=System.currentTimeMillis()*.001D*module.getNumber("speed",1.0D);
  float pulse=.68F+.25F*(float)Math.sin(time*3.1D);double camX=context.camera().getPos().x,camY=context.camera().getPos().y,camZ=context.camera().getPos().z;
- Box box=target.getBoundingBox().expand(.035D).offset(-camX,-camY,-camZ);double cx=(box.minX+box.maxX)*.5D,cz=(box.minZ+box.maxZ)*.5D;
+ Vec3d interpolatedTarget = target.getLerpedPos(context.tickDelta());
+ Box box=target.getBoundingBox().offset(interpolatedTarget.subtract(target.getPos())).expand(.035D)
+         .offset(-camX,-camY,-camZ);double cx=(box.minX+box.maxX)*.5D,cz=(box.minZ+box.maxZ)*.5D;
  double radius=Math.max(box.maxX-box.minX,box.maxZ-box.minZ)*.5D+.16D,midY=(box.minY+box.maxY)*.5D;VertexConsumer lines=consumers.getBuffer(RenderLayer.getLines());
  context.matrixStack().push();try{
  if("Ring".equals(style)){

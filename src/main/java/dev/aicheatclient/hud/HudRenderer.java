@@ -70,7 +70,7 @@ public final class HudRenderer {
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
         if (enabled("speedometer")) drawSpeedometer(matrices, client);
-        if (enabled("targethud")) drawTargetHud(matrices, client);
+        if (enabled("targethud")) drawTargetHud(matrices, client, tickDelta);
         if (enabled("armorhud")) drawArmorHud(matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
@@ -161,7 +161,7 @@ public final class HudRenderer {
         Render2D.centeredText(matrices, label, x + width / 2, y + 7, foreground);
     }
 
-    private static void drawTargetHud(MatrixStack matrices, MinecraftClient client) {
+    private static void drawTargetHud(MatrixStack matrices, MinecraftClient client, float tickDelta) {
         LivingEntity target = (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hitResult
                 && hitResult.getEntity() instanceof LivingEntity living && living.isAlive()) ? living : null;
         if (target == null || client.player == null) return;
@@ -178,7 +178,8 @@ public final class HudRenderer {
         Render2D.rect(matrices, x + 9, y + 22, 160, 5, 0xFF354154);
         Render2D.rect(matrices, x + 9, y + 22,
                 Math.round(160.0F * health / maxHealth), 5, 0xFF6BD49A);
-        double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
+        double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
+                .squaredDistanceTo(target.getLerpedPos(tickDelta)));
         String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
         Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
     }
