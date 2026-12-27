@@ -1,12 +1,17 @@
 package dev.aicheatclient.module;
 
 public enum Category {
-    RENDER("Визуалы"),
-    INTERFACE("Интерфейс"),
-    PLAYER("Игрок");
+    PLAYER("Player"),
+    RENDER("Render"),
+    INTERFACE("Interface");
 
-    private final String title;
+    private final String name;
 
-    Category(String title) { this.title = title; }
-    public String getTitle() { return title; }
+    Category(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
 }
