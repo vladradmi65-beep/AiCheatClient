@@ -14,6 +14,7 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
+         register("Killaura", "Автоматическая аттака", "Убивает всех.", Category.Player, true,false);
         register("watermark", "Логотип", "Стеклянный логотип с текущими FPS и задержкой.", Category.RENDER, true, true);
         register("coordinates", "Координаты", "Координаты игрока и сторона света.", Category.RENDER, true, false);
         register("directionhud", "Компас", "Показывает направление по компасу.", Category.RENDER, true, false);
