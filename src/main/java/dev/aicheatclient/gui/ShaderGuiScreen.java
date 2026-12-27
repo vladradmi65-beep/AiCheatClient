@@ -54,6 +54,7 @@ public final class ShaderGuiScreen extends Screen {
     private int settingScroll;
     private int maxModuleScroll;
     private int maxSettingScroll;
+    private String searchQuery = "";
 
     public ShaderGuiScreen() {
         super(Text.literal("AiCheatClient"));
@@ -95,6 +96,10 @@ public final class ShaderGuiScreen extends Screen {
         Render2D.rect(matrices, 0, 0, width, height, ((int) (0x90 * ease) << 24) | 0x05070D);
 
         matrices.push();
+        matrices.translate(width / 2.0, height / 2.0, 0.0);
+        float scale = 0.90F + 0.10F * ease;
+        matrices.scale(scale, scale, 1.0F);
+        matrices.translate(-width / 2.0, -height / 2.0, 0.0);
         matrices.translate(0.0, (1.0F - ease) * 10.0F, 0.0);
         Render2D.roundRect(matrices, px + 2, py + 4, pw, ph, 9, 0x55000000);
         Render2D.roundRect(matrices, px, py, pw, ph, 9, 0xF50E111C);
@@ -140,17 +145,29 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     private void drawModules(MatrixStack m, int x, int y, int w, int h, int mouseX, int mouseY) {
-        List<Module> modules = ModuleManager.getByCategory(category);
-        Render2D.text(m, category.getTitle(), x + 10, y + 13, TEXT);
+        List<Module> modules = new ArrayList<>();
+        String query = searchQuery.trim().toLowerCase(java.util.Locale.ROOT);
+        for (Module candidate : ModuleManager.getByCategory(category)) {
+            if (query.isEmpty() || candidate.getName().toLowerCase(java.util.Locale.ROOT).contains(query)
+                    || candidate.getId().toLowerCase(java.util.Locale.ROOT).contains(query)
+                    || candidate.getDescription().toLowerCase(java.util.Locale.ROOT).contains(query)) {
+                modules.add(candidate);
+            }
+        }
+        Render2D.text(m, category.getTitle(), x + 10, y + 10, TEXT);
+        Render2D.roundRect(m, x + 8, y + 25, w - 16, 18, 5, 0xFF10131D);
+        Render2D.roundOutline(m, x + 8, y + 25, w - 16, 18, 5, 0x334B5877);
+        Render2D.text(m, (searchQuery.isEmpty() ? "Поиск модулей..." : searchQuery), x + 14, y + 30,
+                searchQuery.isEmpty() ? MUTED : TEXT);
 
         int rowHeight = 25;
-        int visible = Math.max(1, (h - 40) / rowHeight);
+        int visible = Math.max(1, (h - 57) / rowHeight);
         maxModuleScroll = Math.max(0, modules.size() - visible);
         moduleScroll = Math.max(0, Math.min(moduleScroll, maxModuleScroll));
 
         for (int i = moduleScroll; i < Math.min(modules.size(), moduleScroll + visible); i++) {
             Module module = modules.get(i);
-            int rowY = y + 32 + (i - moduleScroll) * rowHeight;
+            int rowY = y + 49 + (i - moduleScroll) * rowHeight;
             int rowX = x + 8;
             int rowW = w - 16;
             boolean hover = inside(mouseX, mouseY, rowX, rowY, rowW, rowHeight - 3);
@@ -173,7 +190,7 @@ public final class ShaderGuiScreen extends Screen {
                 else if (button == 2) bindTarget = module;
             }));
         }
-        drawScrollbar(m, x + w - 5, y + 32, visible * rowHeight - 3,
+        drawScrollbar(m, x + w - 5, y + 49, visible * rowHeight - 3,
                 moduleScroll, maxModuleScroll, visible, modules.size());
     }
 
@@ -405,11 +422,26 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (bindTarget == null && !Character.isISOControl(chr)) {
+            searchQuery += chr;
+            moduleScroll = 0;
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (bindTarget != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) bindTarget = null;
             else if (keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) finishBind(-1);
             else finishBind(keyCode);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
+            searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
+            moduleScroll = 0;
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
