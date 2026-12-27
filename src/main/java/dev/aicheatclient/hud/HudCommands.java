@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.aicheatclient.gui.HudEditorScreen;
 import dev.aicheatclient.input.ModuleRuntime;
+import dev.aicheatclient.input.ConfigProfiles;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -93,6 +94,37 @@ public final class HudCommands {
                         return 1;
                     })));
             dispatcher.register(hud);
+
+            LiteralArgumentBuilder<FabricClientCommandSource> config = literal("aicconfig");
+            config.then(literal("save").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean saved = ConfigProfiles.save(name);
+                context.getSource().sendFeedback(Text.literal(saved
+                        ? "Saved profile: " + name : "Invalid name or could not save profile. Use 1-24 letters, numbers, _ or -."));
+                return saved ? 1 : 0;
+            })));
+            config.then(literal("load").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean loaded = ConfigProfiles.load(name);
+                context.getSource().sendFeedback(Text.literal(loaded
+                        ? "Loaded profile: " + name : "Profile not found or could not be loaded."));
+                return loaded ? 1 : 0;
+            })));
+            config.then(literal("delete").then(argument("name", StringArgumentType.word()).executes(context -> {
+                String name = StringArgumentType.getString(context, "name");
+                boolean deleted = ConfigProfiles.delete(name);
+                context.getSource().sendFeedback(Text.literal(deleted
+                        ? "Deleted profile: " + name : "Profile not found or could not be deleted."));
+                return deleted ? 1 : 0;
+            })));
+            config.then(literal("list").executes(context -> {
+                java.util.List<String> profiles = ConfigProfiles.list();
+                context.getSource().sendFeedback(Text.literal(profiles.isEmpty()
+                        ? "No saved profiles." : "Profiles: " + String.join(", ", profiles)));
+                return 1;
+            }));
+            dispatcher.register(config);
+
         });
     }
 }
