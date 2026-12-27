@@ -1,13 +1,21 @@
 package dev.aicheatclient.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.Matrix4f;
 
 import java.util.Random;
 
 /**
- * Lightweight decorative snow for client screens.
- * The effect is local-only and does not modify the world.
+ * Performance refactor: fixed-capacity particles, nanosecond delta-time,
+ * adaptive density and one POSITION_COLOR quad batch replace per-flake fill calls.
  */
 public final class SnowEngine {
     private static final int CAPACITY = 150;
@@ -16,20 +24,16 @@ public final class SnowEngine {
     private static int count = CAPACITY;
     private static float speed = 1.0F;
     private static float wind = 0.35F;
-    private static long lastFrame = -1L;
+    private static long lastFrameNanos = -1L;
 
     static {
         for (int i = 0; i < CAPACITY; i++) {
             FLAKES[i] = new Flake();
-            FLAKES[i].x = RANDOM.nextFloat();
-            FLAKES[i].y = RANDOM.nextFloat();
-            FLAKES[i].z = 0.15F + RANDOM.nextFloat() * 0.85F;
-            FLAKES[i].phase = RANDOM.nextFloat() * (float) (Math.PI * 2.0);
-            FLAKES[i].rotation = RANDOM.nextFloat() * 360.0F;
+            reset(FLAKES[i], true);
         }
     }
 
-    private SnowEngine() { }
+    private SnowEngine() {}
 
     public static void configure(int amount, float fallSpeed, float windStrength) {
         count = Math.max(0, Math.min(CAPACITY, amount));
@@ -38,50 +42,65 @@ public final class SnowEngine {
     }
 
     public static void render(MatrixStack matrices, int width, int height, float tickDelta) {
-        if (width <= 0 || height <= 0 || count == 0) return;
-        long now = System.currentTimeMillis();
-        float frame = lastFrame < 0L ? 1.0F : Math.min(2.5F, (now - lastFrame) / 16.6667F);
-        lastFrame = now;
-        float dt = Math.max(0.25F, frame) * (0.75F + tickDelta * 0.25F);
+        if (width <= 0 || height <= 0 || count <= 0) return;
+        long now = System.nanoTime();
+        float dt = lastFrameNanos < 0L ? 1.0F / 60.0F
+                : Math.min(0.05F, Math.max(0.0F, (now - lastFrameNanos) / 1_000_000_000.0F));
+        lastFrameNanos = now;
 
-        for (int i = 0; i < count; i++) {
+        int renderCount = count;
+        int fps = MinecraftClient.getInstance().getCurrentFps();
+        if (fps > 0 && fps < 60) renderCount = Math.max(1, count / 2);
+
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableDepthTest();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+
+        for (int i = 0; i < renderCount; i++) {
             Flake flake = FLAKES[i];
             float depth = 0.35F + flake.z * 0.65F;
-            float size = 1.0F + flake.z * 2.4F;
-            flake.phase += 0.025F * dt;
-            flake.rotation += (0.8F + flake.z * 1.6F) * dt;
-            flake.x += (wind * 0.00045F * depth
-                    + (float) Math.sin(flake.phase) * 0.00022F) * dt;
-            flake.y += (0.0011F + speed * 0.0010F * depth) * dt;
+            float size = 0.65F + flake.z * 2.1F;
+            flake.phase += dt * (1.3F + flake.z * 1.4F);
+            flake.x += (wind * 0.20F * depth + (float) Math.sin(flake.phase) * 0.055F) * dt;
+            flake.y += (0.55F + speed * 0.65F * depth) * dt;
+            if (flake.y > 1.04F || flake.x < -0.08F || flake.x > 1.08F) reset(flake, false);
 
-            if (flake.y > 1.02F || flake.x < -0.04F || flake.x > 1.04F) {
-                flake.x = RANDOM.nextFloat();
-                flake.y = -0.02F - RANDOM.nextFloat() * 0.08F;
-                flake.z = 0.15F + RANDOM.nextFloat() * 0.85F;
-            }
-
-            int x = Math.round(flake.x * width
-                    + (float) Math.sin(flake.phase) * (1.0F + flake.z * 2.0F));
-            int y = Math.round(flake.y * height);
-            int alpha = Math.max(55, Math.min(210, Math.round(75.0F + flake.z * 135.0F)));
-            int color = (alpha << 24) | 0x00EAF4FF;
-            int arm = Math.max(1, Math.round(size));
-            matrices.push();
-            matrices.translate(x, y, 0.0);
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(flake.rotation));
-            net.minecraft.client.gui.DrawableHelper.fill(matrices,
-                    -arm, 0, arm + 1, 1, color);
-            net.minecraft.client.gui.DrawableHelper.fill(matrices,
-                    0, -arm, 1, arm + 1, color);
-            matrices.pop();
+            float sway = (float) Math.sin(flake.phase + flake.phaseOffset) * (1.0F + flake.z * 2.0F);
+            float x = flake.x * width + sway;
+            float y = flake.y * height;
+            float arm = size;
+            float alpha = Math.max(35, Math.min(210, Math.round(45.0F + flake.z * 165.0F))) / 255.0F;
+            vertex(buffer, matrix, x - arm, y - arm, alpha);
+            vertex(buffer, matrix, x - arm, y + arm, alpha);
+            vertex(buffer, matrix, x + arm, y + arm, alpha);
+            vertex(buffer, matrix, x + arm, y - arm, alpha);
         }
+
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
+    }
+
+    private static void vertex(BufferBuilder buffer, Matrix4f matrix, float x, float y, float alpha) {
+        buffer.vertex(matrix, x, y, 0.0F).color(0.92F, 0.96F, 1.0F, alpha).next();
+    }
+
+    private static void reset(Flake flake, boolean initial) {
+        flake.x = RANDOM.nextFloat();
+        flake.y = initial ? RANDOM.nextFloat() : -0.02F - RANDOM.nextFloat() * 0.08F;
+        flake.z = 0.15F + RANDOM.nextFloat() * 0.85F;
+        flake.phase = RANDOM.nextFloat() * 6.2831855F;
+        flake.phaseOffset = RANDOM.nextFloat() * 6.2831855F;
     }
 
     private static final class Flake {
-        float x;
-        float y;
-        float z;
-        float phase;
-        float rotation;
+        float x, y, z, phase, phaseOffset;
     }
 }
