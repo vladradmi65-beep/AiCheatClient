@@ -94,6 +94,19 @@ public final class ModuleManager {
 
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
+
+        register("killaura", "KillAura", "Модуль KillAura. Настройки отображаются в ClickGUI.", Category.PLAYER, true, false)
+                .addSetting(ModuleSetting.slider("attackrange", "Радиус атаки", "Дистанция атаки.", 3.1, 3.0, 6.0, 0.1))
+                .addSetting(ModuleSetting.slider("aimrange", "Радиус наведения", "Дистанция поиска цели.", 4.5, 3.0, 7.0, 0.1))
+                .addSetting(ModuleSetting.slider("rotspeed", "Скорость поворота", "Скорость доводки прицела.", 0.5, 0.1, 1.0, 0.1))
+                .addSetting(ModuleSetting.slider("fov", "Угол обзора", "Угол обзора модуля.", 180, 30, 180, 5))
+                .addSetting(ModuleSetting.mode("priority", "Приоритет", "Приоритет выбора цели.", "Distance", "Distance", "Health"))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать настройку игроков.", true))
+                .addSetting(ModuleSetting.toggle("mobs", "Мобы", "Показывать настройку мобов.", false))
+                .addSetting(ModuleSetting.toggle("animals", "Животные", "Показывать настройку животных.", false))
+                .addSetting(ModuleSetting.toggle("invis", "Невидимки", "Показывать настройку невидимых сущностей.", false))
+                .addSetting(ModuleSetting.toggle("walls", "Сквозь стены", "Настройка проверки видимости.", false))
+                .addSetting(ModuleSetting.toggle("cooldown", "Кулдаун 1.9", "Настройка задержки удара.", true));
     }
 
     private static Module register(String id, String name, String description, Category category,
