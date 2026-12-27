@@ -71,7 +71,7 @@ public final class HudEditorScreen extends Screen {
         int panelY = height - 54;
         Render2D.glassPanel(matrices, 12, panelY, width - 24, 42, ACCENT);
         Render2D.text(matrices, "РЕДАКТОР HUD", 24, panelY + 7, ACCENT);
-        Render2D.text(matrices, "ЗАЖМИ ЛКМ И ПЕРЕТАЩИ     |     R  •  СБРОСИТЬ     |     ESC  •  ВЫЙТИ",
+        Render2D.text(matrices, "ЛКМ: ПЕРЕТАЩИТЬ  •  СТРЕЛКИ: СДВИГ  •  SHIFT: 10 PX  •  R: СБРОС",
                 24, panelY + 23, 0xFFE0EAF5);
         Render2D.text(matrices, "Перетаскивай панели мышью. Позиции сохраняются автоматически.",
                 24, 14, 0xFFE0EAF5);
@@ -148,6 +148,23 @@ public final class HudEditorScreen extends Screen {
             selected = null;
             dragging = null;
             return true;
+        }
+        if (selected != null) {
+            Widget widget = find(selected);
+            if (widget != null) {
+                int step = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? 10 : 1;
+                int dx = keyCode == GLFW.GLFW_KEY_LEFT ? -step
+                        : keyCode == GLFW.GLFW_KEY_RIGHT ? step : 0;
+                int dy = keyCode == GLFW.GLFW_KEY_UP ? -step
+                        : keyCode == GLFW.GLFW_KEY_DOWN ? step : 0;
+                if (dx != 0 || dy != 0) {
+                    int x = clamp(HudLayout.getX(selected) + dx, 0, Math.max(0, width - widget.width));
+                    int y = clamp(HudLayout.getY(selected) + dy, 0, Math.max(0, height - widget.height));
+                    HudLayout.movePreview(selected, x, y);
+                    HudLayout.save();
+                    return true;
+                }
+            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
