@@ -9,7 +9,8 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * Lightweight smooth aim controller. It reuses EntityCache's tick snapshot,
+ * Lightweight smooth aim controller with configurable player, mob and animal filters.
+ * It reuses EntityCache's tick snapshot,
  * performs no per-tick collection sorting, and yields to KillAura when enabled.
  */
 public final class AimAssistController {
