@@ -121,10 +121,10 @@ public final class NameTagsModule {
                                       boolean showHealth, boolean showPing, boolean showDistance,
                                       boolean showItem, boolean showArmor, boolean simple) {
         double distance = Math.sqrt(playerPos.squaredDistanceTo(client.player.getLerpedPos(tickDelta)));
-        float distanceScale = (float) Math.max(0.72D, Math.min(1.0D, 12.0D / Math.max(12.0D, distance)));
+        float distanceScale = (float) Math.max(0.72D, Math.min(1.0D, 32.0D / Math.max(32.0D, distance)));
         float scale = 0.025F * scaleSetting * distanceScale;
 
-        String name = player.getGameProfile().getName();
+        String name = player.getDisplayName().getString();
         int nameColor = teamColor(player);
         float health = Math.max(0.0F, player.getHealth());
         float maxHealth = Math.max(1.0F, player.getMaxHealth());
@@ -155,7 +155,7 @@ public final class NameTagsModule {
         if (!detail.isEmpty()) textWidth = Math.max(textWidth, client.textRenderer.getWidth(detail));
         int panelWidth = Math.max(54, textWidth + 12);
         int top = showItem && !player.getMainHandStack().isEmpty() ? -43 : -31;
-        int panelHeight = simple ? 20 : 36;
+        int panelHeight = simple ? 20 : 40;
 
         matrices.push();
         try {
