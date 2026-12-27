@@ -23,7 +23,7 @@ public final class HudLayout {
 
     static {
         BOUNDS.put("ambiencehud", new Size(220, 24));
-        BOUNDS.put("watermark", new Size(250, 20));
+        BOUNDS.put("watermark", new Size(218, 30));
         BOUNDS.put("coordinates", new Size(220, 20));
         BOUNDS.put("directionhud", new Size(110, 20));
         BOUNDS.put("biomehud", new Size(190, 20));

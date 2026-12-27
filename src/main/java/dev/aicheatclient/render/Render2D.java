@@ -8,6 +8,7 @@ import net.minecraft.util.Identifier;
 /** Shared crisp 2D primitives used by every HUD element. */
 public final class Render2D {
     private static final Identifier TARGET_AVATAR = new Identifier("aicheatclient", "textures/gui/target-avatar.png");
+    private static final Identifier CLIENT_MARK = new Identifier("aicheatclient", "textures/gui/client-mark.png");
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
@@ -104,7 +105,7 @@ public final class Render2D {
                 (a << 24) | (accent & 0x00FFFFFF));
     }
 
-    public static void text(MatrixStack matrices, String value, int x, int y, int color) {
+    public static void mark(MatrixStack matrices, int x, int y, int size) {\n        MinecraftClient.getInstance().getTextureManager().bindTexture(CLIENT_MARK);\n        DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, size, size, 64, 64);\n    }\n\n    public static void text(MatrixStack matrices, String value, int x, int y, int color) {
         MinecraftClient.getInstance().textRenderer.drawWithShadow(matrices, value, (float) x, (float) y, color);
     }
 

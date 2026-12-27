@@ -373,6 +373,18 @@ public final class HudRenderer {
                 10, accent("wintertheme"));
     }
 
+    private static void drawWatermark(MatrixStack matrices, MinecraftClient client, int fps, int ping) {
+        int x = HudLayout.getX("watermark");
+        int y = HudLayout.getY("watermark");
+        int width = 218, height = 30;
+        int color = accent("watermark");
+        Render2D.glassPanel(matrices, x, y, width, height, color);
+        Render2D.mark(matrices, x + 5, y + 3, 24);
+        Render2D.text(matrices, "AiCheatClient", x + 35, y + 4, TEXT);
+        String stats = fps + " FPS   •   " + (ping < 0 ? "--" : ping + " ms");
+        Render2D.text(matrices, stats, x + 35, y + 16, 0xFFB8C6D8);
+    }
+
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {
         int x = HudLayout.getX(id);
         int y = HudLayout.getY(id);
