@@ -22,6 +22,8 @@ public final class HudCommands {
 
     private HudCommands() { }
 
+    public static void openEditor() { openEditorNextTick = true; }
+
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (openEditorNextTick) {
@@ -39,7 +41,7 @@ public final class HudCommands {
                 context.getSource().sendFeedback(Text.literal(
                         "Visual HUDs: watermark, coordinates, directionhud, biomehud, worldtimehud, pinghud, fps, targethud, cps, keystrokes, speedometer, armorhud, potionhud, totemcounter, cooldownhud."));
                 context.getSource().sendFeedback(Text.literal(
-                        "Use /aichud edit to drag HUDs; /aichud reset all restores positions."));
+                        "Use .aichud edit to drag HUDs; .aichud reset all restores positions."));
                 return 1;
             }));
             hud.then(literal("move")

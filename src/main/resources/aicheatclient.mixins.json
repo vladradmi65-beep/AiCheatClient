@@ -6,7 +6,8 @@
   "client": [
     "TitleScreenMixin",
     "ScreenAccessor",
-    "InGameHudMixin"
+    "InGameHudMixin",
+    "ChatScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
