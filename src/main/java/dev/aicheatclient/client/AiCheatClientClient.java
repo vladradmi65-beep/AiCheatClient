@@ -14,6 +14,7 @@ import dev.aicheatclient.render.TargetTracker;
 import dev.aicheatclient.render.PlayerCosmetics;
 import dev.aicheatclient.render.NameTagsModule;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class AiCheatClientClient implements ClientModInitializer {
     @Override
@@ -23,6 +24,7 @@ public final class AiCheatClientClient implements ClientModInitializer {
         ModuleSettingsConfig.load();
         ModuleStateConfig.load();
         HudLayout.load();
+        ClientTickEvents.END_CLIENT_TICK.register(ModuleManager::tick);
         HudRenderer.register();
         SnowAmbience.register();
         TargetTracker.register();
