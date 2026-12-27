@@ -38,7 +38,7 @@ public final class HudRenderer {
     private static long displayCacheAt, targetTextCacheAt;
     private static int cachedPing = -1;
     private static String cachedFpsText = "FPS  --", cachedFpsValue = "--", cachedPingText = "--";
-    private static String cachedCoordinates = "XYZ  --", targetHudName = "", targetHudStatus = "";
+    private static String cachedCoordinates = "XYZ  --", cachedPingHud = "ПИНГ  --", targetHudName = "", targetHudStatus = "";
 
     private HudRenderer() { }
 
@@ -112,7 +112,7 @@ public final class HudRenderer {
     }
 
     private static void drawPingHud(MatrixStack matrices, MinecraftClient client) {
-        drawCard(matrices, "pinghud", "ПИНГ  " + cachedPingText, client);
+        drawCard(matrices, "pinghud", cachedPingHud, client);
     }
 
     private static void drawDirectionHud(MatrixStack matrices, MinecraftClient client) {
@@ -204,7 +204,7 @@ public final class HudRenderer {
         int trailWidth = Math.round(barWidth * targetHudDamageTrail);
         int healthWidth = Math.round(barWidth * healthRatio);
         if (trailWidth > healthWidth) Render2D.roundRect(matrices, barX + healthWidth, barY,
-                trailWidth - healthWidth, 6, 3, withAlpha(0xFFFF9B70, alpha));
+                trailWidth - healthWidth, 6, 3, withAlpha(0xFFF4F7FF, alpha));
         int healthColor = healthRatio > 0.55F ? 0xFF6BD49A
                 : healthRatio > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
         if (healthWidth > 0) Render2D.roundRect(matrices, barX, barY, healthWidth, 6, 3,
@@ -393,6 +393,7 @@ public final class HudRenderer {
         cachedFpsText = "FPS  " + cachedFpsValue;
         cachedPing = getPing(client);
         cachedPingText = cachedPing < 0 ? "--" : cachedPing + " ms";
+        cachedPingHud = "ПИНГ  " + cachedPingText;
         BlockPos pos = client.player.getBlockPos();
         String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
         cachedCoordinates = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction;
