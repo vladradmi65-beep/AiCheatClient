@@ -28,7 +28,7 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, false);
         register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект вокруг существа под прицелом.", Category.RENDER, true, false)
-                .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
+                .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits", "Corners"))
                 .addSetting(ModuleSetting.toggle("softglow", "Мягкое свечение", "Добавляет мягкий световой контур.", true))
                 .addSetting(ModuleSetting.slider("speed", "Скорость анимации", "Скорость движения частиц и орбит.", 1.0, 0.4, 2.0, 0.2));
         register("cps", "CPS", "Показывает количество нажатий ЛКМ в секунду.", Category.RENDER, true, false);

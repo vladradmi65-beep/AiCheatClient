@@ -5,6 +5,7 @@ import dev.aicheatclient.input.ModuleRuntime;
 import dev.aicheatclient.module.Module;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.Render2D;
+import dev.aicheatclient.render.TargetTracker;
 import dev.aicheatclient.render.Palette;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -89,6 +90,11 @@ public final class HudRenderer {
         return legacy != null && legacy.isEnabled();
     }
 
+    private static int withAlpha(int color, float alpha) {
+        int a = Math.max(0, Math.min(255, Math.round(((color >>> 24) & 0xFF) * alpha)));
+        return (color & 0x00FFFFFF) | (a << 24);
+    }
+
     private static int getPing(MinecraftClient client) {
         if (client.player == null || client.getNetworkHandler() == null) return -1;
         var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
@@ -162,26 +168,28 @@ public final class HudRenderer {
     }
 
     private static void drawTargetHud(MatrixStack matrices, MinecraftClient client, float tickDelta) {
-        LivingEntity target = (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hitResult
-                && hitResult.getEntity() instanceof LivingEntity living && living.isAlive()) ? living : null;
+        LivingEntity target = TargetTracker.getTarget();
         if (target == null || client.player == null) return;
+        float alpha = TargetTracker.getAlpha();
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
         int width = 180;
         Render2D.glassPanel(matrices, x, y, width, 42, accent("targethud"));
-        Render2D.rect(matrices, x, y, 2, 42, accent("targethud"));
+        Render2D.rect(matrices, x, y, 2, 42, withAlpha(accent("targethud"), alpha));
         String name = target.getDisplayName().getString();
         if (name.length() > 22) name = name.substring(0, 22);
-        Render2D.text(matrices, name, x + 9, y + 6, TEXT);
+        Render2D.text(matrices, name, x + 9, y + 6, withAlpha(TEXT, alpha));
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
-        Render2D.rect(matrices, x + 9, y + 22, 160, 5, 0xFF354154);
+        Render2D.rect(matrices, x + 9, y + 22, 160, 5, withAlpha(0xFF354154, alpha));
+        int healthColor = health / maxHealth > 0.55F ? 0xFF6BD49A
+                : health / maxHealth > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
         Render2D.rect(matrices, x + 9, y + 22,
-                Math.round(160.0F * health / maxHealth), 5, 0xFF6BD49A);
+                Math.round(160.0F * health / maxHealth), 5, withAlpha(healthColor, alpha));
         double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
                 .squaredDistanceTo(target.getLerpedPos(tickDelta)));
         String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
+        Render2D.text(matrices, status, x + 9, y + 30, withAlpha(0xFFB8C6D8, alpha));
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
