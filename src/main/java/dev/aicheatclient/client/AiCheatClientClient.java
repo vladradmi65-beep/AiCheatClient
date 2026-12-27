@@ -11,6 +11,7 @@ import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.SnowAmbience;
 import dev.aicheatclient.render.TargetESP;
 import dev.aicheatclient.render.TargetTracker;
+import dev.aicheatclient.render.PlayerCosmetics;
 import net.fabricmc.api.ClientModInitializer;
 
 public final class AiCheatClientClient implements ClientModInitializer {
@@ -25,6 +26,7 @@ public final class AiCheatClientClient implements ClientModInitializer {
         SnowAmbience.register();
         TargetTracker.register();
         TargetESP.register();
+        PlayerCosmetics.register();
         HudCommands.register();
         ClientKeybinds.register();
     }

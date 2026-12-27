@@ -77,6 +77,14 @@ public final class ModuleManager {
         register("fullbright", "Яркость", "Временно повышает яркость изображения и возвращает исходное значение.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("gamma", "Уровень яркости", "Уровень локальной яркости.", 16, 1, 16, 1));
 
+        register("jumpcircles", "Круги прыжка", "Косметическое кольцо в месте отрыва игрока от земли.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("radius", "Радиус", "Максимальный радиус кольца.", 1.2, 0.5, 2.5, 0.1))
+                .addSetting(ModuleSetting.slider("lifetime", "Длительность", "Длительность анимации в секундах.", 0.8, 0.3, 1.5, 0.1));
+        register("playertrails", "Следы движения", "Декоративный след за перемещением собственного персонажа.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("length", "Длина", "Количество точек в следе.", 18, 6, 36, 2));
+        register("hitparticles", "Частицы урона", "Небольшой эффект рядом с игроком при получении им урона.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("amount", "Количество", "Количество декоративных частиц.", 8, 4, 16, 2));
+
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
     }
