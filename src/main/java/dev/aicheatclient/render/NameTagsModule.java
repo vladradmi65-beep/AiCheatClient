@@ -95,7 +95,7 @@ public final class NameTagsModule {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         try {
-            for (PlayerEntity player : context.world().getPlayers()) {
+            for (PlayerEntity player : client.world.getPlayers()) {
                 if (player.isRemoved() || !player.isAlive()) continue;
                 if (player == client.player && (!showSelf || client.options.getPerspective().isFirstPerson())) continue;
                 if (player.isInvisible() && !showInvisible) continue;
