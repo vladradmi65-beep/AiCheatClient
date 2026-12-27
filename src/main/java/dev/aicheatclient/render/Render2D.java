@@ -2,6 +2,13 @@ package dev.aicheatclient.render;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
@@ -9,6 +16,8 @@ import net.minecraft.util.Identifier;
 public final class Render2D {
     private static final Identifier TARGET_AVATAR = new Identifier("aicheatclient", "textures/gui/target-avatar.png");
     private static final Identifier CLIENT_MARK = new Identifier("aicheatclient", "textures/gui/client-mark.png");
+    private static Identifier customAvatar;
+    private static boolean avatarChecked;
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
