@@ -54,7 +54,8 @@ public final class ModuleManager {
                 "Единый центр управления HUD: включение элементов и настройка их расположения.",
                 Category.INTERFACE, true, true);
         interfaceModule
-                .addSetting(ModuleSetting.mode("theme", "Общая тема", "Единая палитра для всех HUD и визуальных элементов.", "Per-module", "Per-module", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"))\n                .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
+                .addSetting(ModuleSetting.mode("theme", "Общая тема", "Единая палитра для всех HUD и визуальных элементов.", "Per-module", "Per-module", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"))
+                .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
                 .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
                 .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
                 .addSetting(ModuleSetting.toggle("directionhud", "Компас", "Текущее направление движения.", false))
