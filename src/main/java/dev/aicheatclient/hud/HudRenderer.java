@@ -35,6 +35,7 @@ public final class HudRenderer {
     private static int currentFps;
     private static java.util.UUID targetHudEntity;
     private static float targetHudDamageTrail = 1.0F;
+    private static long targetHudBarTime = System.nanoTime();
     private static long displayCacheAt, targetTextCacheAt;
     private static int cachedPing = -1;
     private static String cachedFpsText = "FPS  --", cachedFpsValue = "--", cachedPingText = "--";
@@ -198,7 +199,12 @@ public final class HudRenderer {
             targetHudEntity = target.getUuid();
             targetHudDamageTrail = healthRatio;
         }
-        targetHudDamageTrail = Math.max(healthRatio, targetHudDamageTrail - 0.0125F);
+        long barNow = System.nanoTime();
+        float barDelta = Math.min(0.05F, Math.max(0.0F, (barNow - targetHudBarTime) / 1_000_000_000.0F));
+        targetHudBarTime = barNow;
+        float trailLerp = Math.min(1.0F, barDelta * 2.8F);
+        targetHudDamageTrail += (healthRatio - targetHudDamageTrail) * trailLerp;
+        targetHudDamageTrail = Math.max(healthRatio, Math.min(1.0F, targetHudDamageTrail));
         int barX = x + 51, barY = y + 27, barWidth = 132;
         Render2D.roundRect(matrices, barX, barY, barWidth, 6, 3, withAlpha(0xFF354154, alpha));
         int trailWidth = Math.round(barWidth * targetHudDamageTrail);

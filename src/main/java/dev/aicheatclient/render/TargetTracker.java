@@ -2,6 +2,7 @@ package dev.aicheatclient.render;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import dev.aicheatclient.module.KillAuraController;
+import dev.aicheatclient.module.AimAssistController;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,6 +31,7 @@ public final class TargetTracker {
         }
 
         LivingEntity auraTarget = KillAuraController.getTarget();
+        if (auraTarget == null) auraTarget = AimAssistController.getTarget();
         if (auraTarget != null && auraTarget.getWorld() == client.world) {
             target = auraTarget;
             lastSeenAt = System.currentTimeMillis();
