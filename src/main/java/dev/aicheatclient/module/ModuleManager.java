@@ -1,5 +1,8 @@
 package dev.aicheatclient.module;
 
+import dev.aicheatclient.render.EntityCache;
+import net.minecraft.client.MinecraftClient;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -120,6 +123,11 @@ public final class ModuleManager {
                     "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair" -> true;
             default -> false;
         };
+    }
+
+    /** Refreshes the shared entity snapshot once per client tick. */
+    public static void tick(MinecraftClient client) {
+        EntityCache.tick(client);
     }
 
     public static Module get(String id) {
