@@ -1,6 +1,7 @@
 package dev.aicheatclient.input;
 
 import dev.aicheatclient.gui.HudEditorScreen;
+import dev.aicheatclient.audio.LocalMusicPlayer;
 import dev.aicheatclient.hud.HudCommands;
 import dev.aicheatclient.hud.HudLayout;
 import dev.aicheatclient.module.Category;
@@ -22,13 +23,14 @@ public final class DotCommandHandler {
         if (args.length == 0) return false;
         String root = args[0].substring(1).toLowerCase(Locale.ROOT);
         if (!root.equals("aiconfig") && !root.equals("aicconfig")
-                && !root.equals("aichud") && !root.equals("aihelp")) return false;
+                && !root.equals("aichud") && !root.equals("aimusic") && !root.equals("aihelp")) return false;
 
         MinecraftClient client = MinecraftClient.getInstance();
         switch (root) {
             case "aihelp" -> help(client);
             case "aiconfig", "aicconfig" -> config(client, args);
             case "aichud" -> hud(client, args);
+            case "aimusic" -> music(client, args);
             default -> { return false; }
         }
         return true;
@@ -39,6 +41,7 @@ public final class DotCommandHandler {
         feedback(client, ".aiconfig save <name> | load <name> | delete <name> | list");
         feedback(client, ".aichud edit | list | move <id> <x> <y> | reset <id|all>");
         feedback(client, ".aichud toggle <visual-module> | ambience <clear|rain|storm|snow>");
+        feedback(client, ".aimusic list | play <file.wav> | pause | resume | stop");
     }
 
     private static void config(MinecraftClient client, String[] args) {
@@ -145,6 +148,23 @@ public final class DotCommandHandler {
             return;
         }
         feedback(client, "Ambience mode: " + mode + ". Enable Ambience to apply it.");
+    }
+
+    private static void music(MinecraftClient client, String[] args) {
+        if (args.length < 2) {
+            feedback(client, "Usage: .aimusic <list|play <file.wav>|pause|resume|stop>");
+            return;
+        }
+        String result = switch (args[1].toLowerCase(Locale.ROOT)) {
+            case "list" -> LocalMusicPlayer.listTracks();
+            case "play" -> args.length == 3 ? LocalMusicPlayer.play(args[2])
+                    : "Usage: .aimusic play <file.wav>";
+            case "pause" -> LocalMusicPlayer.pause();
+            case "resume" -> LocalMusicPlayer.resume();
+            case "stop" -> LocalMusicPlayer.stop();
+            default -> "Use list, play, pause, resume or stop.";
+        };
+        feedback(client, result);
     }
 
     private static void feedback(MinecraftClient client, String message) {

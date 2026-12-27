@@ -55,9 +55,7 @@ public final class HudRenderer {
         if (enabled("ambiencehud")) AmbienceHud.render(matrices, client);
         if (enabled("watermark")) {
             int ping = getPing(client);
-            drawCard(matrices, "watermark",
-                    "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
-                            + (ping < 0 ? "--" : ping + " ms"), client);
+            drawWatermark(matrices, client, fpsValue, ping);
         }
         if (enabled("coordinates")) {
             BlockPos pos = client.player.getBlockPos();
@@ -80,6 +78,7 @@ public final class HudRenderer {
         if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
+        if (enabled("musicplayer")) drawMusicPlayer(matrices, client);
     }
 
     private static boolean enabled(String id) {
@@ -383,6 +382,21 @@ public final class HudRenderer {
         Render2D.text(matrices, "AiCheatClient", x + 35, y + 4, TEXT);
         String stats = fps + " FPS   •   " + (ping < 0 ? "--" : ping + " ms");
         Render2D.text(matrices, stats, x + 35, y + 16, 0xFFB8C6D8);
+    }
+
+    private static void drawWatermark(MatrixStack matrices, MinecraftClient client, int fps, int ping) {
+        int x = HudLayout.getX("watermark"), y = HudLayout.getY("watermark");
+        int color = accent("watermark");
+        Render2D.glassPanel(matrices, x, y, 218, 30, color);
+        Render2D.mark(matrices, x + 5, y + 3, 24);
+        Render2D.text(matrices, "AiCheatClient", x + 35, y + 4, TEXT);
+        Render2D.text(matrices, fps + " FPS   •   " + (ping < 0 ? "--" : ping + " ms"),
+                x + 35, y + 16, 0xFFB8C6D8);
+    }
+
+    private static void drawMusicPlayer(MatrixStack matrices, MinecraftClient client) {
+        String title = dev.aicheatclient.audio.LocalMusicPlayer.getDisplayStatus();
+        drawCard(matrices, "musicplayer", "♫  " + title, client);
     }
 
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {

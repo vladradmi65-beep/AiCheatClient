@@ -14,6 +14,7 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
+        register("musicplayer", "Музыкальный плеер", "Показывает состояние локального музыкального плеера.", Category.RENDER, true, false);
         register("watermark", "Логотип", "Стеклянный логотип с текущими FPS и задержкой.", Category.RENDER, true, true);
         register("coordinates", "Координаты", "Координаты игрока и сторона света.", Category.RENDER, true, false);
         register("directionhud", "Компас", "Показывает направление по компасу.", Category.RENDER, true, false);
@@ -55,6 +56,7 @@ public final class ModuleManager {
                 Category.INTERFACE, true, true);
         interfaceModule
                 .addSetting(ModuleSetting.mode("theme", "Общая тема", "Единая палитра для всех HUD и визуальных элементов.", "Per-module", "Per-module", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"))
+                .addSetting(ModuleSetting.toggle("musicplayer", "Музыкальный плеер", "Показывать название и состояние локальной музыки.", false))
                 .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
                 .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
                 .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
@@ -112,7 +114,7 @@ public final class ModuleManager {
 
     private static boolean isInterfaceHud(String id) {
         return switch (id) {
-            case "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
+            case "musicplayer", "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
                     "pinghud", "fps", "targethud", "cps", "keystrokes", "speedometer",
                     "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair" -> true;
             default -> false;

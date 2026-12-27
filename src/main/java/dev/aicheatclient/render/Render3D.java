@@ -59,6 +59,24 @@ public final class Render3D {
         line(matrices, vertices, x1, y1, z2, x1, y2, z2, color, alpha);
     }
 
+    /** Smooth hue-shifting ring, still depth-tested by the caller's line layer. */
+    public static void gradientCircle(MatrixStack matrices, VertexConsumer vertices,
+                                      double centerX, double y, double centerZ, double radius,
+                                      float alpha, double phase, int segments, double hueOffset) {
+        if (segments < 3 || radius <= 0.0D) return;
+        double previousX = centerX + Math.cos(phase) * radius;
+        double previousZ = centerZ + Math.sin(phase) * radius;
+        for (int i = 1; i <= segments; i++) {
+            double angle = phase + Math.PI * 2.0D * i / segments;
+            double nextX = centerX + Math.cos(angle) * radius;
+            double nextZ = centerZ + Math.sin(angle) * radius;
+            int color = java.awt.Color.HSBtoRGB((float) ((i / (double) segments + hueOffset) % 1.0D), 0.78F, 1.0F);
+            line(matrices, vertices, previousX, y, previousZ, nextX, y, nextZ, color, alpha);
+            previousX = nextX;
+            previousZ = nextZ;
+        }
+    }
+
     public static void circle(MatrixStack matrices, VertexConsumer vertices,
                               double centerX, double y, double centerZ, double radius,
                               int color, float alpha, double phase, int segments) {

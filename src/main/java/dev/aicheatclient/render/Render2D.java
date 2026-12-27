@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -18,6 +19,7 @@ public final class Render2D {
     private static final Identifier CLIENT_MARK = new Identifier("aicheatclient", "textures/gui/client-mark.png");
     private static Identifier customAvatar;
     private static boolean avatarChecked;
+    private static Identifier localAvatarTexture;
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
@@ -107,7 +109,25 @@ public final class Render2D {
 
     public static void avatar(MatrixStack matrices, int x, int y, int size, int accent, float alpha) {
         MinecraftClient client = MinecraftClient.getInstance();
-        client.getTextureManager().bindTexture(TARGET_AVATAR);
+        if (!avatarChecked) {
+            avatarChecked = true;
+            Path file = FabricLoader.getInstance().getConfigDir()
+                    .resolve("aicheatclient").resolve("target-avatar.png");
+            if (Files.isRegularFile(file)) {
+                try (InputStream input = Files.newInputStream(file)) {
+                    NativeImage image = NativeImage.read(input);
+                    if (image.getWidth() == image.getHeight()) {
+                        localAvatarTexture = client.getTextureManager().registerDynamicTexture(
+                                "aicheatclient-target-avatar", new NativeImageBackedTexture(image));
+                    } else {
+                        image.close();
+                    }
+                } catch (IOException ignored) {
+                    localAvatarTexture = null;
+                }
+            }
+        }
+        client.getTextureManager().bindTexture(localAvatarTexture == null ? TARGET_AVATAR : localAvatarTexture);
         DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, size, size, 64, 64);
         int a = Math.max(0, Math.min(255, Math.round(220.0F * alpha)));
         roundOutline(matrices, x - 1, y - 1, size + 2, size + 2, 5,

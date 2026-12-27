@@ -55,8 +55,8 @@ public final class TargetESP {
         context.matrixStack().push();
         try {
             if ("Ring".equals(style)) {
-                Render3D.circle(context.matrixStack(), lines, centerX, box.minY + 0.06D,
-                        centerZ, radius, color, 0.95F * fade, time * 1.4D, 48);
+                Render3D.gradientCircle(context.matrixStack(), lines, centerX, box.minY + 0.06D,
+                        centerZ, radius, 0.95F * fade, time * 1.4D, 64, time * 0.08D);
                 Render3D.circle(context.matrixStack(), lines, centerX, box.minY + 0.075D,
                         centerZ, radius * 0.72D, color, 0.42F * fade, -time * 0.8D, 40);
                 for (int i = 0; i < 8; i++) {
