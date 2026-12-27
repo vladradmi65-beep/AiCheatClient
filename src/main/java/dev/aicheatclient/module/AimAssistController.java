@@ -3,6 +3,9 @@ package dev.aicheatclient.module;
 import dev.aicheatclient.render.EntityCache;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -28,10 +31,25 @@ public final class AimAssistController {
         LivingEntity best = null;
         double bestDistanceSquared = range * range;
         float playerYaw = client.player.getYaw();
+        boolean targetPlayers = module.getBoolean("players", true);
+        boolean targetMobs = module.getBoolean("mobs", false);
+        boolean targetAnimals = module.getBoolean("animals", false);
+        boolean targetInvisible = module.getBoolean("invisible", false);
 
         for (LivingEntity candidate : EntityCache.NEARBY) {
             if (candidate == client.player || candidate.isRemoved() || !candidate.isAlive()
-                    || candidate.isInvisible() || candidate.getWorld() != client.world) continue;
+                    || (candidate.isInvisible() && !targetInvisible)
+                    || candidate.getWorld() != client.world) continue;
+
+            if (candidate instanceof PlayerEntity) {
+                if (!targetPlayers) continue;
+            } else if (candidate instanceof AnimalEntity) {
+                if (!targetAnimals) continue;
+            } else if (candidate instanceof HostileEntity) {
+                if (!targetMobs) continue;
+            } else if (!targetMobs) {
+                continue;
+            }
 
             double distanceSquared = candidate.squaredDistanceTo(client.player);
             if (distanceSquared > bestDistanceSquared) continue;

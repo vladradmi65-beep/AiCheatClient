@@ -93,10 +93,14 @@ public final class ModuleManager {
         register("hitparticles", "Частицы урона", "Небольшой эффект рядом с игроком при получении им урона.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("amount", "Количество", "Количество декоративных частиц.", 8, 4, 16, 2));
 
-        register("aimassist", "AimAssist", "Плавно корректирует направление взгляда к ближайшей цели в заданном FOV.", Category.PLAYER, true, false)
+        register("aimassist", "AimAssist", "Плавная доводка прицела с выбором типов целей.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.slider("range", "Дистанция", "Радиус поиска цели.", 4.5, 3.0, 7.0, 0.1))
                 .addSetting(ModuleSetting.slider("speed", "Скорость", "Скорость плавной доводки.", 0.2, 0.05, 1.0, 0.05))
-                .addSetting(ModuleSetting.slider("fov", "FOV", "Угол поиска цели.", 90.0, 10.0, 360.0, 5.0));
+                .addSetting(ModuleSetting.slider("fov", "FOV", "Угол поиска цели.", 90.0, 10.0, 360.0, 5.0))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Наводиться на игроков.", true))
+                .addSetting(ModuleSetting.toggle("mobs", "Мобы", "Наводиться на враждебных и прочих мобов.", false))
+                .addSetting(ModuleSetting.toggle("animals", "Животные", "Наводиться на животных.", false))
+                .addSetting(ModuleSetting.toggle("invisible", "Невидимые", "Разрешить выбор невидимых сущностей.", false));
 
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));

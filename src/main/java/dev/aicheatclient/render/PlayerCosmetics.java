@@ -140,6 +140,7 @@ public final class PlayerCosmetics {
         Vec3d camera = context.camera().getPos();
         VertexConsumerProvider consumers = context.consumers();
         VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer ribbons = consumers.getBuffer(RenderLayer.getDebugQuads());
         long now = context.world().getTime();
         double partial = context.tickDelta();
 
@@ -153,9 +154,16 @@ public final class PlayerCosmetics {
                         (now + partial - jumpStarted) / (double) lifetime));
                 double radius = jump.getNumber("radius", 1.2D) * progress;
                 float alpha = (float) ((1.0D - progress) * 0.85D);
+                int jumpColor = Palette.forModule(jump);
                 Render3D.circle(context.matrixStack(), lines, jumpOrigin.x,
                         jumpOrigin.y + 0.035D, jumpOrigin.z, radius,
-                        Palette.forModule(jump), alpha, now * 0.025D, 48);
+                        jumpColor, alpha, now * 0.025D, 64);
+                Render3D.circle(context.matrixStack(), lines, jumpOrigin.x,
+                        jumpOrigin.y + 0.035D, jumpOrigin.z, Math.max(0.0D, radius - 0.018D),
+                        jumpColor, alpha * 0.72F, now * 0.025D, 64);
+                Render3D.circle(context.matrixStack(), lines, jumpOrigin.x,
+                        jumpOrigin.y + 0.035D, jumpOrigin.z, radius + 0.018D,
+                        jumpColor, alpha * 0.42F, now * 0.025D, 64);
             }
 
             if (enabled("playertrails") && TRAIL.size() > 1) {
@@ -163,13 +171,18 @@ public final class PlayerCosmetics {
                 int index = 0;
                 int total = TRAIL.size();
                 TrailPoint previous = null;
+                int trailColor = Palette.forModule(trails);
                 for (TrailPoint point : TRAIL) {
                     if (previous != null) {
-                        float alpha = 0.06F + 0.48F * index / (float) Math.max(1, total - 1);
+                        double age = index / (double) Math.max(1, total - 1);
+                        float alpha = (float) (0.035D + 0.34D * age);
+                        double width = 0.045D + 0.17D * age;
+                        drawRibbon(ribbons, context.matrixStack().peek().getPositionMatrix(),
+                                previous.position, point.position, width, trailColor, alpha);
                         Render3D.line(context.matrixStack(), lines,
-                                previous.position.x, previous.position.y, previous.position.z,
-                                point.position.x, point.position.y, point.position.z,
-                                Palette.forModule(trails), alpha);
+                                previous.position.x, previous.position.y + 0.008D, previous.position.z,
+                                point.position.x, point.position.y + 0.008D, point.position.z,
+                                trailColor, alpha * 0.72F);
                     }
                     previous = point;
                     index++;
@@ -192,6 +205,27 @@ public final class PlayerCosmetics {
         } finally {
             context.matrixStack().pop();
         }
+    }
+
+    private static void drawRibbon(VertexConsumer vertices, net.minecraft.util.math.Matrix4f matrix,
+                                   Vec3d from, Vec3d to, double width, int color, float alpha) {
+        double dx = to.x - from.x;
+        double dz = to.z - from.z;
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 1.0E-5D) return;
+        double px = -dz / length * width;
+        double pz = dx / length * width;
+        float red = Palette.red(color);
+        float green = Palette.green(color);
+        float blue = Palette.blue(color);
+        vertices.vertex(matrix, (float) (from.x + px), (float) from.y, (float) (from.z + pz))
+                .color(red, green, blue, alpha).next();
+        vertices.vertex(matrix, (float) (from.x - px), (float) from.y, (float) (from.z - pz))
+                .color(red, green, blue, alpha).next();
+        vertices.vertex(matrix, (float) (to.x - px), (float) to.y, (float) (to.z - pz))
+                .color(red, green, blue, alpha).next();
+        vertices.vertex(matrix, (float) (to.x + px), (float) to.y, (float) (to.z + pz))
+                .color(red, green, blue, alpha).next();
     }
 
     private static void clear() {
