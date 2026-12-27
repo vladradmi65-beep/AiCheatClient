@@ -28,6 +28,7 @@ import java.util.UUID;
  * Registered on the same Fabric world-render pipeline as the other client
  * render features. Player-list entries are snapshotted once per client tick
  * to avoid repeated network-handler lookups in the render loop.
+ * Build verification is run by the repository's pull-request workflow.
  */
 public final class NameTagsModule {
     private static final Map<UUID, PlayerListEntry> PLAYER_ENTRIES = new HashMap<>();
