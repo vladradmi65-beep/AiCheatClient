@@ -61,6 +61,7 @@ public final class ModuleManager {
         interfaceModule
                 .addSetting(ModuleSetting.mode("theme", "Общая тема", "Единая палитра для всех HUD и визуальных элементов.", "Per-module", "Per-module", "Ice", "Ocean", "Violet", "Emerald", "Crimson", "Gold", "Rainbow"))
                 .addSetting(ModuleSetting.toggle("musicplayer", "Музыкальный плеер", "Показывать название и состояние локальной музыки.", false))
+                .addSetting(ModuleSetting.toggle("arraylist", "Список модулей", "Анимированный список активных модулей справа.", true))
                 .addSetting(ModuleSetting.toggle("ambiencehud", "Ambience HUD", "Погода и время с анимированной иконкой.", true))
                 .addSetting(ModuleSetting.toggle("watermark", "Логотип", "Стеклянная плашка с названием клиента, FPS и пингом.", true))
                 .addSetting(ModuleSetting.toggle("coordinates", "Координаты", "Координаты игрока и сторона света.", true))
@@ -133,7 +134,7 @@ public final class ModuleManager {
         return switch (id) {
             case "musicplayer", "watermark", "coordinates", "directionhud", "biomehud", "worldtimehud",
                     "pinghud", "fps", "targethud", "cps", "keystrokes", "speedometer",
-                    "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair" -> true;
+                    "armorhud", "potionhud", "totemcounter", "cooldownhud", "customcrosshair", "arraylist" -> true;
             default -> false;
         };
     }

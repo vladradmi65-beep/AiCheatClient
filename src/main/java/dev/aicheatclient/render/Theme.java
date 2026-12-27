@@ -9,7 +9,7 @@ import dev.aicheatclient.module.ModuleManager;
  */
 public final class Theme {
     public static final int BG = 0xC80E0F13;
-    public static final int PANEL = 0xF215161C;
+    public static final int PANEL = BG;
     public static final int TEXT = 0xFFE8EAF0;
     public static final int TEXT_DIM = 0xFF8A8F9E;
     public static final int RADIUS = 7;

@@ -9,6 +9,7 @@ import dev.aicheatclient.render.HudPanel;
 import dev.aicheatclient.render.Theme;
 import dev.aicheatclient.render.TargetTracker;
 import dev.aicheatclient.render.Palette;
+import dev.aicheatclient.render.SnowEngine;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
@@ -34,6 +35,10 @@ public final class HudRenderer {
     private static int currentFps;
     private static java.util.UUID targetHudEntity;
     private static float targetHudDamageTrail = 1.0F;
+    private static long displayCacheAt, targetTextCacheAt;
+    private static int cachedPing = -1;
+    private static String cachedFpsText = "FPS  --", cachedFpsValue = "--", cachedPingText = "--";
+    private static String cachedCoordinates = "XYZ  --", targetHudName = "", targetHudStatus = "";
 
     private HudRenderer() { }
 
@@ -57,23 +62,20 @@ public final class HudRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         int fpsValue = updateFpsCounter();
         if (client.player == null) return;
+        refreshDisplayCache(client, fpsValue);
 
         if (enabled("ambiencehud")) AmbienceHud.render(matrices, client);
         if (enabled("watermark")) {
-            int ping = getPing(client);
-            drawWatermark(matrices, client, fpsValue, ping);
+            drawWatermark(matrices, client, fpsValue, cachedPing);
         }
         if (enabled("coordinates")) {
-            BlockPos pos = client.player.getBlockPos();
-            String direction = client.player.getHorizontalFacing().asString().toUpperCase();
-            drawCard(matrices, "coordinates",
-                    "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction, client);
+            drawCard(matrices, "coordinates", cachedCoordinates, client);
         }
         if (enabled("directionhud")) drawDirectionHud(matrices, client);
         if (enabled("biomehud")) drawBiomeHud(matrices, client);
         if (enabled("worldtimehud")) drawWorldTimeHud(matrices, client);
         if (enabled("pinghud")) drawPingHud(matrices, client);
-        if (enabled("fps")) drawCard(matrices, "fps", "FPS  " + fpsValue, client);
+        if (enabled("fps")) drawCard(matrices, "fps", cachedFpsText, client);
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
         if (enabled("speedometer")) drawSpeedometer(matrices, client);
@@ -85,6 +87,7 @@ public final class HudRenderer {
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
         if (enabled("musicplayer")) drawMusicPlayer(matrices, client);
+        if (enabled("arraylist")) HudArrayList.render(matrices, client);
     }
 
     private static boolean enabled(String id) {
@@ -109,8 +112,7 @@ public final class HudRenderer {
     }
 
     private static void drawPingHud(MatrixStack matrices, MinecraftClient client) {
-        int ping = getPing(client);
-        drawCard(matrices, "pinghud", "ПИНГ  " + (ping < 0 ? "--" : ping + " ms"), client);
+        drawCard(matrices, "pinghud", "ПИНГ  " + cachedPingText, client);
     }
 
     private static void drawDirectionHud(MatrixStack matrices, MinecraftClient client) {
@@ -186,8 +188,8 @@ public final class HudRenderer {
         HudPanel.draw(matrices, x, y, width, height, color);
         Render2D.rect(matrices, x, y, 2, height, withAlpha(color, alpha));
         Render2D.avatar(matrices, x + 10, y + 13, 32, color, alpha);
-        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 132);
-        Render2D.text(matrices, name, x + 51, y + 8, withAlpha(TEXT, alpha));
+        refreshTargetText(client, target, tickDelta);
+        Render2D.text(matrices, targetHudName, x + 51, y + 8, withAlpha(TEXT, alpha));
 
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
@@ -211,12 +213,7 @@ public final class HudRenderer {
         int absorptionWidth = Math.min(barWidth - healthWidth, Math.round(barWidth * absorption / maxHealth));
         if (absorptionWidth > 0) Render2D.roundRect(matrices, barX + healthWidth, barY,
                 absorptionWidth, 6, 3, withAlpha(0xFFFFD36B, alpha));
-        double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
-                .squaredDistanceTo(target.getLerpedPos(tickDelta)));
-        String status = absorption > 0.0F
-                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  •  %.1fm", health, absorption, distance)
-                : String.format(java.util.Locale.ROOT, "%.1f HP  •  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 51, y + 40, withAlpha(0xFFB8C6D8, alpha));
+        Render2D.text(matrices, targetHudStatus, x + 51, y + 40, withAlpha(0xFFB8C6D8, alpha));
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
@@ -353,14 +350,9 @@ public final class HudRenderer {
         int screenHeight = client.getWindow().getScaledHeight();
         long tick = client.world == null ? 0L : client.world.getTime();
 
-        // Light, deterministic snow particles; no textures or expensive post-processing.
-        int flakes = 18 + intensity * 14;
-        for (int i = 0; i < flakes; i++) {
-            int x = Math.floorMod(i * 97 + (int) (tick * (i % 3 + 1)), Math.max(1, screenWidth));
-            int y = Math.floorMod(i * 53 + (int) (tick * (i % 2 + 1)), Math.max(1, screenHeight));
-            int alpha = 0x88 + (i % 4) * 0x18;
-            Render2D.rect(matrices, x, y, 2, 2, (alpha << 24) | (accent("wintertheme") & 0x00FFFFFF));
-        }
+        // All screen flakes are submitted through one reusable POSITION_COLOR batch.
+        SnowEngine.configure(18 + intensity * 14, 1.0F, 0.35F);
+        SnowEngine.render(matrices, screenWidth, screenHeight, 0.0F);
 
         if (winter.getBoolean("garland", true)) {
             int[] lights = {0xFFFF6B6B, 0xFF70D99A, 0xFFFFD477};
@@ -386,10 +378,39 @@ public final class HudRenderer {
         HudPanel.draw(matrices, x, y, width, height, color);
         Render2D.mark(matrices, x + 3, y + 2, 16);
         Render2D.text(matrices, "AiCheatClient", x + 22, y + 6, Theme.TEXT);
-        String stats = " | " + fps + " FPS | ";
-        Render2D.text(matrices, stats, x + 108, y + 6, Theme.TEXT_DIM);
-        String pingText = ping < 0 ? "--" : ping + " ms";
-        Render2D.text(matrices, pingText, x + 176, y + 6, Theme.ping(ping));
+        Render2D.text(matrices, " | ", x + 108, y + 6, Theme.TEXT_DIM);
+        Render2D.text(matrices, cachedFpsValue, x + 126, y + 6, Theme.TEXT);
+        Render2D.text(matrices, " FPS | ", x + 150, y + 6, Theme.TEXT_DIM);
+        Render2D.text(matrices, cachedPingText, x + 198, y + 6,
+                ping < 0 ? Theme.TEXT_DIM : Theme.ping(ping));
+    }
+
+    private static void refreshDisplayCache(MinecraftClient client, int fps) {
+        long now = System.nanoTime();
+        if (now - displayCacheAt < 250_000_000L) return;
+        displayCacheAt = now;
+        cachedFpsValue = Integer.toString(fps);
+        cachedFpsText = "FPS  " + cachedFpsValue;
+        cachedPing = getPing(client);
+        cachedPingText = cachedPing < 0 ? "--" : cachedPing + " ms";
+        BlockPos pos = client.player.getBlockPos();
+        String direction = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
+        cachedCoordinates = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ() + "  " + direction;
+    }
+
+    private static void refreshTargetText(MinecraftClient client, LivingEntity target, float tickDelta) {
+        long now = System.nanoTime();
+        if (target.getUuid().equals(targetHudEntity) && now - targetTextCacheAt < 250_000_000L) return;
+        targetHudEntity = target.getUuid();
+        targetTextCacheAt = now;
+        targetHudName = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 132);
+        double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
+                .squaredDistanceTo(target.getLerpedPos(tickDelta)));
+        float hp = Math.max(0.0F, target.getHealth());
+        float absorptionValue = Math.max(0.0F, target.getAbsorptionAmount());
+        targetHudStatus = absorptionValue > 0.0F
+                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  •  %.1fm", hp, absorptionValue, distance)
+                : String.format(java.util.Locale.ROOT, "%.1f HP  •  %.1fm", hp, distance);
     }
 
     private static void drawMusicPlayer(MatrixStack matrices, MinecraftClient client) {
