@@ -72,6 +72,11 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("cooldownhud", "Перезарядка", "Оставшееся время перезарядки предметов.", false))
                 .addSetting(ModuleSetting.toggle("customcrosshair", "Свой прицел", "Заменяет стандартный прицел на настраиваемый.", false))
                 ;
+        register("zoom", "Зум", "Плавное приближение камеры без изменения настроек управления.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("fov", "Поле зрения", "Поле зрения при включённом приближении.", 30, 20, 70, 2));
+        register("fullbright", "Яркость", "Временно повышает яркость изображения и возвращает исходное значение.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("gamma", "Уровень яркости", "Уровень локальной яркости.", 16, 1, 16, 1));
+
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
     }
