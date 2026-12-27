@@ -9,6 +9,10 @@ import net.minecraft.client.util.math.MatrixStack;
 public final class HudPanel {
     private HudPanel() {}
 
+    public static void draw(MatrixStack matrices, int x, int y, int width, int height, int accent) {
+        draw(matrices, x, y, width, height, accent, 1.0F);
+    }
+
     public static void draw(MatrixStack matrices, int x, int y, int width, int height) {
         draw(matrices, x, y, width, height, Theme.accent("watermark"), 1.0F);
     }
