@@ -3,8 +3,11 @@ package dev.aicheatclient.render;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 
+/** Shared crisp 2D primitives used by every HUD element. */
 public final class Render2D {
+    private static final Identifier TARGET_AVATAR = new Identifier("aicheatclient", "textures/gui/target-avatar.png");
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
@@ -12,7 +15,29 @@ public final class Render2D {
         DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
     }
 
-    /** Отступ строки от края для скруглённого угла. */
+    public static void verticalGradient(MatrixStack matrices, int x, int y, int width, int height, int top, int bottom) {
+        if (width <= 0 || height <= 0) return;
+        for (int row = 0; row < height; row++) {
+            float t = height <= 1 ? 0.0F : row / (float) (height - 1);
+            rect(matrices, x, y + row, width, 1, mix(top, bottom, t));
+        }
+    }
+
+    public static void horizontalGradient(MatrixStack matrices, int x, int y, int width, int height, int left, int right) {
+        if (width <= 0 || height <= 0) return;
+        for (int column = 0; column < width; column++) {
+            float t = width <= 1 ? 0.0F : column / (float) (width - 1);
+            rect(matrices, x + column, y, 1, height, mix(left, right, t));
+        }
+    }
+
+    private static int mix(int a, int b, float t) {
+        int aa=(a>>>24)&255, ar=(a>>>16)&255, ag=(a>>>8)&255, ab=a&255;
+        int ba=(b>>>24)&255, br=(b>>>16)&255, bg=(b>>>8)&255, bb=b&255;
+        return (Math.round(aa+(ba-aa)*t)<<24) | (Math.round(ar+(br-ar)*t)<<16)
+                | (Math.round(ag+(bg-ag)*t)<<8) | Math.round(ab+(bb-ab)*t);
+    }
+
     private static int inset(int row, int height, int radius) {
         int edge = Math.min(row, height - 1 - row);
         if (edge >= radius) return 0;
@@ -20,8 +45,7 @@ public final class Render2D {
         return radius - (int) Math.round(Math.sqrt(radius * radius - dy * dy));
     }
 
-    public static void roundRect(MatrixStack matrices, int x, int y, int width, int height,
-                                 int radius, int color) {
+    public static void roundRect(MatrixStack matrices, int x, int y, int width, int height, int radius, int color) {
         if (width <= 0 || height <= 0) return;
         int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
         for (int row = 0; row < r; row++) {
@@ -32,8 +56,7 @@ public final class Render2D {
         rect(matrices, x, y + r, width, height - r * 2, color);
     }
 
-    public static void roundOutline(MatrixStack matrices, int x, int y, int width, int height,
-                                    int radius, int color) {
+    public static void roundOutline(MatrixStack matrices, int x, int y, int width, int height, int radius, int color) {
         if (width < 2 || height < 2) return;
         int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
         for (int row = 0; row < height; row++) {
@@ -49,15 +72,36 @@ public final class Render2D {
         }
     }
 
-    /** Лёгкая стеклянная панель без блюра: дёшево и читаемо. */
+    /** Crisp dark glass; no blur or expensive post-processing. */
     public static void glassPanel(MatrixStack matrices, int x, int y, int width, int height, int accent) {
         if (width <= 0 || height <= 0) return;
-        roundRect(matrices, x + 1, y + 2, width, height, 5, 0x40000000);
-        roundRect(matrices, x, y, width, height, 5, 0xD00E1220);
-        roundOutline(matrices, x, y, width, height, 5, 0x30FFFFFF);
+        roundRect(matrices, x + 1, y + 3, width, height, 6, 0x50000000);
+        roundRect(matrices, x, y, width, height, 6, 0xE50B1020);
+        roundRect(matrices, x + 1, y + 1, width - 2, Math.max(1, height / 2), 5, 0x18FFFFFF);
+        roundOutline(matrices, x, y, width, height, 6, 0x42FFFFFF);
         if (width > 8 && height > 10) {
-            roundRect(matrices, x + 2, y + 4, 2, height - 8, 1, accent);
+            roundRect(matrices, x + 2, y + 5, 2, height - 10, 1, accent);
+            horizontalGradient(matrices, x + 7, y + 1, Math.max(1, width - 14), 1,
+                    (accent & 0x00FFFFFF) | 0xB0000000, 0x00FFFFFF);
         }
+    }
+
+    public static void progressBar(MatrixStack matrices, int x, int y, int width, int height,
+                                   float progress, int background, int foreground) {
+        if (width <= 0 || height <= 0) return;
+        roundRect(matrices, x, y, width, height, height / 2, background);
+        int filled = Math.max(0, Math.min(width, Math.round(width * progress)));
+        if (filled > 0) roundRect(matrices, x, y, filled, height, height / 2, foreground);
+        if (filled > 2 && height > 3) rect(matrices, x + 2, y + 1, Math.max(0, filled - 4), 1, 0x35FFFFFF);
+    }
+
+    public static void avatar(MatrixStack matrices, int x, int y, int size, int accent, float alpha) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        client.getTextureManager().bindTexture(TARGET_AVATAR);
+        DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, size, size, 64, 64);
+        int a = Math.max(0, Math.min(255, Math.round(220.0F * alpha)));
+        roundOutline(matrices, x - 1, y - 1, size + 2, size + 2, 5,
+                (a << 24) | (accent & 0x00FFFFFF));
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {

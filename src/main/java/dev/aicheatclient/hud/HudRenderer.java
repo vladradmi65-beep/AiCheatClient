@@ -175,12 +175,14 @@ public final class HudRenderer {
         float alpha = TargetTracker.getAlpha();
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
-        int width = 180;
-        int height = 46;
-        Render2D.glassPanel(matrices, x, y, width, height, accent("targethud"));
-        Render2D.rect(matrices, x, y, 2, height, withAlpha(accent("targethud"), alpha));
-        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 154);
-        Render2D.text(matrices, name, x + 9, y + 6, withAlpha(TEXT, alpha));
+        int width = 196;
+        int height = 58;
+        int color = accent("targethud");
+        Render2D.glassPanel(matrices, x, y, width, height, color);
+        Render2D.rect(matrices, x, y, 2, height, withAlpha(color, alpha));
+        Render2D.avatar(matrices, x + 10, y + 13, 32, color, alpha);
+        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 132);
+        Render2D.text(matrices, name, x + 51, y + 8, withAlpha(TEXT, alpha));
 
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
@@ -190,34 +192,26 @@ public final class HudRenderer {
             targetHudDamageTrail = healthRatio;
         }
         targetHudDamageTrail = Math.max(healthRatio, targetHudDamageTrail - 0.0125F);
-        int barX = x + 9;
-        int barY = y + 22;
-        int barWidth = 160;
-        Render2D.roundRect(matrices, barX, barY, barWidth, 5, 2, withAlpha(0xFF354154, alpha));
+        int barX = x + 51, barY = y + 27, barWidth = 132;
+        Render2D.roundRect(matrices, barX, barY, barWidth, 6, 3, withAlpha(0xFF354154, alpha));
         int trailWidth = Math.round(barWidth * targetHudDamageTrail);
         int healthWidth = Math.round(barWidth * healthRatio);
-        if (trailWidth > healthWidth) {
-            Render2D.roundRect(matrices, barX + healthWidth, barY, trailWidth - healthWidth, 5, 2,
-                    withAlpha(0xFFFF9B70, alpha));
-        }
+        if (trailWidth > healthWidth) Render2D.roundRect(matrices, barX + healthWidth, barY,
+                trailWidth - healthWidth, 6, 3, withAlpha(0xFFFF9B70, alpha));
         int healthColor = healthRatio > 0.55F ? 0xFF6BD49A
                 : healthRatio > 0.25F ? 0xFFFFC86B : 0xFFFF7185;
-        if (healthWidth > 0) {
-            Render2D.roundRect(matrices, barX, barY, healthWidth, 5, 2, withAlpha(healthColor, alpha));
-        }
+        if (healthWidth > 0) Render2D.roundRect(matrices, barX, barY, healthWidth, 6, 3,
+                withAlpha(healthColor, alpha));
         float absorption = Math.max(0.0F, target.getAbsorptionAmount());
-        int absorptionWidth = Math.min(barWidth - healthWidth,
-                Math.round(barWidth * absorption / maxHealth));
-        if (absorptionWidth > 0) {
-            Render2D.roundRect(matrices, barX + healthWidth, barY, absorptionWidth, 5, 2,
-                    withAlpha(0xFFFFD36B, alpha));
-        }
+        int absorptionWidth = Math.min(barWidth - healthWidth, Math.round(barWidth * absorption / maxHealth));
+        if (absorptionWidth > 0) Render2D.roundRect(matrices, barX + healthWidth, barY,
+                absorptionWidth, 6, 3, withAlpha(0xFFFFD36B, alpha));
         double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
                 .squaredDistanceTo(target.getLerpedPos(tickDelta)));
         String status = absorption > 0.0F
-                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  |  %.1fm", health, absorption, distance)
-                : String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 9, y + 32, withAlpha(0xFFB8C6D8, alpha));
+                ? String.format(java.util.Locale.ROOT, "%.1f + %.1f HP  •  %.1fm", health, absorption, distance)
+                : String.format(java.util.Locale.ROOT, "%.1f HP  •  %.1fm", health, distance);
+        Render2D.text(matrices, status, x + 51, y + 40, withAlpha(0xFFB8C6D8, alpha));
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
@@ -382,9 +376,10 @@ public final class HudRenderer {
     private static void drawCard(MatrixStack matrices, String id, String label, MinecraftClient client) {
         int x = HudLayout.getX(id);
         int y = HudLayout.getY(id);
-        int width = client.textRenderer.getWidth(label) + 16;
-        Render2D.glassPanel(matrices, x, y, width, 18, accent(id));
-        Render2D.rect(matrices, x, y, 2, 18, accent(id));
-        Render2D.text(matrices, label, x + 8, y + 5, TEXT);
+        int width = client.textRenderer.getWidth(label) + 20;
+        int color = accent(id);
+        Render2D.glassPanel(matrices, x, y, width, 20, color);
+        Render2D.rect(matrices, x, y, 2, 20, color);
+        Render2D.text(matrices, label, x + 9, y + 6, TEXT);
     }
 }
