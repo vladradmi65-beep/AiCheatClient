@@ -141,6 +141,7 @@ public final class ModuleManager {
     /** Refreshes the shared entity snapshot once per client tick. */
     public static void tick(MinecraftClient client) {
         EntityCache.tick(client);
+        KillAuraController.tick(client);
     }
 
     public static Module get(String id) {
