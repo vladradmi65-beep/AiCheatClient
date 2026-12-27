@@ -1,6 +1,7 @@
 package dev.aicheatclient.render;
 
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.math.Vec3f;
 
 import java.util.Random;
 
@@ -67,8 +68,7 @@ public final class SnowEngine {
             int arm = Math.max(1, Math.round(size));
             matrices.push();
             matrices.translate(x, y, 0.0);
-            matrices.multiply(net.minecraft.util.math.Quaternion.fromEulerXyz(
-                    0.0F, 0.0F, flake.rotation * 0.017453292F));
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(flake.rotation));
             net.minecraft.client.gui.DrawableHelper.fill(matrices,
                     -arm, 0, arm + 1, 1, color);
             net.minecraft.client.gui.DrawableHelper.fill(matrices,
