@@ -1,7 +1,6 @@
 package dev.aicheatclient.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.GameRenderer;
@@ -25,6 +24,9 @@ public final class SnowEngine {
     private static float speed = 1.0F;
     private static float wind = 0.35F;
     private static long lastFrameNanos = -1L;
+    private static long fpsWindowStart = System.nanoTime();
+    private static int fpsFrames;
+    private static int estimatedFps = 60;
 
     static {
         for (int i = 0; i < CAPACITY; i++) {
@@ -49,15 +51,20 @@ public final class SnowEngine {
         lastFrameNanos = now;
 
         int renderCount = count;
-        int fps = MinecraftClient.getInstance().getCurrentFps();
-        if (fps > 0 && fps < 60) renderCount = Math.max(1, count / 2);
+        fpsFrames++;
+        if (now - fpsWindowStart >= 1_000_000_000L) {
+            estimatedFps = Math.round(fpsFrames * 1_000_000_000.0F / (now - fpsWindowStart));
+            fpsFrames = 0;
+            fpsWindowStart = now;
+        }
+        if (estimatedFps < 60) renderCount = Math.max(1, count / 2);
 
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 
         for (int i = 0; i < renderCount; i++) {
@@ -80,7 +87,7 @@ public final class SnowEngine {
             vertex(buffer, matrix, x + arm, y - arm, alpha);
         }
 
-        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        BufferRenderer.drawWithShader(buffer.end());
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();
