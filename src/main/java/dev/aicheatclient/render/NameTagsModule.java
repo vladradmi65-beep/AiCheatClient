@@ -37,7 +37,7 @@ public final class NameTagsModule {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> refreshPlayerCache(client));
-        WorldRenderEvents.LAST.register(NameTagsModule::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(NameTagsModule::render);
     }
 
     private static Module module() {
@@ -87,9 +87,6 @@ public final class NameTagsModule {
         float tickDelta = context.tickDelta();
 
         SEEN_THIS_FRAME.clear();
-        boolean previousDepth = RenderSystem.isDepthTestEnabled();
-        boolean previousBlend = RenderSystem.isBlendEnabled();
-
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
@@ -113,10 +110,8 @@ public final class NameTagsModule {
         } finally {
             HEALTH_ANIMATION.keySet().removeIf(uuid -> !SEEN_THIS_FRAME.contains(uuid));
             RenderSystem.depthMask(true);
-            if (previousDepth) RenderSystem.enableDepthTest();
-            else RenderSystem.disableDepthTest();
-            if (previousBlend) RenderSystem.enableBlend();
-            else RenderSystem.disableBlend();
+            RenderSystem.enableDepthTest();
+            RenderSystem.enableBlend();
         }
     }
 
@@ -220,8 +215,7 @@ public final class NameTagsModule {
                                  MatrixStack matrices, String text, float x, float y, int color) {
         client.textRenderer.draw(text, x, y, color, true,
                 matrices.peek().getPositionMatrix(), consumers,
-                net.minecraft.client.font.TextRenderer.TextLayerType.NORMAL,
-                0, 0xF000F0);
+                true, 0, 0xF000F0);
     }
 
     private static int teamColor(PlayerEntity player) {
