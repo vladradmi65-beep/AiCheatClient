@@ -20,15 +20,23 @@ public final class HudPanel {
     public static void draw(MatrixStack matrices, int x, int y, int width, int height,
                             int accent, float opacity) {
         if (width <= 0 || height <= 0 || opacity <= 0.0F) return;
-        Render2D.roundRect(matrices, x - 3, y - 1, width + 6, height + 4,
-                Theme.RADIUS + 2, Theme.multiplyAlpha(0xFF000000, 0.06F * opacity));
-        Render2D.roundRect(matrices, x - 2, y - 2, width + 4, height + 4,
-                Theme.RADIUS + 1, Theme.multiplyAlpha(0xFF000000, 0.10F * opacity));
-        Render2D.roundRect(matrices, x - 1, y - 1, width + 2, height + 2,
-                Theme.RADIUS + 1, Theme.multiplyAlpha(0xFF000000, 0.16F * opacity));
+        // Soft layered shadow, restrained glass surface and a thin luminous edge.
+        Render2D.roundRect(matrices, x - 2, y + 3, width + 4, height + 3,
+                Theme.RADIUS + 2, Theme.multiplyAlpha(0xFF000000, 0.12F * opacity));
+        Render2D.roundRect(matrices, x - 1, y + 1, width + 2, height + 2,
+                Theme.RADIUS + 1, Theme.multiplyAlpha(0xFF000000, 0.20F * opacity));
         Render2D.roundRect(matrices, x, y, width, height, Theme.RADIUS,
-                Theme.multiplyAlpha(Theme.BG, opacity));
-        Render2D.roundRect(matrices, x, y, 2, height, 1,
-                Theme.multiplyAlpha(accent, opacity));
+                Theme.multiplyAlpha(0xE80C1018, opacity));
+        if (width > 8 && height > 8) {
+            Render2D.roundRect(matrices, x + 1, y + 1, width - 2, 1, 1,
+                    Theme.multiplyAlpha(0x30FFFFFF, opacity));
+            Render2D.roundRect(matrices, x + 1, y + 4, 2, height - 8, 1,
+                    Theme.multiplyAlpha(accent, opacity));
+            Render2D.horizontalGradient(matrices, x + 6, y + 1, width - 12, 1,
+                    Theme.multiplyAlpha(accent, 0.62F * opacity),
+                    Theme.multiplyAlpha(0xFFFFFFFF, 0.0F));
+            Render2D.roundOutline(matrices, x, y, width, height, Theme.RADIUS,
+                    Theme.multiplyAlpha(0x45C7D8F0, opacity));
+        }
     }
 }
