@@ -25,6 +25,9 @@ import net.minecraft.util.math.BlockPos;
  * the watermark is compacted to a single 20px status strip.
  */
 public final class HudRenderer {
+    private static final ItemStack TOTEM_ICON = new ItemStack(Items.TOTEM_OF_UNDYING);
+    private static final net.minecraft.item.Item[] COOLDOWN_ITEMS = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
+    private static final String[] COOLDOWN_LABELS = {"ЭНДЕР-ЖЕМЧУГ", "ПЛОД ХОРУСА"};
     private static final int PANEL = 0xD9151B2B;
     private static int accent(String id) { return Palette.forModule(ModuleManager.get(id)); }
     private static final int TEXT = 0xFFF4F7FF;
@@ -32,6 +35,7 @@ public final class HudRenderer {
     private static int framesInWindow;
     private static int currentFps;
     private static java.util.UUID targetHudEntity;
+    private static java.util.UUID targetTextEntity;
     private static float targetHudDamageTrail = 1.0F;
     private static long targetHudBarTime = System.nanoTime();
     private static long displayCacheAt, targetTextCacheAt;
@@ -297,44 +301,36 @@ public final class HudRenderer {
         int y = HudLayout.getY("totemcounter");
         HudPanel.draw(matrices, x, y, 84, 24, accent("totemcounter"));
         Render2D.rect(matrices, x, y, 2, 24, accent("totemcounter"));
-        client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
+        client.getItemRenderer().renderInGui(TOTEM_ICON, x + 5, y + 4);
         Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
     }
 
     private static void drawCooldownHud(MatrixStack matrices, MinecraftClient client) {
         int x = HudLayout.getX("cooldownhud");
         int y = HudLayout.getY("cooldownhud");
-        int row = 0;
-        int panelWidth = 202;
-        int panelHeight = 18;
         net.minecraft.client.network.ClientPlayerEntity player = client.player;
-        net.minecraft.item.Item[] tracked = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
-        String[] labels = {"ЭНДЕР-ЖЕМЧУГ", "ПЛОД ХОРУСА"};
-        float[] progress = new float[tracked.length];
-        for (int i = 0; i < tracked.length; i++) {
-            if (player.getItemCooldownManager().isCoolingDown(tracked[i])) {
-                progress[i] = player.getItemCooldownManager().getCooldownProgress(tracked[i], 0.0F);
-                row++;
-            }
-        }
-        if (row == 0) return;
-        panelHeight = 8 + row * 22;
-        HudPanel.draw(matrices, x, y, panelWidth, panelHeight, accent("cooldownhud"));
-        Render2D.rect(matrices, x, y, 2, panelHeight, accent("cooldownhud"));
-        Render2D.text(matrices, "ПЕРЕЗАРЯДКА", x + 8, y + 5, accent("cooldownhud"));
+        int rows = 0;
+        if (player.getItemCooldownManager().isCoolingDown(COOLDOWN_ITEMS[0])) rows++;
+        if (player.getItemCooldownManager().isCoolingDown(COOLDOWN_ITEMS[1])) rows++;
+        if (rows == 0) return;
+
+        int panelHeight = 8 + rows * 22;
+        int color = accent("cooldownhud");
+        HudPanel.draw(matrices, x, y, 202, panelHeight, color);
+        Render2D.rect(matrices, x, y, 2, panelHeight, color);
+        Render2D.text(matrices, "ПЕРЕЗАРЯДКА", x + 8, y + 5, color);
         int line = 0;
-        for (int i = 0; i < tracked.length; i++) {
-            if (progress[i] <= 0.0F) continue;
+        for (int i = 0; i < COOLDOWN_ITEMS.length; i++) {
+            if (!player.getItemCooldownManager().isCoolingDown(COOLDOWN_ITEMS[i])) continue;
+            float progress = player.getItemCooldownManager().getCooldownProgress(COOLDOWN_ITEMS[i], 0.0F);
             int lineY = y + 19 + line * 22;
-            String label = labels[i];
-            Render2D.text(matrices, label, x + 8, lineY + 2, TEXT);
+            Render2D.text(matrices, COOLDOWN_LABELS[i], x + 8, lineY + 2, TEXT);
             int barX = x + 116;
             int barY = lineY + 3;
-            int barWidth = 48;
-            Render2D.rect(matrices, barX, barY, barWidth, 5, 0xFF354154);
-            int remaining = Math.max(0, Math.min(barWidth, Math.round(barWidth * progress[i])));
-            Render2D.rect(matrices, barX, barY, remaining, 5, accent("cooldownhud"));
-            Render2D.text(matrices, Math.round(progress[i] * 100) + "%", x + 168, lineY + 2, 0xFFB8C6D8);
+            Render2D.rect(matrices, barX, barY, 48, 5, 0xFF354154);
+            int remaining = Math.max(0, Math.min(48, Math.round(48 * progress)));
+            Render2D.rect(matrices, barX, barY, remaining, 5, color);
+            Render2D.text(matrices, Math.round(progress * 100) + "%", x + 168, lineY + 2, 0xFFB8C6D8);
             line++;
         }
     }
@@ -414,8 +410,8 @@ public final class HudRenderer {
 
     private static void refreshTargetText(MinecraftClient client, LivingEntity target, float tickDelta) {
         long now = System.nanoTime();
-        if (target.getUuid().equals(targetHudEntity) && now - targetTextCacheAt < 250_000_000L) return;
-        targetHudEntity = target.getUuid();
+        if (target.getUuid().equals(targetTextEntity) && now - targetTextCacheAt < 250_000_000L) return;
+        targetTextEntity = target.getUuid();
         targetTextCacheAt = now;
         targetHudName = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 132);
         double distance = Math.sqrt(client.player.getLerpedPos(tickDelta)
