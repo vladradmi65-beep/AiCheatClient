@@ -43,6 +43,12 @@ public final class ShaderGuiScreen extends Screen {
 
     private final List<Hit> hits = new ArrayList<>();
     private final Map<String, Float> switchAnimation = new HashMap<>();
+    private final List<Module> visibleModules = new ArrayList<>();
+    private Category cachedCategory;
+    private String cachedSearchQuery;
+    private Module cachedDescriptionModule;
+    private int cachedDescriptionWidth = -1;
+    private String cachedDescription = "";
     private final long openedAt = System.currentTimeMillis();
 
     private Category category = Category.RENDER;
@@ -151,15 +157,21 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     private void drawModules(MatrixStack m, int x, int y, int w, int h, int mouseX, int mouseY) {
-        List<Module> modules = new ArrayList<>();
         String query = searchQuery.trim().toLowerCase(java.util.Locale.ROOT);
-        for (Module candidate : ModuleManager.getByCategory(category)) {
-            if (query.isEmpty() || candidate.getName().toLowerCase(java.util.Locale.ROOT).contains(query)
-                    || candidate.getId().toLowerCase(java.util.Locale.ROOT).contains(query)
-                    || candidate.getDescription().toLowerCase(java.util.Locale.ROOT).contains(query)) {
-                modules.add(candidate);
+        if (cachedCategory != category || !query.equals(cachedSearchQuery)) {
+            visibleModules.clear();
+            for (Module candidate : ModuleManager.getByCategory(category)) {
+                if (query.isEmpty() || candidate.getName().toLowerCase(java.util.Locale.ROOT).contains(query)
+                        || candidate.getId().toLowerCase(java.util.Locale.ROOT).contains(query)
+                        || candidate.getDescription().toLowerCase(java.util.Locale.ROOT).contains(query)) {
+                    visibleModules.add(candidate);
+                }
             }
+            cachedCategory = category;
+            cachedSearchQuery = query;
+            moduleScroll = 0;
         }
+        List<Module> modules = visibleModules;
         Render2D.text(m, category.getTitle(), x + 10, y + 10, TEXT);
         Render2D.roundRect(m, x + 8, y + 25, w - 16, 18, 5, 0xFF10131D);
         Render2D.roundOutline(m, x + 8, y + 25, w - 16, 18, 5, 0x334B5877);
@@ -207,12 +219,13 @@ public final class ShaderGuiScreen extends Screen {
         if (selected == null) return;
 
         Render2D.text(m, trim(selected.getName(), bw - 16), bx + 8, y + 15, TEXT);
-        int lineY = y + 28;
-        for (var line : textRenderer.wrapLines(Text.literal(selected.getDescription()), bw - 16)
-                .stream().limit(2).toList()) {
-            textRenderer.draw(m, line, bx + 8, lineY, MUTED);
-            lineY += 10;
+        if (cachedDescriptionModule != selected || cachedDescriptionWidth != bw - 16) {
+            cachedDescriptionModule = selected;
+            cachedDescriptionWidth = bw - 16;
+            cachedDescription = textRenderer.trimToWidth(selected.getDescription(), Math.max(0, bw - 22));
+            if (!cachedDescription.equals(selected.getDescription())) cachedDescription += "...";
         }
+        Render2D.text(m, cachedDescription, bx + 8, y + 29, MUTED);
         int cursor = y + 52;
         int bottom = y + h - 12;
 
