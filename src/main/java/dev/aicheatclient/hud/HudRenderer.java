@@ -17,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class HudRenderer {
     private static final int PANEL = 0xD9151B2B;
@@ -25,6 +26,16 @@ public final class HudRenderer {
     private static long fpsWindowStart = System.nanoTime();
     private static int framesInWindow;
     private static int currentFps;
+    private static float targetHudAlpha;
+    private static float targetHudHealth;
+    private static float targetHudHealthTrail;
+    private static float targetHudTargetHealth;
+    private static float targetHudMaxHealth = 20.0F;
+    private static UUID targetHudUuid;
+    private static String targetHudName = "";
+    private static String targetHudStatus = "";
+    private static long targetHudTextAt;
+    private static long targetHudFrameAt;
 
     private HudRenderer() { }
 
@@ -70,7 +81,7 @@ public final class HudRenderer {
         if (enabled("cps")) drawCard(matrices, "cps", "CPS  " + ClickStats.getCps(), client);
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
         if (enabled("speedometer")) drawSpeedometer(matrices, client);
-        if (enabled("targethud")) drawTargetHud(matrices, client);
+        drawTargetHud(matrices, client);
         if (enabled("armorhud")) drawArmorHud(matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
         if (enabled("totemcounter")) drawTotemCounter(matrices, client);
@@ -162,25 +173,101 @@ public final class HudRenderer {
     }
 
     private static void drawTargetHud(MatrixStack matrices, MinecraftClient client) {
-        LivingEntity target = (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hitResult
-                && hitResult.getEntity() instanceof LivingEntity living && living.isAlive()) ? living : null;
-        if (target == null || client.player == null) return;
+        long now = System.nanoTime();
+        float frameSeconds = targetHudFrameAt == 0L ? 1.0F / 60.0F
+                : Math.min(0.05F, Math.max(0.0F, (now - targetHudFrameAt) / 1_000_000_000.0F));
+        targetHudFrameAt = now;
+
+        LivingEntity target = null;
+        if (enabled("targethud") && client.player != null && client.world != null
+                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity living
+                && living != client.player && living.isAlive() && !living.isRemoved()
+                && !living.isInvisible() && living.getWorld() == client.world) {
+            target = living;
+        }
+
+        boolean visible = target != null;
+        targetHudAlpha = clamp01(targetHudAlpha + (visible ? frameSeconds * 8.0F : -frameSeconds * 6.0F));
+        if (visible) {
+            float maxHealth = Math.max(1.0F, target.getMaxHealth());
+            float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
+            float progress = health / maxHealth;
+
+            if (!target.getUuid().equals(targetHudUuid)) {
+                targetHudUuid = target.getUuid();
+                targetHudHealth = progress;
+                targetHudHealthTrail = progress;
+                targetHudTargetHealth = progress;
+                targetHudTextAt = 0L;
+            }
+            targetHudTargetHealth = progress;
+            targetHudMaxHealth = maxHealth;
+            targetHudHealth += (targetHudTargetHealth - targetHudHealth)
+                    * Math.min(1.0F, frameSeconds * 14.0F);
+            targetHudHealthTrail += (targetHudTargetHealth - targetHudHealthTrail)
+                    * Math.min(1.0F, frameSeconds * 3.2F);
+
+            if (now - targetHudTextAt >= 100_000_000L) {
+                String rawName = target.getDisplayName().getString();
+                String trimmed = client.textRenderer.trimToWidth(rawName, 154);
+                targetHudName = trimmed.equals(rawName) ? trimmed : trimmed + "...";
+                double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
+                targetHudStatus = String.format(java.util.Locale.ROOT,
+                        "%.1f / %.1f HP   •   %.1f m", health, maxHealth, distance);
+                targetHudTextAt = now;
+            }
+        }
+
+        if (targetHudAlpha <= 0.01F || client.player == null) return;
+
         int x = HudLayout.getX("targethud");
         int y = HudLayout.getY("targethud");
-        int width = 180;
-        Render2D.glassPanel(matrices, x, y, width, 42, accent("targethud"));
-        Render2D.rect(matrices, x, y, 2, 42, accent("targethud"));
-        String name = target.getDisplayName().getString();
-        if (name.length() > 22) name = name.substring(0, 22);
-        Render2D.text(matrices, name, x + 9, y + 6, TEXT);
-        float maxHealth = Math.max(1.0F, target.getMaxHealth());
-        float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
-        Render2D.rect(matrices, x + 9, y + 22, 160, 5, 0xFF354154);
-        Render2D.rect(matrices, x + 9, y + 22,
-                Math.round(160.0F * health / maxHealth), 5, 0xFF6BD49A);
-        double distance = Math.sqrt(client.player.getPos().squaredDistanceTo(target.getPos()));
-        String status = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.1fm", health, distance);
-        Render2D.text(matrices, status, x + 9, y + 30, 0xFFB8C6D8);
+        int width = 184;
+        int height = 48;
+        float scale = 0.94F + targetHudAlpha * 0.06F;
+        int accent = accent("targethud");
+        int alphaBackground = withAlpha(0xE50D1525, targetHudAlpha);
+        int alphaOutline = withAlpha(0x657CCFFF, targetHudAlpha);
+        int alphaAccent = withAlpha(accent, targetHudAlpha);
+        int alphaText = withAlpha(TEXT, targetHudAlpha);
+        int alphaMuted = withAlpha(0xFFB8C6D8, targetHudAlpha);
+
+        matrices.push();
+        matrices.translate(x + width / 2.0F, y + height / 2.0F, 0.0F);
+        matrices.scale(scale, scale, 1.0F);
+        matrices.translate(-(x + width / 2.0F), -(y + height / 2.0F), 0.0F);
+
+        Render2D.roundRect(matrices, x, y, width, height, 6, alphaBackground);
+        Render2D.roundOutline(matrices, x, y, width, height, 6, alphaOutline);
+        Render2D.roundRect(matrices, x, y + 5, 2, height - 10, 1, alphaAccent);
+        Render2D.text(matrices, targetHudName, x + 9, y + 6, alphaText);
+
+        int barX = x + 9;
+        int barY = y + 24;
+        int barWidth = 166;
+        Render2D.roundRect(matrices, barX, barY, barWidth, 5, 2,
+                withAlpha(0xFF303B50, targetHudAlpha));
+        int trailWidth = Math.max(0, Math.min(barWidth,
+                Math.round(barWidth * targetHudHealthTrail)));
+        int healthWidth = Math.max(0, Math.min(barWidth,
+                Math.round(barWidth * targetHudHealth)));
+        Render2D.roundRect(matrices, barX, barY, trailWidth, 5, 2,
+                withAlpha(0xFFFFB86B, targetHudAlpha));
+        Render2D.roundRect(matrices, barX, barY, healthWidth, 5, 2,
+                withAlpha(0xFF70D9A0, targetHudAlpha));
+        Render2D.text(matrices, targetHudStatus, x + 9, y + 34, alphaMuted);
+        matrices.pop();
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        int original = (color >>> 24) & 0xFF;
+        int adjusted = Math.max(0, Math.min(255, Math.round(original * clamp01(alpha))));
+        return (color & 0x00FFFFFF) | (adjusted << 24);
     }
 
     private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
