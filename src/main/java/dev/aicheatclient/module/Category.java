@@ -14,4 +14,9 @@ public enum Category {
     public String getName() {
         return name;
     }
+
+    /** Display label used by the ClickGUI and module preview. */
+    public String getTitle() {
+        return name;
+    }
 }
