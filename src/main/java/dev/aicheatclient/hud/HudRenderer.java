@@ -60,6 +60,8 @@ public final class HudRenderer {
     }
 
     private static void render(MatrixStack matrices, float tickDelta) {
+        Render2D.beginBatch();
+        try {
         MinecraftClient client = MinecraftClient.getInstance();
         int fpsValue = updateFpsCounter();
         if (client.player == null) return;
@@ -89,6 +91,9 @@ public final class HudRenderer {
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
         if (enabled("musicplayer")) drawMusicPlayer(matrices, client);
         if (enabled("arraylist")) HudArrayList.render(matrices, client);
+        } finally {
+            Render2D.endBatch();
+        }
     }
 
     private static boolean enabled(String id) {

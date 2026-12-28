@@ -1,6 +1,11 @@
 package dev.aicheatclient.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
@@ -20,6 +25,8 @@ public final class Render2D {
     private static Identifier customAvatar;
     private static boolean avatarChecked;
     private static Identifier localAvatarTexture;
+    private static boolean batching;
+    private static boolean bufferOpen;
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
@@ -29,6 +36,10 @@ public final class Render2D {
 
     public static void verticalGradient(MatrixStack matrices, int x, int y, int width, int height, int top, int bottom) {
         if (width <= 0 || height <= 0) return;
+        if (batching) {
+            quad(matrices, x, y, x + width, y + height, top, bottom, bottom, top);
+            return;
+        }
         for (int row = 0; row < height; row++) {
             float t = height <= 1 ? 0.0F : row / (float) (height - 1);
             rect(matrices, x, y + row, width, 1, mix(top, bottom, t));
@@ -37,6 +48,10 @@ public final class Render2D {
 
     public static void horizontalGradient(MatrixStack matrices, int x, int y, int width, int height, int left, int right) {
         if (width <= 0 || height <= 0) return;
+        if (batching) {
+            quad(matrices, x, y, x + width, y + height, left, left, right, right);
+            return;
+        }
         for (int column = 0; column < width; column++) {
             float t = width <= 1 ? 0.0F : column / (float) (width - 1);
             rect(matrices, x + column, y, 1, height, mix(left, right, t));
@@ -108,6 +123,7 @@ public final class Render2D {
     }
 
     public static void avatar(MatrixStack matrices, int x, int y, int size, int accent, float alpha) {
+        flushBatch();
         MinecraftClient client = MinecraftClient.getInstance();
         if (!avatarChecked) {
             avatarChecked = true;
@@ -135,11 +151,13 @@ public final class Render2D {
     }
 
     public static void mark(MatrixStack matrices, int x, int y, int size) {
+        flushBatch();
         MinecraftClient.getInstance().getTextureManager().bindTexture(CLIENT_MARK);
         DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, size, size, 64, 64);
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {
+        flushBatch();
         MinecraftClient.getInstance().textRenderer.drawWithShadow(matrices, value, (float) x, (float) y, color);
     }
 
