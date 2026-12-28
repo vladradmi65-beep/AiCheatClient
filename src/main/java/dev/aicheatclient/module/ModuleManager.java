@@ -36,15 +36,15 @@ public final class ModuleManager {
         register("pinghud", "Пинг", "Текущая задержка соединения с сервером.", Category.RENDER, true, false);
         register("fps", "FPS", "Счётчик кадров в секунду.", Category.RENDER, true, true);
 
-        register("ambience", "Окружение", "Локальная погода: ясно, дождь, гроза или снег.", Category.RENDER, true, false)
-                .addSetting(ModuleSetting.mode("mode", "Погода", "Выбери локальную погоду.", "clear", "clear", "rain", "storm", "snow"))
+        register("ambience", "Окружение", "Локальная погода: ясно, дождь, гроза или снег.", Category.RENDER, true, true)
+                .addSetting(ModuleSetting.mode("mode", "Погода", "Выбери локальную погоду.", "snow", "clear", "rain", "storm", "snow"))
                 .addSetting(ModuleSetting.mode("time", "Время суток", "Локальное время суток (только визуально).", "server", "server", "day", "sunset", "night", "midnight"))
-                .addSetting(ModuleSetting.slider("snowdensity", "Плотность снега", "Количество объёмных снежинок вокруг игрока.", 2, 1, 4, 1))
+                .addSetting(ModuleSetting.slider("snowdensity", "Плотность снега", "Плотность локального снегопада в процентах.", 58, 10, 100, 1))
                 .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
 
-        register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, false);
+        register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, true);
 
-        register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект вокруг существа под прицелом.", Category.RENDER, true, false)
+        register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект только вокруг видимого существа под прицелом.", Category.RENDER, true, true)
                 .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
                 .addSetting(ModuleSetting.toggle("softglow", "Мягкое свечение", "Добавляет мягкий световой контур.", true))
                 .addSetting(ModuleSetting.slider("speed", "Скорость анимации", "Скорость движения частиц и орбит.", 1.0, 0.4, 2.0, 0.2));
