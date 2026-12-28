@@ -69,18 +69,18 @@ public final class SnowEngine {
 
         for (int i = 0; i < renderCount; i++) {
             Flake flake = FLAKES[i];
-            float depth = 0.35F + flake.z * 0.65F;
-            float size = 0.65F + flake.z * 2.1F;
+            float depth = 0.20F + flake.z * 0.80F;
+            float size = 0.45F + depth * 2.35F;
             flake.phase += dt * (1.3F + flake.z * 1.4F);
-            flake.x += (wind * 0.20F * depth + (float) Math.sin(flake.phase) * 0.055F) * dt;
-            flake.y += (0.55F + speed * 0.65F * depth) * dt;
+            flake.x += (wind * 0.24F * depth + (float) Math.sin(flake.phase) * (0.035F + depth * 0.035F)) * dt;
+            flake.y += (0.42F + speed * 0.82F * depth) * dt;
             if (flake.y > 1.04F || flake.x < -0.08F || flake.x > 1.08F) reset(flake, false);
 
             float sway = (float) Math.sin(flake.phase + flake.phaseOffset) * (1.0F + flake.z * 2.0F);
             float x = flake.x * width + sway;
             float y = flake.y * height;
             float arm = size;
-            float alpha = Math.max(35, Math.min(210, Math.round(45.0F + flake.z * 165.0F))) / 255.0F;
+            float alpha = Math.max(28, Math.min(220, Math.round(28.0F + depth * 192.0F))) / 255.0F;
             vertex(buffer, matrix, x - arm, y - arm, alpha);
             vertex(buffer, matrix, x - arm, y + arm, alpha);
             vertex(buffer, matrix, x + arm, y + arm, alpha);
@@ -102,7 +102,7 @@ public final class SnowEngine {
     private static void reset(Flake flake, boolean initial) {
         flake.x = RANDOM.nextFloat();
         flake.y = initial ? RANDOM.nextFloat() : -0.02F - RANDOM.nextFloat() * 0.08F;
-        flake.z = 0.15F + RANDOM.nextFloat() * 0.85F;
+        flake.z = 0.20F + RANDOM.nextFloat() * 0.80F;
         flake.phase = RANDOM.nextFloat() * 6.2831855F;
         flake.phaseOffset = RANDOM.nextFloat() * 6.2831855F;
     }
