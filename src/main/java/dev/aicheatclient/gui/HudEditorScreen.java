@@ -23,19 +23,19 @@ public final class HudEditorScreen extends Screen {
 
     public HudEditorScreen() {
         super(Text.literal("Редактор HUD"));
-        widgets.add(new Widget("watermark", "ЛОГОТИП", 190, 18));
+        widgets.add(new Widget("watermark", "ЛОГОТИП", 230, 18));
         widgets.add(new Widget("coordinates", "КООРДИНАТЫ", 190, 18));
         widgets.add(new Widget("directionhud", "НАПРАВЛЕНИЕ", 112, 18));
         widgets.add(new Widget("biomehud", "БИОМ", 170, 18));
         widgets.add(new Widget("worldtimehud", "ВРЕМЯ МИРА", 120, 18));
         widgets.add(new Widget("pinghud", "ПИНГ", 100, 18));
         widgets.add(new Widget("fps", "FPS", 85, 18));
-        widgets.add(new Widget("targethud", "ИНФО О ЦЕЛИ", 180, 42));
+        widgets.add(new Widget("targethud", "ИНФО О ЦЕЛИ", 184, 48));
         widgets.add(new Widget("cps", "CPS", 85, 18));
         widgets.add(new Widget("keystrokes", "КЛАВИШИ", 66, 66));
         widgets.add(new Widget("speedometer", "СКОРОСТЬ", 150, 18));
         widgets.add(new Widget("armorhud", "БРОНЯ", 104, 28));
-        widgets.add(new Widget("potionhud", "ЭФФЕКТЫ", 190, 55));
+        widgets.add(new Widget("potionhud", "ЭФФЕКТЫ", 220, 81));
         widgets.add(new Widget("totemcounter", "ТОТЕМЫ", 84, 24));
         widgets.add(new Widget("cooldownhud", "ПЕРЕЗАРЯДКА", 202, 52));
     }
