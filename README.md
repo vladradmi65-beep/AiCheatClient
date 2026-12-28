@@ -12,7 +12,7 @@ Use the latest successful GitHub Actions workflow artifact. Install the jar in t
 - Drag HUD elements with `/aichud edit`.
 
 ## Modules
-- **Render:** Watermark (FPS + ping), Coordinates, FPS, client-side Ambience (clear/rain/storm/snow), TargetHUD (only the entity under the crosshair), CPS, Keystrokes, Speedometer, CustomCrosshair, ArmorHUD, PotionHUD, TotemCounter, CooldownHUD, and WinterTheme.
+- **Render:** Watermark (FPS + ping), Coordinates, FPS, client-side Ambience (clear/rain/storm/snow), TargetHUD (only the visible living entity under the crosshair), TargetESP (visible crosshair target only; no wall bypass), CPS, Keystrokes, Speedometer, CustomCrosshair, ArmorHUD, PotionHUD, TotemCounter, CooldownHUD, and WinterTheme.
 - **Player:** AutoSprint only. It respects normal vanilla sprint conditions and supports Forward or Omni movement.
 
 Combat automation, combat targeting, server command helpers, mining/farming automation, and other non-visual gameplay modules have been removed. The client does not bypass server permissions or anti-cheat rules.
