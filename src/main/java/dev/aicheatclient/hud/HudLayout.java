@@ -31,14 +31,14 @@ public final class HudLayout {
         POSITIONS.put("worldtimehud", new Position(8, 96));
         POSITIONS.put("pinghud", new Position(8, 118));
         POSITIONS.put("fps", new Position(8, 140));
-        POSITIONS.put("targethud", new Position(8, 76));
+        POSITIONS.put("targethud", new Position(8, 164));
         POSITIONS.put("cps", new Position(8, 120));
-        POSITIONS.put("keystrokes", new Position(8, 350));
-        POSITIONS.put("speedometer", new Position(8, 450));
-        POSITIONS.put("armorhud", new Position(8, 150));
-        POSITIONS.put("potionhud", new Position(8, 198));
-        POSITIONS.put("totemcounter", new Position(8, 278));
-        POSITIONS.put("cooldownhud", new Position(100, 278));
+        POSITIONS.put("keystrokes", new Position(8, 380));
+        POSITIONS.put("speedometer", new Position(8, 460));
+        POSITIONS.put("armorhud", new Position(8, 220));
+        POSITIONS.put("potionhud", new Position(8, 258));
+        POSITIONS.put("totemcounter", new Position(8, 338));
+        POSITIONS.put("cooldownhud", new Position(100, 338));
         POSITIONS.put("customcrosshair", new Position(8, 8));
     }
 
@@ -103,14 +103,14 @@ public final class HudLayout {
             case "worldtimehud" -> POSITIONS.put(id, new Position(8, 96));
             case "pinghud" -> POSITIONS.put(id, new Position(8, 118));
             case "fps" -> POSITIONS.put(id, new Position(8, 140));
-            case "targethud" -> POSITIONS.put(id, new Position(8, 76));
+            case "targethud" -> POSITIONS.put(id, new Position(8, 164));
             case "cps" -> POSITIONS.put(id, new Position(8, 120));
-            case "keystrokes" -> POSITIONS.put(id, new Position(8, 350));
-            case "speedometer" -> POSITIONS.put(id, new Position(8, 450));
-            case "armorhud" -> POSITIONS.put(id, new Position(8, 150));
-            case "potionhud" -> POSITIONS.put(id, new Position(8, 198));
-            case "totemcounter" -> POSITIONS.put(id, new Position(8, 278));
-            case "cooldownhud" -> POSITIONS.put(id, new Position(100, 278));
+            case "keystrokes" -> POSITIONS.put(id, new Position(8, 380));
+            case "speedometer" -> POSITIONS.put(id, new Position(8, 460));
+            case "armorhud" -> POSITIONS.put(id, new Position(8, 220));
+            case "potionhud" -> POSITIONS.put(id, new Position(8, 258));
+            case "totemcounter" -> POSITIONS.put(id, new Position(8, 338));
+            case "cooldownhud" -> POSITIONS.put(id, new Position(100, 338));
             case "customcrosshair" -> POSITIONS.put(id, new Position(8, 8));
             default -> { }
         }
