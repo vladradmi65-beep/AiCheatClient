@@ -10,7 +10,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mouse-driven editor for the on-screen HUD layout. */
+/** Mouse-driven editor for the on-screen HUD layout; widget hitboxes match their render sizes. */
 public final class HudEditorScreen extends Screen {
     private static final int PANEL = 0xE6101A29;
     private static final int ACCENT = 0xFF70C7FF;
