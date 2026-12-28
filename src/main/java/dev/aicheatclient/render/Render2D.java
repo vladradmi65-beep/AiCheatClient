@@ -29,13 +29,66 @@ public final class Render2D {
     private static boolean bufferOpen;
     private Render2D() { }
 
+    /** Starts a HUD-only GPU batch. Primitive quads are submitted together until a text/texture boundary. */
+    public static void beginBatch() {
+        flushBatch();
+        batching = true;
+    }
+
+    public static void endBatch() {
+        flushBatch();
+        batching = false;
+    }
+
+    public static void flushBatch() {
+        if (!bufferOpen) return;
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        Tessellator.getInstance().draw();
+        bufferOpen = false;
+    }
+
+    private static void ensureBuffer() {
+        if (bufferOpen) return;
+        Tessellator.getInstance().getBuffer().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferOpen = true;
+    }
+
+    private static void vertex(MatrixStack matrices, float x, float y, int color) {
+        float a = ((color >>> 24) & 255) / 255.0F;
+        float red = ((color >>> 16) & 255) / 255.0F;
+        float green = ((color >>> 8) & 255) / 255.0F;
+        float blue = (color & 255) / 255.0F;
+        Tessellator.getInstance().getBuffer()
+                .vertex(matrices.peek().getPositionMatrix(), x, y, 0.0F)
+                .color(red, green, blue, a).next();
+    }
+
+    private static void quad(MatrixStack matrices, float x1, float y1, float x2, float y2,
+                             int topLeft, int bottomLeft, int bottomRight, int topRight) {
+        ensureBuffer();
+        vertex(matrices, x1, y1, topLeft);
+        vertex(matrices, x1, y2, bottomLeft);
+        vertex(matrices, x2, y2, bottomRight);
+        vertex(matrices, x2, y1, topRight);
+    }
+
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
         if (width <= 0 || height <= 0) return;
-        DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
+        if (!batching) {
+            DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
+            return;
+        }
+        quad(matrices, x, y, x + width, y + height, color, color, color, color);
     }
 
     public static void verticalGradient(MatrixStack matrices, int x, int y, int width, int height, int top, int bottom) {
         if (width <= 0 || height <= 0) return;
+        if (batching) {
+            quad(matrices, x, y, x + width, y + height, top, bottom, bottom, top);
+            return;
+        }
         if (batching) {
             quad(matrices, x, y, x + width, y + height, top, bottom, bottom, top);
             return;
@@ -48,6 +101,10 @@ public final class Render2D {
 
     public static void horizontalGradient(MatrixStack matrices, int x, int y, int width, int height, int left, int right) {
         if (width <= 0 || height <= 0) return;
+        if (batching) {
+            quad(matrices, x, y, x + width, y + height, left, left, right, right);
+            return;
+        }
         if (batching) {
             quad(matrices, x, y, x + width, y + height, left, left, right, right);
             return;
@@ -124,6 +181,7 @@ public final class Render2D {
 
     public static void avatar(MatrixStack matrices, int x, int y, int size, int accent, float alpha) {
         flushBatch();
+        flushBatch();
         MinecraftClient client = MinecraftClient.getInstance();
         if (!avatarChecked) {
             avatarChecked = true;
@@ -152,11 +210,13 @@ public final class Render2D {
 
     public static void mark(MatrixStack matrices, int x, int y, int size) {
         flushBatch();
+        flushBatch();
         MinecraftClient.getInstance().getTextureManager().bindTexture(CLIENT_MARK);
         DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, size, size, 64, 64);
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {
+        flushBatch();
         flushBatch();
         MinecraftClient.getInstance().textRenderer.drawWithShadow(matrices, value, (float) x, (float) y, color);
     }
