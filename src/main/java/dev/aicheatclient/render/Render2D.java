@@ -9,7 +9,6 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -18,7 +17,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
-/** Shared crisp 2D primitives used by every HUD element. */
+/** Shared 2D primitives; HUD rendering uses batched position-color GPU quads. */
 public final class Render2D {
     private static final Identifier TARGET_AVATAR = new Identifier("aicheatclient", "textures/gui/target-avatar.png");
     private static final Identifier CLIENT_MARK = new Identifier("aicheatclient", "textures/gui/client-mark.png");
