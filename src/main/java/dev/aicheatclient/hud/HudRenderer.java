@@ -19,8 +19,6 @@ import net.minecraft.item.Items;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Performance/UI refactor: common panel styling is delegated to HudPanel;
@@ -250,27 +248,31 @@ public final class HudRenderer {
     }
 
     private static void drawPotionHud(MatrixStack matrices, MinecraftClient client) {
-        List<StatusEffectInstance> effects = new ArrayList<>(client.player.getStatusEffects());
+        java.util.Collection<StatusEffectInstance> effects = client.player.getStatusEffects();
         if (effects.isEmpty()) return;
         int x = HudLayout.getX("potionhud");
         int y = HudLayout.getY("potionhud");
         Module potionModule = ModuleManager.get("potionhud");
-        int visible = Math.min((int) potionModule.getNumber("maxeffects", 5), effects.size());
+        int limit = Math.max(1, Math.min(10, (int) potionModule.getNumber("maxeffects", 5)));
         boolean showDuration = potionModule.getBoolean("duration", true);
+        int visible = Math.min(limit, effects.size());
         int panelWidth = showDuration ? 220 : 188;
         HudPanel.draw(matrices, x, y, panelWidth, 16 + visible * 13, accent("potionhud"));
         Render2D.rect(matrices, x, y, 2, 16 + visible * 13, accent("potionhud"));
         Render2D.text(matrices, "ЭФФЕКТЫ", x + 8, y + 5, accent("potionhud"));
-        for (int i = 0; i < visible; i++) {
-            StatusEffectInstance effect = effects.get(i);
+
+        int index = 0;
+        for (StatusEffectInstance effect : effects) {
+            if (index >= visible) break;
             String name = effect.getEffectType().getName().getString();
             int amplifier = effect.getAmplifier() + 1;
-            String line = name + "  " + amplifier;
-            Render2D.text(matrices, line, x + 8, y + 17 + i * 13, TEXT);
+            Render2D.text(matrices, name + "  " + amplifier,
+                    x + 8, y + 17 + index * 13, TEXT);
             if (showDuration) {
                 Render2D.text(matrices, formatDuration(effect.getDuration()),
-                        x + 150, y + 17 + i * 13, 0xFF9FB2C9);
+                        x + 150, y + 17 + index * 13, 0xFF9FB2C9);
             }
+            index++;
         }
     }
 
