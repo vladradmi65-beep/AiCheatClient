@@ -15,6 +15,7 @@ public class Module {
     private final Category category;
     private final boolean implemented;
     private boolean enabled;
+    private int keyCode = -1;
 
     private final List<ModuleSetting> settings = new ArrayList<>();
 
@@ -83,6 +84,19 @@ public class Module {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    /** Load persisted state without firing lifecycle hooks during startup. */
+    public void loadEnabled(boolean value) {
+        this.enabled = value;
+    }
+
+    public int getKeyCode() {
+        return keyCode;
+    }
+
+    public void setKeyCode(int keyCode) {
+        this.keyCode = keyCode;
     }
 
     public void setEnabled(boolean value) {
