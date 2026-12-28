@@ -22,8 +22,6 @@ public final class ModuleManager {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
 
         // ====== PLAYER ======
-        registerModule(new KillAuraModule());
-
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
 
@@ -109,11 +107,6 @@ public final class ModuleManager {
                 }
             }
         }
-    }
-
-    private static Module registerModule(Module module) {
-        MODULES.add(module);
-        return module;
     }
 
     private static Module register(String id, String name, String description, Category category,
