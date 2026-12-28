@@ -1,5 +1,7 @@
 package dev.aicheatclient.module;
 
+import dev.aicheatclient.input.ModuleStateConfig;
+
 import net.minecraft.client.MinecraftClient;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -107,6 +109,7 @@ public class Module {
         } else {
             onDisable();
         }
+        ModuleStateConfig.save();
     }
 
     public void toggle() {
