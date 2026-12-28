@@ -7,6 +7,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.util.math.Matrix4f;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -115,8 +123,9 @@ public final class SnowAmbience {
             particle.x = x;
             particle.y = y;
             particle.z = z;
-            particle.size = 0.018D + RANDOM.nextDouble() * (0.018D + particle.layer * 0.008D);
-            particle.speed = 0.025D + RANDOM.nextDouble() * 0.018D + particle.layer * 0.009D;
+            particle.depth = 0.20D + RANDOM.nextDouble() * 0.80D;
+            particle.size = 0.014D + particle.depth * 0.032D;
+            particle.speed = 0.018D + particle.depth * 0.034D;
             particle.phase = RANDOM.nextDouble() * Math.PI * 2.0D;
             particle.visible = true;
             return;
@@ -190,40 +199,61 @@ public final class SnowAmbience {
         context.matrixStack().push();
         try {
             context.matrixStack().translate(-camera.x, -camera.y, -camera.z);
-            drawSnowfall(context, lines, activeCount);
+            drawSnowfall(context, activeCount);
             if (module.getBoolean("footprints", true)) drawFootprints(context, lines);
         } finally {
             context.matrixStack().pop();
         }
     }
 
-    private static void drawSnowfall(WorldRenderContext context, VertexConsumer lines, int count) {
+    /**
+     * Draws all world snowflakes in one reusable POSITION_COLOR quad batch.
+     * Particle depth controls size, fall speed (during tick), wind response and alpha.
+     */
+    private static void drawSnowfall(WorldRenderContext context, int count) {
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
         long worldTime = context.world().getTime();
         double tickDelta = context.tickDelta();
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+
         for (int i = 0; i < count; i++) {
             Particle particle = PARTICLES[i];
             if (!particle.visible) continue;
+            double depth = 0.20D + particle.depth * 0.80D;
             double y = particle.y - particle.speed * tickDelta;
-            BlockPos pos = new BlockPos(particle.x, y, particle.z);
-            if (!isOpenSky((ClientWorld) context.world(), pos)) continue;
+            double sway = Math.sin((worldTime + tickDelta) * 0.045D + particle.phase) * 0.025D * depth;
+            double half = particle.size * (0.55D + depth * 0.85D);
+            float alpha = (float) (0.12D + depth * 0.62D);
+            float red = 0.91F, green = 0.96F, blue = 1.0F;
 
-            double sway = Math.sin((worldTime + tickDelta) * 0.045D + particle.phase) * 0.025D;
-            double size = particle.size;
-            float alpha = 0.38F + particle.layer * 0.13F;
-            int color = 0xFFEAF6FF;
-            Render3D.line(context.matrixStack(), lines,
-                    particle.x - size + sway, y, particle.z,
-                    particle.x + size + sway, y, particle.z, color, alpha);
-            Render3D.line(context.matrixStack(), lines,
-                    particle.x + sway, y - size, particle.z,
-                    particle.x + sway, y + size, particle.z, color, alpha);
-            Render3D.line(context.matrixStack(), lines,
-                    particle.x - size * 0.65D + sway, y - size * 0.65D, particle.z,
-                    particle.x + size * 0.65D + sway, y + size * 0.65D, particle.z, color, alpha * 0.72F);
-            Render3D.line(context.matrixStack(), lines,
-                    particle.x - size * 0.65D + sway, y + size * 0.65D, particle.z,
-                    particle.x + size * 0.65D + sway, y - size * 0.65D, particle.z, color, alpha * 0.72F);
+            // Two slim crossed quads form a small snow crystal in the vertical plane.
+            putQuad(buffer, matrix, particle.x + sway - half, y - half * 0.10D, particle.z,
+                    particle.x + sway + half, y + half * 0.10D, particle.z, red, green, blue, alpha);
+            putQuad(buffer, matrix, particle.x + sway - half * 0.10D, y - half, particle.z,
+                    particle.x + sway + half * 0.10D, y + half, particle.z, red, green, blue, alpha * 0.82F);
         }
+
+        BufferRenderer.drawWithShader(buffer.end());
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+    }
+
+    private static void putQuad(BufferBuilder buffer, Matrix4f matrix,
+                                double x1, double y1, double z,
+                                double x2, double y2, double ignoredZ,
+                                float red, float green, float blue, float alpha) {
+        buffer.vertex(matrix, (float) x1, (float) y1, (float) z).color(red, green, blue, alpha).next();
+        buffer.vertex(matrix, (float) x1, (float) y2, (float) z).color(red, green, blue, alpha).next();
+        buffer.vertex(matrix, (float) x2, (float) y2, (float) z).color(red, green, blue, alpha).next();
+        buffer.vertex(matrix, (float) x2, (float) y1, (float) z).color(red, green, blue, alpha).next();
     }
 
     private static void drawFootprints(WorldRenderContext context, VertexConsumer lines) {
@@ -271,7 +301,7 @@ public final class SnowAmbience {
 
     private static final class Particle {
         final int layer;
-        double x, y, z, size, speed, phase;
+        double x, y, z, size, speed, phase, depth;
         boolean visible;
 
         Particle(int index) {
