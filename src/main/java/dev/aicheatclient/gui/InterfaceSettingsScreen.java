@@ -9,6 +9,7 @@ import dev.aicheatclient.render.Palette;
 import dev.aicheatclient.render.Render2D;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -69,12 +70,13 @@ public final class InterfaceSettingsScreen extends Screen {
     private int panelY() { return (height - panelHeight()) / 2; }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        renderBackground(matrices);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        MatrixStack matrices = context.getMatrices();
+        renderBackground(context, mouseX, mouseY, delta);
         if (interfaceModule == null) {
             Render2D.centeredText(matrices, "Модуль интерфейса не найден",
                     width / 2, height / 2, 0xFFFFFFFF);
-            super.render(matrices, mouseX, mouseY, delta);
+            super.render(context, mouseX, mouseY, delta);
             return;
         }
 
@@ -323,7 +325,8 @@ public final class InterfaceSettingsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        double amount = verticalAmount;
         int px = panelX();
         int py = panelY();
         int listX = px + 14;
@@ -335,7 +338,7 @@ public final class InterfaceSettingsScreen extends Screen {
             scroll = Math.max(0, Math.min(maxScroll, scroll + (amount < 0 ? 1 : -1)));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
