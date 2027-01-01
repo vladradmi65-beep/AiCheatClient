@@ -1,7 +1,13 @@
 package dev.aicheatclient.render;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawableHelper;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 
 public final class Render2D {
@@ -9,7 +15,17 @@ public final class Render2D {
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
         if (width <= 0 || height <= 0) return;
-        DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        var matrix = matrices.peek().getPositionMatrix();
+        buffer.vertex(matrix, x, y, 0.0f).color(color);
+        buffer.vertex(matrix, x, y + height, 0.0f).color(color);
+        buffer.vertex(matrix, x + width, y + height, 0.0f).color(color);
+        buffer.vertex(matrix, x + width, y, 0.0f).color(color);
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        RenderSystem.disableBlend();
     }
 
     /** Отступ строки от края для скруглённого угла. */
