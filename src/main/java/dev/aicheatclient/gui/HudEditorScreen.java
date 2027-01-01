@@ -24,6 +24,7 @@ public final class HudEditorScreen extends Screen {
 
     public HudEditorScreen() {
         super(Text.literal("Редактор HUD"));
+        widgets.add(new Widget("ambiencehud", "ОКРУЖЕНИЕ", 132, 36));
         widgets.add(new Widget("watermark", "ЛОГОТИП", 230, 18));
         widgets.add(new Widget("coordinates", "КООРДИНАТЫ", 190, 18));
         widgets.add(new Widget("directionhud", "НАПРАВЛЕНИЕ", 112, 18));
