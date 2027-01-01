@@ -9,6 +9,7 @@ import dev.aicheatclient.input.ModuleSettingsConfig;
 import dev.aicheatclient.input.ModuleStateConfig;
 import dev.aicheatclient.module.ModuleManager;
 import dev.aicheatclient.render.SnowAmbience;
+import dev.aicheatclient.render.EntityESP;
 import dev.aicheatclient.render.TargetESP;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -17,6 +18,7 @@ public final class AiCheatClientClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModuleManager.initialize();
         TargetESP.register();
+        EntityESP.register();
         ModuleBindConfig.load();
         ModuleSettingsConfig.load();
         ModuleStateConfig.load();
