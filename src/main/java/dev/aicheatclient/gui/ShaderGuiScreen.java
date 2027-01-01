@@ -185,13 +185,8 @@ public final class ShaderGuiScreen extends Screen {
         if (selected == null) return;
 
         Render2D.text(m, trim(selected.getName(), bw - 16), bx + 8, y + 15, TEXT);
-        int lineY = y + 28;
-        for (var line : textRenderer.wrapLines(Text.literal(selected.getDescription()), bw - 16)
-                .stream().limit(2).toList()) {
-            Render2D.text(m, line.getString(), bx + 8, lineY, MUTED);
-            lineY += 10;
-        }
-        int cursor = y + 52;
+        Render2D.text(m, trim(selected.getDescription(), bw - 16), bx + 8, y + 28, MUTED);
+        int cursor = y + 42;
         int bottom = y + h - 12;
 
         if ("interface".equals(selected.getId())) {
