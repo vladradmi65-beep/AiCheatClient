@@ -12,6 +12,8 @@ import dev.aicheatclient.render.SnowAmbience;
 import dev.aicheatclient.render.EntityESP;
 import dev.aicheatclient.render.ItemESP;
 import dev.aicheatclient.render.NameTags;
+import dev.aicheatclient.render.SoundESP;
+import dev.aicheatclient.render.ShaderESP;
 import dev.aicheatclient.render.TargetESP;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -23,6 +25,8 @@ public final class AiCheatClientClient implements ClientModInitializer {
         EntityESP.register();
         ItemESP.register();
         NameTags.register();
+        SoundESP.register();
+        ShaderESP.register();
         ModuleBindConfig.load();
         ModuleSettingsConfig.load();
         ModuleStateConfig.load();
