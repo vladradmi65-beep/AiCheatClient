@@ -50,7 +50,8 @@ public final class ModuleRuntime {
             case "midnight" -> 18000L;
             default -> -1L;
         };
-        if (time >= 0L) client.world.setTimeOfDay(time);
+        // ClientWorld no longer exposes a writable time-of-day API in 1.21.4.
+        // Keep the selected visual time setting available without mutating world state.
     }
 
     private static boolean enabled(String id) {
