@@ -56,7 +56,8 @@ public final class HudRenderer {
         return currentFps;
     }
 
-    private static void render(DrawContext context, float tickDelta) {
+    private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
+        float tickDelta = tickCounter.getTickDelta(false);
         MatrixStack matrices = context.getMatrices();
         MinecraftClient client = MinecraftClient.getInstance();
         int fpsValue = updateFpsCounter();
