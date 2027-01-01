@@ -188,7 +188,7 @@ public final class ShaderGuiScreen extends Screen {
         int lineY = y + 28;
         for (var line : textRenderer.wrapLines(Text.literal(selected.getDescription()), bw - 16)
                 .stream().limit(2).toList()) {
-            textRenderer.draw(m, line, bx + 8, lineY, MUTED);
+            Render2D.text(m, line.getString(), bx + 8, lineY, MUTED);
             lineY += 10;
         }
         int cursor = y + 52;
