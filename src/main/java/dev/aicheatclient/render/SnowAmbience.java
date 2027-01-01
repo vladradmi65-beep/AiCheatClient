@@ -133,7 +133,7 @@ public final class SnowAmbience {
 
         // Density is a percentage. Particle count is bounded to keep render cost predictable.
         int count = Math.max(20, Math.min(140, 18 + Math.round(density * 1.2F)));
-        double time = context.world().getTime() + context.tickDelta();
+        double time = context.world().getTime() + context.tickCounter().getTickDelta(false);
         double centerX = player.getX();
         double centerY = player.getY();
         double centerZ = player.getZ();
