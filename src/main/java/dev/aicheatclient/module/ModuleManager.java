@@ -21,6 +21,15 @@ public final class ModuleManager {
         // Теперь не надо ничего писать в главном классе — всё работает отсюда!
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
 
+        // ====== COMBAT ======
+        register("attackaura", "AttackAura", "Автоматическая атака выбранных видимых игровых целей.", Category.COMBAT, false, false)
+                .addSetting(ModuleSetting.slider("range", "Дистанция", "Максимальная дистанция выбора цели.", 3.0, 1.0, 6.0, 0.1))
+                .addSetting(ModuleSetting.slider("fov", "Угол обзора", "Угол поиска цели относительно направления взгляда.", 90.0, 30.0, 180.0, 5.0))
+                .addSetting(ModuleSetting.mode("priority", "Приоритет", "Правило выбора цели.", "Distance", "Distance", "Health", "Crosshair"))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Разрешить выбор игроков.", true))
+                .addSetting(ModuleSetting.toggle("mobs", "Мобы", "Разрешить выбор враждебных мобов.", false))
+                .addSetting(ModuleSetting.toggle("animals", "Животные", "Разрешить выбор животных.", false));
+
         // ====== PLAYER ======
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
