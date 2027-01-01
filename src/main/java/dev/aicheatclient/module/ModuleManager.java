@@ -46,6 +46,14 @@ public final class ModuleManager {
 
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, true);
 
+        register("entityesp", "Entity ESP", "Контуры видимых игроков, мобов и животных с настраиваемыми трассерами.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 48, 4, 128, 4))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать видимых игроков.", true))
+                .addSetting(ModuleSetting.toggle("hostiles", "Враждебные мобы", "Показывать видимых враждебных мобов.", true))
+                .addSetting(ModuleSetting.toggle("animals", "Животные", "Показывать видимых животных.", false))
+                .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Рисовать линии от камеры к сущностям.", false))
+                .addSetting(ModuleSetting.toggle("healthcolor", "Цвет по здоровью", "Менять цвет контура в зависимости от здоровья.", true));
+
         register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект только вокруг видимого существа под прицелом.", Category.RENDER, true, true)
                 .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
                 .addSetting(ModuleSetting.toggle("softglow", "Мягкое свечение", "Добавляет мягкий световой контур.", true))
