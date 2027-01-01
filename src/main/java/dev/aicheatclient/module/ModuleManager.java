@@ -1,7 +1,6 @@
 package dev.aicheatclient.module;
 
 import dev.aicheatclient.AiCheatClient;
-import dev.aicheatclient.input.ModuleRuntime;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import java.util.ArrayList;
@@ -21,10 +20,7 @@ public final class ModuleManager {
 
         // ====== САМОРЕГИСТРАЦИЯ ТИКА FABRIC ======
         // Теперь не надо ничего писать в главном классе — всё работает отсюда!
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            ModuleRuntime.tick(client);
-            tick();
-        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
 
         // ====== COMBAT ======
         MODULES.add(new AttackAuraModule());
