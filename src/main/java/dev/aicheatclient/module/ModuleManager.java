@@ -1,5 +1,6 @@
 package dev.aicheatclient.module;
 
+import dev.aicheatclient.AiCheatClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import java.util.ArrayList;
@@ -105,8 +106,10 @@ public final class ModuleManager {
             if (module.isEnabled()) {
                 try {
                     module.onTick();
-                } catch (Exception ignored) {
-                    // Предотвращаем краш игры из-за единичного модуля
+                } catch (RuntimeException exception) {
+                    // Не даём одному модулю уронить клиент, но оставляем причину в логе.
+                    AiCheatClient.LOGGER.error("Module '{}' failed during client tick.", module.getId(), exception);
+                    module.setEnabled(false);
                 }
             }
         }
