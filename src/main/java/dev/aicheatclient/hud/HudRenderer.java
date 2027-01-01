@@ -9,6 +9,7 @@ import dev.aicheatclient.render.Palette;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -55,7 +56,8 @@ public final class HudRenderer {
         return currentFps;
     }
 
-    private static void render(MatrixStack matrices, float tickDelta) {
+    private static void render(DrawContext context, float tickDelta) {
+        MatrixStack matrices = context.getMatrices();
         MinecraftClient client = MinecraftClient.getInstance();
         int fpsValue = updateFpsCounter();
         if (client.player == null) return;
@@ -82,9 +84,9 @@ public final class HudRenderer {
         if (enabled("keystrokes")) drawKeystrokes(matrices, client);
         if (enabled("speedometer")) drawSpeedometer(matrices, client);
         drawTargetHud(matrices, client);
-        if (enabled("armorhud")) drawArmorHud(matrices, client);
+        if (enabled("armorhud")) drawArmorHud(context, matrices, client);
         if (enabled("potionhud")) drawPotionHud(matrices, client);
-        if (enabled("totemcounter")) drawTotemCounter(matrices, client);
+        if (enabled("totemcounter")) drawTotemCounter(context, matrices, client);
         if (enabled("cooldownhud")) drawCooldownHud(matrices, client);
         if (enabled("customcrosshair")) drawCustomCrosshair(matrices, client);
         if (enabled("wintertheme")) drawWinterTheme(matrices, client);
@@ -270,7 +272,7 @@ public final class HudRenderer {
         return (color & 0x00FFFFFF) | (adjusted << 24);
     }
 
-    private static void drawArmorHud(MatrixStack matrices, MinecraftClient client) {
+    private static void drawArmorHud(DrawContext context, MatrixStack matrices, MinecraftClient client) {
         int x = HudLayout.getX("armorhud");
         int y = HudLayout.getY("armorhud");
         Render2D.glassPanel(matrices, x, y, 104, 28, accent("armorhud"));
@@ -281,7 +283,7 @@ public final class HudRenderer {
             ItemStack stack = client.player.getInventory().armor.get(slot);
             int itemX = x + 7 + slot * 24;
             if (!stack.isEmpty()) {
-                client.getItemRenderer().renderInGui(stack, itemX, y + 3);
+                context.drawItem(stack, itemX, y + 3);
                 if (durability && stack.isDamageable()) {
                     int remaining = Math.max(0, stack.getMaxDamage() - stack.getDamage());
                     String value = Integer.toString(Math.round(remaining * 100.0F / stack.getMaxDamage()));
@@ -306,7 +308,7 @@ public final class HudRenderer {
         Render2D.text(matrices, "ЭФФЕКТЫ", x + 8, y + 5, accent("potionhud"));
         for (int i = 0; i < visible; i++) {
             StatusEffectInstance effect = effects.get(i);
-            String name = effect.getEffectType().getName().getString();
+            String name = effect.getEffectType().value().getName().getString();
             int amplifier = effect.getAmplifier() + 1;
             String line = name + "  " + amplifier;
             Render2D.text(matrices, line, x + 8, y + 17 + i * 13, TEXT);
@@ -323,7 +325,7 @@ public final class HudRenderer {
         return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    private static void drawTotemCounter(MatrixStack matrices, MinecraftClient client) {
+    private static void drawTotemCounter(DrawContext context, MatrixStack matrices, MinecraftClient client) {
         int count = 0;
         for (ItemStack stack : client.player.getInventory().main) {
             if (stack.isOf(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
@@ -338,7 +340,7 @@ public final class HudRenderer {
         int y = HudLayout.getY("totemcounter");
         Render2D.glassPanel(matrices, x, y, 84, 24, accent("totemcounter"));
         Render2D.rect(matrices, x, y, 2, 24, accent("totemcounter"));
-        client.getItemRenderer().renderInGui(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
+        context.drawItem(new ItemStack(Items.TOTEM_OF_UNDYING), x + 5, y + 4);
         Render2D.text(matrices, "x" + count, x + 30, y + 8, TEXT);
     }
 
@@ -349,7 +351,7 @@ public final class HudRenderer {
         int panelWidth = 202;
         int panelHeight = 18;
         net.minecraft.client.network.ClientPlayerEntity player = client.player;
-        net.minecraft.item.Item[] tracked = {Items.ENDER_PEARL, Items.CHORUS_FRUIT};
+        ItemStack[] tracked = {new ItemStack(Items.ENDER_PEARL), new ItemStack(Items.CHORUS_FRUIT)};
         String[] labels = {"ЭНДЕР-ЖЕМЧУГ", "ПЛОД ХОРУСА"};
         float[] progress = new float[tracked.length];
         for (int i = 0; i < tracked.length; i++) {
