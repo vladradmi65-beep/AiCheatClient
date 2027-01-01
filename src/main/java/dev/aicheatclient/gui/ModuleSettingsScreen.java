@@ -8,6 +8,7 @@ import dev.aicheatclient.render.Palette;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,17 +27,17 @@ public final class ModuleSettingsScreen extends Screen {
         int buttonWidth = 150;
         int x = width / 2 - buttonWidth / 2;
         int y = height / 2 + 150;
-        addDrawableChild(new ButtonWidget(x - 78, y, buttonWidth, 20,
-                Text.literal("Предпросмотр"), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.literal("Предпросмотр"), button -> {
                     parent.showPreview(module);
                     client.setScreen(parent);
-                }));
-        addDrawableChild(new ButtonWidget(x + 78, y, buttonWidth, 20,
-                Text.literal("Назад"), button -> client.setScreen(parent)));
+                }).dimensions(x - 78, y, buttonWidth, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Назад"), button -> client.setScreen(parent))
+                .dimensions(x + 78, y, buttonWidth, 20).build());
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        MatrixStack matrices = context.getMatrices();
         int panelWidth = 470;
         int panelHeight = 360;
         int x = width / 2 - panelWidth / 2;
@@ -80,7 +81,7 @@ public final class ModuleSettingsScreen extends Screen {
         }
         Render2D.text(matrices, "ЛКМ: изменить     ПКМ: изменить в обратную сторону",
                 x + 22, y + panelHeight - 33, 0xFF8796AC);
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
