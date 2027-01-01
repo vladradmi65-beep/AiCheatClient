@@ -46,7 +46,16 @@ public final class ModuleManager {
 
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, true);
 
-        register("itemesp", "Item ESP", "Контуры выброшенных предметов в пределах видимости.", Category.RENDER, true, false)\n                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения предметов.", 32, 4, 128, 4))\n                .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Линии от камеры к выброшенным предметам.", false));\n\n        register("entityesp", "Entity ESP", "Контуры видимых игроков, мобов и животных с настраиваемыми трассерами.", Category.RENDER, true, false)
+        register("itemesp", "Item ESP", "Контуры выброшенных предметов в пределах видимости.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения предметов.", 32, 4, 128, 4))
+                .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Линии от камеры к выброшенным предметам.", false));
+
+        register("nametags", "NameTags", "Показывает имена и здоровье видимых существ над их головами.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения имён.", 32, 4, 96, 4))
+                .addSetting(ModuleSetting.toggle("health", "Здоровье", "Показывать здоровье рядом с именем.", true))
+                .addSetting(ModuleSetting.toggle("distance", "Дистанция", "Показывать расстояние до существа.", false));
+
+        register("entityesp", "Entity ESP", "Контуры видимых игроков, мобов и животных с настраиваемыми трассерами.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 48, 4, 128, 4))
                 .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать видимых игроков.", true))
                 .addSetting(ModuleSetting.toggle("hostiles", "Враждебные мобы", "Показывать видимых враждебных мобов.", true))
