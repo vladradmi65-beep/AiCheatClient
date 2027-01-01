@@ -6,7 +6,7 @@ public final class Render3D {
  private Render3D(){}
  public static void line(MatrixStack m,VertexConsumer v,double ax,double ay,double az,double bx,double by,double bz,int c,float alpha){
  Matrix4f mat=m.peek().getPositionMatrix();int a=Math.max(0,Math.min(255,Math.round(alpha*255)));float r=Palette.red(c),g=Palette.green(c),b=Palette.blue(c);
- v.vertex(mat,(float)ax,(float)ay,(float)az).color(r,g,b,a).normal(m.peek().getNormalMatrix(),0.0F,1.0F,0.0F).next();v.vertex(mat,(float)bx,(float)by,(float)bz).color(r,g,b,a).normal(m.peek().getNormalMatrix(),0.0F,1.0F,0.0F).next();}
+ v.vertex(mat,(float)ax,(float)ay,(float)az).color(r,g,b,a).normal(m.peek(),0.0F,1.0F,0.0F).next();v.vertex(mat,(float)bx,(float)by,(float)bz).color(r,g,b,a).normal(m.peek().getNormalMatrix(),0.0F,1.0F,0.0F).next();}
  public static void box(MatrixStack m,VertexConsumer v,net.minecraft.util.math.Box box,int color,float alpha){
   double x1=box.minX,y1=box.minY,z1=box.minZ,x2=box.maxX,y2=box.maxY,z2=box.maxZ;
   line(m,v,x1,y1,z1,x2,y1,z1,color,alpha);line(m,v,x2,y1,z1,x2,y1,z2,color,alpha);
