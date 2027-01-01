@@ -37,21 +37,20 @@ public final class ModuleRuntime {
         }
         runAutoSprint(client.player);
         runAmbience(client.world);
-        runAmbienceTime(client);
     }
 
-    /** Только визуально. После выключения сервер сам вернёт своё время за ~1 секунду. */
-    private static void runAmbienceTime(MinecraftClient client) {
-        if (!enabled("ambience")) return;
-        long time = switch (ModuleManager.get("ambience").getMode("time", "server")) {
+    /** Returns a client-only time-of-day override, or -1 to use the world's time. */
+    public static long getVisualTimeOverride() {
+        if (!enabled("ambience")) return -1L;
+        Module ambience = ModuleManager.get("ambience");
+        if (ambience == null) return -1L;
+        return switch (ambience.getMode("time", "server")) {
             case "day" -> 6000L;
             case "sunset" -> 12800L;
             case "night" -> 15000L;
             case "midnight" -> 18000L;
             default -> -1L;
         };
-        // ClientWorld no longer exposes a writable time-of-day API in 1.21.4.
-        // Keep the selected visual time setting available without mutating world state.
     }
 
     private static boolean enabled(String id) {
