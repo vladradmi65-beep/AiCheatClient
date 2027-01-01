@@ -66,6 +66,10 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Рисовать линии от камеры к сущностям.", false))
                 .addSetting(ModuleSetting.toggle("healthcolor", "Цвет по здоровью", "Менять цвет контура в зависимости от здоровья.", true));
 
+        register("shaderesp", "Shader ESP", "Многослойный мягкий контур видимых существ.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 32, 4, 96, 4))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать игроков.", true));
+
         register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект только вокруг видимого существа под прицелом.", Category.RENDER, true, true)
                 .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
                 .addSetting(ModuleSetting.toggle("softglow", "Мягкое свечение", "Добавляет мягкий световой контур.", true))
