@@ -1,15 +1,34 @@
 package dev.aicheatclient.render;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawableHelper;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.Text;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.font.TextRenderer;
 
 public final class Render2D {
     private Render2D() { }
 
     public static void rect(MatrixStack matrices, int x, int y, int width, int height, int color) {
         if (width <= 0 || height <= 0) return;
-        DrawableHelper.fill(matrices, x, y, x + width, y + height, color);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        var matrix = matrices.peek().getPositionMatrix();
+        buffer.vertex(matrix, x, y, 0.0f).color(color);
+        buffer.vertex(matrix, x, y + height, 0.0f).color(color);
+        buffer.vertex(matrix, x + width, y + height, 0.0f).color(color);
+        buffer.vertex(matrix, x + width, y, 0.0f).color(color);
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        RenderSystem.disableBlend();
     }
 
     /** Отступ строки от края для скруглённого угла. */
@@ -61,7 +80,12 @@ public final class Render2D {
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {
-        MinecraftClient.getInstance().textRenderer.drawWithShadow(matrices, value, (float) x, (float) y, color);
+        MinecraftClient client = MinecraftClient.getInstance();
+        VertexConsumerProvider.Immediate consumers = client.getBufferBuilders().getEntityVertexConsumers();
+        client.textRenderer.draw(Text.literal(value), (float) x, (float) y, color, true,
+                matrices.peek().getPositionMatrix(), consumers, TextRenderer.TextLayerType.NORMAL,
+                0, 0xF000F0);
+        consumers.draw();
     }
 
     public static void centeredText(MatrixStack matrices, String value, int centerX, int y, int color) {

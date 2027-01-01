@@ -10,6 +10,7 @@ import dev.aicheatclient.render.Render2D;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -82,7 +83,8 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        MatrixStack matrices = context.getMatrices();
         hits.clear();
         int px = panelX();
         int py = panelY();
@@ -105,7 +107,7 @@ public final class ShaderGuiScreen extends Screen {
                 pw - SIDEBAR - listWidth(), ph, mouseX, mouseY);
         if (bindTarget != null) drawBindOverlay(matrices, px, py, pw, ph);
         matrices.pop();
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawSidebar(MatrixStack m, int x, int y, int h, int mouseX, int mouseY) {
@@ -183,13 +185,8 @@ public final class ShaderGuiScreen extends Screen {
         if (selected == null) return;
 
         Render2D.text(m, trim(selected.getName(), bw - 16), bx + 8, y + 15, TEXT);
-        int lineY = y + 28;
-        for (var line : textRenderer.wrapLines(Text.literal(selected.getDescription()), bw - 16)
-                .stream().limit(2).toList()) {
-            textRenderer.draw(m, line, bx + 8, lineY, MUTED);
-            lineY += 10;
-        }
-        int cursor = y + 52;
+        Render2D.text(m, trim(selected.getDescription(), bw - 16), bx + 8, y + 28, MUTED);
+        int cursor = y + 42;
         int bottom = y + h - 12;
 
         if ("interface".equals(selected.getId())) {
@@ -393,7 +390,8 @@ public final class ShaderGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        double amount = verticalAmount;
         int step = amount < 0 ? 1 : -1;
         if (mouseX < panelX() + SIDEBAR + listWidth()) {
             moduleScroll = Math.max(0, Math.min(maxModuleScroll, moduleScroll + step));

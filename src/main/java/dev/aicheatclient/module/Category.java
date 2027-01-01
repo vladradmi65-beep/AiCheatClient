@@ -2,6 +2,7 @@ package dev.aicheatclient.module;
 
 public enum Category {
     PLAYER("Player"),
+    COMBAT("Combat"),
     RENDER("Render"),
     INTERFACE("Interface");
 

@@ -1,5 +1,6 @@
 package dev.aicheatclient.module;
 
+import dev.aicheatclient.AiCheatClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import java.util.ArrayList;
@@ -21,6 +22,9 @@ public final class ModuleManager {
         // Теперь не надо ничего писать в главном классе — всё работает отсюда!
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
 
+        // ====== COMBAT ======
+        MODULES.add(new AttackAuraModule());
+
         // ====== PLAYER ======
         register("autosprint", "Автобег", "Автоматически включает бег при выполнении игровых условий.", Category.PLAYER, true, false)
                 .addSetting(ModuleSetting.mode("direction", "Направление", "Выбери направление автоматического бега.", "Forward", "Forward", "Omni"));
@@ -41,6 +45,30 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("footprints", "Следы на снегу", "Оставлять постепенно исчезающие отпечатки шагов.", true));
 
         register("targethud", "Информация о цели", "Показывает имя, здоровье и расстояние до существа под прицелом.", Category.RENDER, true, true);
+
+        register("itemesp", "Item ESP", "Контуры выброшенных предметов в пределах видимости.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения предметов.", 32, 4, 128, 4))
+                .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Линии от камеры к выброшенным предметам.", false));
+
+        register("nametags", "NameTags", "Показывает имена и здоровье видимых существ над их головами.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения имён.", 32, 4, 96, 4))
+                .addSetting(ModuleSetting.toggle("health", "Здоровье", "Показывать здоровье рядом с именем.", true))
+                .addSetting(ModuleSetting.toggle("distance", "Дистанция", "Показывать расстояние до существа.", false));
+
+        register("soundesp", "Sound ESP", "Короткие визуальные маркеры в местах воспроизводимых сервером звуков.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения звуков.", 48, 4, 128, 4));
+
+        register("entityesp", "Entity ESP", "Контуры видимых игроков, мобов и животных с настраиваемыми трассерами.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 48, 4, 128, 4))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать видимых игроков.", true))
+                .addSetting(ModuleSetting.toggle("hostiles", "Враждебные мобы", "Показывать видимых враждебных мобов.", true))
+                .addSetting(ModuleSetting.toggle("animals", "Животные", "Показывать видимых животных.", false))
+                .addSetting(ModuleSetting.toggle("tracers", "Трассеры", "Рисовать линии от камеры к сущностям.", false))
+                .addSetting(ModuleSetting.toggle("healthcolor", "Цвет по здоровью", "Менять цвет контура в зависимости от здоровья.", true));
+
+        register("shaderesp", "Shader ESP", "Многослойный мягкий контур видимых существ.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 32, 4, 96, 4))
+                .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать игроков.", true));
 
         register("targetesp", "Подсветка цели", "Рисует визуальный 3D-эффект только вокруг видимого существа под прицелом.", Category.RENDER, true, true)
                 .addSetting(ModuleSetting.mode("style", "Стиль", "Выбери форму 3D-подсветки существа под прицелом.", "Pulse", "Outline", "Pulse", "Double", "Ring", "Crystals", "Orbits", "Ghosts", "Spirits"))
@@ -102,8 +130,10 @@ public final class ModuleManager {
             if (module.isEnabled()) {
                 try {
                     module.onTick();
-                } catch (Exception ignored) {
-                    // Предотвращаем краш игры из-за единичного модуля
+                } catch (RuntimeException exception) {
+                    // Не даём одному модулю уронить клиент, но оставляем причину в логе.
+                    AiCheatClient.LOGGER.error("Module '{}' failed during client tick.", module.getId(), exception);
+                    module.setEnabled(false);
                 }
             }
         }

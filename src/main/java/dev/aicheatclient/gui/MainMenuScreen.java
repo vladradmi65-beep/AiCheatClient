@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
 public final class MainMenuScreen extends Screen {
@@ -23,18 +24,19 @@ public final class MainMenuScreen extends Screen {
         int x = width / 2 - buttonWidth / 2;
         int y = height / 2 - 4;
 
-        addDrawableChild(new ButtonWidget(x, y, buttonWidth, 20, Text.literal("Одиночная игра"),
-                button -> client.setScreen(new SelectWorldScreen(this))));
-        addDrawableChild(new ButtonWidget(x, y + 26, buttonWidth, 20, Text.literal("Сетевая игра"),
-                button -> client.setScreen(new MultiplayerScreen(this))));
-        addDrawableChild(new ButtonWidget(x, y + 52, buttonWidth, 20, Text.literal("Настройки"),
-                button -> client.setScreen(new OptionsScreen(this, client.options))));
-        addDrawableChild(new ButtonWidget(x, y + 78, buttonWidth, 20, Text.literal("Назад"),
-                button -> client.setScreen(parent)));
+        addDrawableChild(ButtonWidget.builder(Text.literal("Одиночная игра"),
+                button -> client.setScreen(new SelectWorldScreen(this))).dimensions(x, y, buttonWidth, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Сетевая игра"),
+                button -> client.setScreen(new MultiplayerScreen(this))).dimensions(x, y + 26, buttonWidth, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Настройки"),
+                button -> client.setScreen(new OptionsScreen(this, client.options))).dimensions(x, y + 52, buttonWidth, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Назад"),
+                button -> client.setScreen(parent)).dimensions(x, y + 78, buttonWidth, 20).build());
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        MatrixStack matrices = context.getMatrices();
         int panelWidth = 500;
         int panelHeight = 350;
         int x = width / 2 - panelWidth / 2;
@@ -51,7 +53,7 @@ public final class MainMenuScreen extends Screen {
         Render2D.text(matrices, "ИГРА", x + 34, y + 139, 0xFF91A0B7);
         Render2D.text(matrices, "Стеклянный интерфейс  /  Зимняя тема", x + 34, y + panelHeight - 30,
                 0xFF73839A);
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override

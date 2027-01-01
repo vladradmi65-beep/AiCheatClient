@@ -2,11 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.aicheatclient.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "client": [
     "TitleScreenMixin",
     "ScreenAccessor",
-    "InGameHudMixin"
+    "InGameHudMixin",
+    "WorldTimeMixin",
+    "SoundPacketMixin"
   ],
   "injectors": {
     "defaultRequire": 1

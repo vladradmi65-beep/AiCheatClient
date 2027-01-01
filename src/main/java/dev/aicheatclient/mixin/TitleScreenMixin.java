@@ -18,8 +18,8 @@ public abstract class TitleScreenMixin {
         int x = Math.max(6, screen.width - 112);
         int y = Math.max(6, screen.height - 28);
         ScreenAccessor accessor = (ScreenAccessor) (Object) screen;
-        accessor.aicheatclient$addDrawableChild(new ButtonWidget(x, y, 106, 20,
-                Text.literal("AiCheatClient"),
-                button -> MinecraftClient.getInstance().setScreen(new MainMenuScreen(screen))));
+        accessor.aicheatclient$addDrawableChild(ButtonWidget.builder(Text.literal("AiCheatClient"),
+                button -> MinecraftClient.getInstance().setScreen(new MainMenuScreen(screen)))
+                .dimensions(x, y, 106, 20).build());
     }
 }
