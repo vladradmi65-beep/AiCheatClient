@@ -70,7 +70,7 @@ public final class HudEditorScreen extends Screen {
         int panelY = height - 54;
         Render2D.glassPanel(matrices, 12, panelY, width - 24, 42, ACCENT);
         Render2D.text(matrices, "РЕДАКТОР HUD", 24, panelY + 7, ACCENT);
-        Render2D.text(matrices, "ЗАЖМИ ЛКМ И ПЕРЕТАЩИ     |     R  •  СБРОСИТЬ     |     ESC  •  ВЫЙТИ",
+        Render2D.text(matrices, "ЛКМ • ПЕРЕТАЩИТЬ   |   ← ↑ → ↓ • СДВИГ   |   SHIFT • 5 PX   |   BACKSPACE • СБРОС ПАНЕЛИ   |   R • СБРОС ВСЕГО",
                 24, panelY + 23, 0xFFE0EAF5);
         Render2D.text(matrices, "Перетаскивай панели мышью. Позиции сохраняются автоматически.",
                 24, 14, 0xFFE0EAF5);
@@ -139,6 +139,30 @@ public final class HudEditorScreen extends Screen {
             selected = null;
             dragging = null;
             return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && selected != null) {
+            HudLayout.reset(selected);
+            dragging = null;
+            return true;
+        }
+        if (selected != null) {
+            int step = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 ? 5 : 1;
+            int dx = 0;
+            int dy = 0;
+            if (keyCode == GLFW.GLFW_KEY_LEFT) dx = -step;
+            else if (keyCode == GLFW.GLFW_KEY_RIGHT) dx = step;
+            else if (keyCode == GLFW.GLFW_KEY_UP) dy = -step;
+            else if (keyCode == GLFW.GLFW_KEY_DOWN) dy = step;
+            if (dx != 0 || dy != 0) {
+                Widget widget = find(selected);
+                if (widget != null) {
+                    int x = clamp(HudLayout.getX(selected) + dx, 0, Math.max(0, width - widget.width));
+                    int y = clamp(HudLayout.getY(selected) + dy, 0, Math.max(0, height - widget.height));
+                    HudLayout.movePreview(selected, x, y);
+                    HudLayout.save();
+                }
+                return true;
+            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
