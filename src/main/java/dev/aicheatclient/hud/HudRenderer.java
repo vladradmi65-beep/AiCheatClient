@@ -67,7 +67,7 @@ public final class HudRenderer {
         if (enabled("watermark")) {
             int ping = getPing(client);
             drawCard(matrices, "watermark",
-                    "AiCheatClient  |  1.19.2  |  " + fpsValue + " FPS  |  "
+                    "AiCheatClient  |  1.21.4  |  " + fpsValue + " FPS  |  "
                             + (ping < 0 ? "--" : ping + " ms"), client);
         }
         if (enabled("coordinates")) {
