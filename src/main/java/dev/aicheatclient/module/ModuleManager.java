@@ -55,6 +55,9 @@ public final class ModuleManager {
                 .addSetting(ModuleSetting.toggle("health", "Здоровье", "Показывать здоровье рядом с именем.", true))
                 .addSetting(ModuleSetting.toggle("distance", "Дистанция", "Показывать расстояние до существа.", false));
 
+        register("soundesp", "Sound ESP", "Короткие визуальные маркеры в местах воспроизводимых сервером звуков.", Category.RENDER, true, false)
+                .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения звуков.", 48, 4, 128, 4));
+
         register("entityesp", "Entity ESP", "Контуры видимых игроков, мобов и животных с настраиваемыми трассерами.", Category.RENDER, true, false)
                 .addSetting(ModuleSetting.slider("range", "Дальность", "Максимальная дальность отображения.", 48, 4, 128, 4))
                 .addSetting(ModuleSetting.toggle("players", "Игроки", "Показывать видимых игроков.", true))
