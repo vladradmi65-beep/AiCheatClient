@@ -137,7 +137,7 @@ public final class InterfaceSettingsScreen extends Screen {
         Render2D.text(matrices, "ЛКМ: переключить / изменить   •   R: сброс позиций",
                 px + 18, py + ph - 27, 0xFFB8C6D8);
         Render2D.text(matrices, "ESC: НАЗАД", px + pw - 94, py + ph - 27, 0xFF91A0B7);
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawSettingRow(MatrixStack matrices, ModuleSetting setting, int x, int y,
