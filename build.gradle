@@ -1,5 +1,5 @@
 plugins {
-    id "fabric-loom" version "1.6.12"
+    id "fabric-loom" version "1.9.2"
 }
 
 version = project.mod_version
@@ -28,15 +28,12 @@ processResources {
     }
 }
 
-def javaVersion = JavaVersion.VERSION_17
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
-    options.release = 17
-}
-
-java {
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
-    withSourcesJar()
+    options.release = 21
 }
