@@ -9,6 +9,9 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.Text;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.font.TextRenderer;
 
 public final class Render2D {
     private Render2D() { }
@@ -77,7 +80,12 @@ public final class Render2D {
     }
 
     public static void text(MatrixStack matrices, String value, int x, int y, int color) {
-        MinecraftClient.getInstance().textRenderer.drawWithShadow(matrices, value, (float) x, (float) y, color);
+        MinecraftClient client = MinecraftClient.getInstance();
+        VertexConsumerProvider.Immediate consumers = client.getBufferBuilders().getEntityVertexConsumers();
+        client.textRenderer.draw(Text.literal(value), (float) x, (float) y, color, true,
+                matrices.peek().getPositionMatrix(), consumers, TextRenderer.TextLayerType.NORMAL,
+                0, 0xF000F0);
+        consumers.draw();
     }
 
     public static void centeredText(MatrixStack matrices, String value, int centerX, int y, int color) {
