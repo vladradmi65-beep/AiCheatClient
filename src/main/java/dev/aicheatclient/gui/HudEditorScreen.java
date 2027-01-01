@@ -4,6 +4,7 @@ import dev.aicheatclient.hud.HudLayout;
 import dev.aicheatclient.render.Render2D;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -41,8 +42,9 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        renderBackground(matrices);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        MatrixStack matrices = context.getMatrices();
+        renderBackground(context, mouseX, mouseY, delta);
         drawGrid(matrices);
         for (Widget widget : widgets) {
             int x = HudLayout.getX(widget.id);
@@ -71,7 +73,7 @@ public final class HudEditorScreen extends Screen {
                 24, panelY + 23, 0xFFE0EAF5);
         Render2D.text(matrices, "Перетаскивай панели мышью. Позиции сохраняются автоматически.",
                 24, 14, 0xFFE0EAF5);
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawGrid(MatrixStack matrices) {
